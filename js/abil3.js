@@ -271,7 +271,7 @@ function beastTick(dt){const live=window.SHADOWS?.live;if(!live)return;
  for(const[q,s]of beasts)if(!live.includes(q)){beasts.delete(q);if(S.mode!=='play')continue;ringOut(lit,s.x,s.y+.7,s.z,16,0x7a58ff,1.4*s.big,-4*s.big,{life:.3,s:.18,t:DROP,st:.3,floor:false});lit.add(s.x,s.y+.8,s.z,0,0,0,0x9a78ff,{t:RING,s:1.8*s.big,s1:.2,life:.3,floor:false})}}
 
 // ================= ТЕРРИТОРИИ ГЕРОЯ =================
-const HUE={stop:[0xffc070,0xfff0d0],blood:[0xff1830,0x8a0010],puppet:[0xffd24a,0xfff0b0],mirror:[0x8ad8ff,0xffffff],shrine:[0xff4a2a,0xffd0c0],shadows:[0x7a58ff,0xd8c8ff],future:[0x4affc8,0xe0fff4],grave:[0xd8d0e8,0xd01830]};
+const HUE={stop:[0xffc070,0xfff0d0],blood:[0xff1830,0x8a0010],puppet:[0xffd24a,0xfff0b0],mirror:[0x8ad8ff,0xffffff],shrine:[0xff4a2a,0xffd0c0],shadows:[0x7a58ff,0xd8c8ff],future:[0x4affc8,0xe0fff4],grave:[0xd8d0e8,0xd01830],h_echo:[0x3ad6c8,0xd0fff8],h_kastet:[0xffa22a,0xffe8c0],h_vozhak:[0x5adc6a,0xd8ffd8],h_shtil:[0x4aa8ff,0xe0f0ff],h_zhnec:[0xe0304a,0xffd0d0]};
 // ---- второе небо: медленно вращающийся узор поверх купола ----
 const skyPaint=(draw)=>lazy(()=>{const t=cvs(1024,512,draw);t.wrapS=THREE.RepeatWrapping;return t});
 const soft=(x,px,py,r,c,a_)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=a_;x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2);x.globalAlpha=1};

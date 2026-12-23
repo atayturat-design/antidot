@@ -153,7 +153,7 @@ const RUN={blood,puppet,mirror,shadows};
 const updPrev=update;update=function(dt){if(memo){if((memo.t+=dt)>9)shut();return}
  if(D&&S.domain>0&&S.domain<=dt+.001&&!S.pick)release();
  updPrev(dt);if(S.mode!=='play'||S.pick)return;const on=!!DOMAIN.active()&&!(S.castT>0),k=S.domain>0?'stop':S.dom2?.k;
- if(D&&(!on||D.k!==k))finish();if(on&&!D)begin(k);if(!D||memo){paint();return}
+ if(D&&(!on||D.k!==k))finish();if(on&&!D&&SHAPE[k])begin(k);if(!D||memo){paint();return}
  D.t+=dt;if(D.hint&&(D.hint-=dt)<=0){D.hint=0;say(HINT[D.k],2600)}if(!S.clash)RUN[D.k]?.(dt);paint();
  for(const g of deco.children){const u=g.userData;if(u.t>1.2)continue;u.t+=dt;g.position.y=-7+7*sm01(clamp((u.t-u.at)/.6,0,1))}};
 const clearPrev=resetCombat;resetCombat=function(){memo=null;ov.hidden=true;finish();clearPrev()};
