@@ -213,5 +213,5 @@ const updPrev=update;update=function(dt){
 const dmgPrev=damage;damage=function(e,d,o={}){if(S.hfury>0&&kit()==='kastet'&&!o.summon)d*=1.5;dmgPrev(e,d,o)};
 const modePrev=setMode;setMode=function(m){modePrev(m);if(m!=='play'&&m!=='count'&&m!=='pause')ov.hidden=true;if(m==='menu'||m==='over')need=false};
 const clearPrev=resetCombat;resetCombat=function(){for(const q of[...things])drop(q);later.length=0;stolen=null;S.hfury=0;clearPrev()};
-window.HERO_KITS={HEROES,AB:AB_,choose,cast,kit,get need(){return need}};
+window.HERO_KITS={HEROES,AB:AB_,MOVE,ravens,choose,cast,kit,get need(){return need}};
 })();
