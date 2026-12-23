@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Антидот</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0306">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Антидот">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1320x2868.png">
+<style>html{background:#0b0306;-webkit-touch-callout:none;-webkit-user-select:none;overscroll-behavior:none}</style>
+<link rel="stylesheet" href="fonts/rubik.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="design.css"></head><body>
+<canvas id="c"></canvas><div id="grain"></div>
+<div id="hud" hidden>
+  <div id="top"><button id="pause" aria-label="Пауза">II</button><div id="hpbox"><div id="hp"></div><span id="hpt"></span></div><span id="purse2"><i></i><b id="coins">0</b></span></div>
+  <div id="task"></div>
+  <div id="boss" hidden><span id="bname"></span><div><i id="bosshp"></i></div></div>
+  <div id="chat" hidden><b id="cw"></b><span id="ct"></span></div>
+  <div id="goal"><i></i><span id="gd"></span></div>
+  <div id="cross"></div><div id="arrow"></div>
+  <div id="stick"><i></i></div>
+  <button id="swap" hidden></button><button id="talk" hidden></button><button id="jump">Прыжок</button><button id="fire">Огонь</button>
+</div>
+<div id="hurt"></div><div id="gore"></div><div id="nums"></div><div id="ring" hidden></div><div id="shards"></div><div id="count" hidden></div>
+<div id="lines"></div><div id="bfx"><b>Чёрная молния</b><small></small></div><div id="dbar" hidden><i></i></div>
+<div id="cast" hidden><small id="casts"></small><b id="castn"></b></div>
+<div id="editbar" hidden><span>Перетащите кнопки пальцем</span><button id="editreset">Сбросить</button><button id="editdone">Готово</button></div><div id="msg" aria-live="polite"></div>
+<div id="black"></div>
+<div id="cine" hidden><div id="title" hidden><h2></h2><p></p></div><div id="sub"><span id="who"></span><p id="line"></p></div><div id="choice" hidden></div><button id="skip">Пропустить</button><button id="cpause" aria-label="Пауза">II</button></div>
+<div id="flash"></div>
+<section id="menu" class="screen"><h1>Антидот</h1>
+  <div class="names"><label>Герой<input id="nh" maxlength="14" autocomplete="off"></label><label>Девушка<input id="ng" maxlength="14" autocomplete="off"></label></div>
+  <button id="cont" class="big" hidden></button><button id="play" class="big" disabled>Загрузка…</button><button id="list" class="opt" hidden>Главы</button>
+  <div class="trio"><button id="m-surv">Выживание</button><button id="m-shop">Магазин</button><button id="m-rec">Рекорды</button></div>
+  <p id="how">Левый палец — бежать, правый — крутить камеру. Огонь — кнопкой, целиться пальцем. В голову — насмерть. Лучше в наушниках.</p></section>
+<section id="chapters" class="screen" hidden><h2>Главы</h2><div id="chl"></div><button id="back" class="opt">Назад</button></section>
+<section id="pick" class="screen" hidden><h2 id="pickt"></h2><p id="pickp"></p><div id="cards"></div></section>
+<section id="stop" class="screen" hidden><h2>Пауза</h2>
+  <div class="grid"><button class="opt" id="o-shop">Магазин</button><button class="opt" id="o-map">Карта и задание</button><button class="opt" id="o-redo">С контрольной точки</button><button class="opt" id="o-rec">Рекорды</button><button class="opt" id="o-keys">Переставить кнопки</button><button class="opt" id="o-vib"></button><button class="opt" id="o-auto" style="display:none"></button><button class="opt" id="o-cam" style="display:none"></button><button class="opt" id="o-snd"></button><button class="opt" id="o-mus"></button><button class="opt" id="o-gfx"></button></div>
+  <label>Скорость камеры <input id="sens" type="range" min="0.4" max="2" step="0.1"></label>
+  <button class="opt" id="tomenu">В меню</button><button id="resume" class="big">Продолжить</button></section>
+<section id="shop" class="screen" hidden><h2 id="shopt"></h2><p id="purse"></p><div id="tabs"></div><div id="goods"></div><button id="shopx" class="big">Выйти</button></section>
+<section id="records" class="screen" hidden><h2>Рекорды</h2><div id="recb"></div><button id="recx" class="big">Назад</button></section>
+<section id="map" class="screen" hidden><h2>Карта</h2><p id="mapt"></p><canvas id="mapc"></canvas><p>Белый — вы, жёлтый — цель, зелёный — торговец, фиолетовый — тайники</p><button id="mapx" class="big">Назад</button></section>
+<section id="over" class="screen" hidden><h2>История не окончена</h2><p id="res"></p><button id="again" class="big">Попробовать снова</button><button id="tomenu3" class="opt">В меню</button></section>
+<section id="credits" class="screen" hidden><h2>Спасибо за игру</h2><p id="crt"></p><button id="tomenu2" class="big">В меню</button></section>
+<script src="vendor/three.min.js"></script>
+<script src="js/music.js"></script><script src="js/world.js"></script><script src="js/actors.js"></script><script src="js/cine.js"></script><script src="js/story.js"></script><script src="js/combat.js"></script><script src="js/rpg.js"></script><script src="js/extra.js"></script><script src="js/anim.js"></script><script src="js/zombies.js"></script><script src="js/game.js"></script><script src="js/fx.js"></script><script src="js/fx2.js"></script>
+<script src="js/bolt.js"></script>
+<script src="js/domain2.js"></script>
+<script src="js/finish.js"></script><script src="js/finish2.js"></script><script src="js/finish3.js"></script><script src="js/melee.js"></script>
+<script src="js/short.js"></script><script src="js/loot.js"></script><script src="js/visible.js"></script><script src="js/domains.js"></script><script src="js/openings.js"></script><script src="js/meter.js"></script><script src="js/boss.js"></script><script src="js/arsenal.js"></script><script src="js/sound.js"></script><script src="js/foes2.js"></script><script src="js/boss3.js"></script><script src="js/clash.js"></script><script src="js/story2.js"></script><script src="js/juice.js"></script>
+<script src="js/gore.js"></script>
+<script src="js/shadows.js"></script><script src="js/tamer.js"></script><script src="js/quest.js"></script><script src="js/foes3.js"></script><script src="js/people.js"></script><script src="js/story3.js"></script><script src="js/realms.js"></script><script src="js/future.js"></script><script src="js/realms2.js"></script><script src="js/anim2.js"></script><script src="js/balance.js"></script><script src="js/gore2.js"></script><script src="js/chars2.js"></script><script src="js/world2.js"></script><script src="js/ui2.js"></script><script src="js/openworld.js"></script><script src="js/openstory.js"></script><script src="js/samples.js"></script><script src="js/design.js"></script>
+<script src="js/polish.js"></script><script src="js/gfx3.js"></script><script src="js/blood3.js"></script><script src="js/abil3.js"></script><script src="js/guns3.js"></script><script src="js/ui3.js"></script><script src="js/models3data.js"></script><script src="js/models4data.js"></script><script src="js/models5data.js"></script><script src="js/models3.js"></script><script src="js/models4.js"></script><script src="js/models5.js"></script><script src="js/models6data.js"></script><script src="js/models6.js"></script><script src="js/perks.js"></script><script src="js/swords.js"></script><script src="js/stage.js"></script><script src="js/aimfix.js"></script><script src="js/perf.js"></script><script src="js/cinema.js"></script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js')</script></body></html>
