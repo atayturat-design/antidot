@@ -124,9 +124,9 @@ function floorFeet(h){const by=h.b.position.y,bz=h.b.position.z;for(let i=0;i<2;
 // жертву опускают — значит, она оседает на колени, а не тонет в полу
 function kneel(e){const j=e.m.j,y=e.m.g.position.y;if(y>=0||!j||!j.l0)return;const L=Math.abs(j.k0.position.y)*2*(e.m.g.scale.y||1)||.85,an=Math.acos(clamp(1+y/L,.15,1));for(const i of[0,1]){j['l'+i].rotation.x-=an;j['k'+i].rotation.x+=an*2}}
 const lethalPrev=damage;damage=function(e,d,o={}){const f=S.fin;if(f&&f.e===e&&!f.hit)return;
- if(!f&&S.mode==='play'&&S.t>=next&&S.ground!==false&&!(S.domain>0)&&!S.dom2&&!S.clash&&!(S.castT>0)&&!S.punch&&!S.dash&&!S.ride&&!o.black&&!o.summon&&(o.melee||o.dir)&&e.m.j&&!e.k.big&&!e.k.fixed&&!e.k.fly&&e.kind!=='riot'&&e.kind!=='bloater'&&e.m.style!=='crawl'&&e.hp>0&&Math.round(d)>=e.hp&&e.m.g.position.distanceTo(pos)<3.6&&Math.random()<.55){start(e,o);return}
+ if(!f&&store.fin!==false&&S.mode==='play'&&S.t>=next&&S.ground!==false&&!(S.domain>0)&&!S.dom2&&!S.clash&&!(S.castT>0)&&!S.punch&&!S.dash&&!S.ride&&!o.black&&!o.summon&&(o.melee||o.dir)&&e.m.j&&!e.k.big&&!e.k.fixed&&!e.k.fly&&e.kind!=='riot'&&e.kind!=='bloater'&&e.m.style!=='crawl'&&e.hp>0&&Math.round(d)>=e.hp&&e.m.g.position.distanceTo(pos)<3.6&&Math.random()<.35){start(e,o);return}
  lethalPrev(e,d,o)};
-function start(e,o){next=S.t+7;// у топора, катаны и дробовика почти всегда свой приём
+function start(e,o){next=S.t+18;// у топора, катаны и дробовика почти всегда свой приём
  const own=KINDS.map((q,i)=>i).filter(i=>KINDS[i].wp===S.w&&i!==last),gen=KINDS.map((q,i)=>i).filter(i=>!KINDS[i].wp&&i!==last),l_=own.length&&Math.random()<.88?own:gen;let k=l_[Math.floor(Math.random()*l_.length)];last=k;const K=KINDS[k];
  const p=e.m.g.position,dx=p.x-pos.x,dz=p.z-pos.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
  const mid=new V3(p.x,pos.y,p.z),room=s=>{const q=new V3(mid.x+uz*s*3.4,pos.y,mid.z-ux*s*3.4),x=q.x,z=q.z;collide(q,.4);return Math.hypot(q.x-x,q.z-z)};

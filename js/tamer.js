@@ -138,7 +138,7 @@ function order(e){if(!live.length)return;S.order={e,t:8};mk_.visible=true;for(co
 SH.order=order;SH.under=under;
 const flick=new Map();
 $('c').addEventListener('pointerdown',ev=>{if(S.mode!=='play'||S.pick||S.fin||ev.pointerType==='mouse')return;const e=under(ev.clientX,ev.clientY);if(e)flick.set(ev.pointerId,{e,x:ev.clientX,y:ev.clientY,t:performance.now(),yaw:S.yaw,pitch:S.pitch})});
-addEventListener('pointerup',ev=>{const f=flick.get(ev.pointerId);if(!f)return;flick.delete(ev.pointerId);
+addEventListener('pointerup',ev=>{const f=flick.get(ev.pointerId);if(!f)return;flick.delete(ev.pointerId);if(!live.length)return;
  if(performance.now()-f.t<450&&Math.hypot(ev.clientX-f.x,ev.clientY-f.y)>40&&foes.includes(f.e)){S.yaw=f.yaw;S.pitch=f.pitch;order(f.e)}},true);
 addEventListener('pointercancel',ev=>flick.delete(ev.pointerId));
 const orderPrev=update;update=function(dt){orderPrev(dt);const o=S.order;if(!o){return}o.t-=dt;if(o.t<=0||!foes.includes(o.e)){S.order=null;mk_.visible=false;return}
