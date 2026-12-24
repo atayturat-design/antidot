@@ -82,6 +82,30 @@ const scenarios = {
       if (got !== lvl) throw new Error(`высотка ${i}: ждали этаж ${lvl}, герой на ${got}`);
     }
   },
+  async 'ночные загадки, физика мелочей и новые добивания'(p) {
+    await click(p, '#play'); await toPlay(p); await toMenu(p); await click(p, '#cont'); await toPlay(p);
+    await p.evaluate(() => { S.inv = 1e9; }); await run(p, .5);
+    // мяч отлетает от пинка
+    const from = await p.evaluate(() => { const it = PHYS.items.find(i => i.on && i.k.id === 'ball'); window.__it = it; it.p.set(pos.x + .5, .2, pos.z); PHYS.kick(pos.x, 0, pos.z, 4, 0, .36, 1.5); return it.p.x; });
+    await run(p, .8);
+    if (await p.evaluate(x => Math.abs(__it.p.x - x) < .3 && __it.on, from)) throw new Error('мяч не покатился');
+    // загадки решаются: ящики на плитах, радио, сейф
+    await p.evaluate(() => { const s = MYST.state(); s.got.crates = true; MYST.plates.forEach((q, i) => MYST.place(MYST.crates[i], q.x, q.z)); });
+    await run(p, 1.2);
+    if (!await p.evaluate(() => MYST.state().done.crates)) throw new Error('плиты не сработали');
+    await p.evaluate(() => { MYST.radio(); const r = document.querySelector('#mbox input'); r.value = Math.round(MYST.state().freq * 10); r.oninput(); });
+    await p.waitForFunction(() => MYST.state().tuned && S.mode === 'play', null, { timeout: 30000 });
+    await p.evaluate(() => { MYST.safe(); const b = document.querySelectorAll('#mbox .m-code button'); MYST.state().code.forEach((v, i) => { for (let k = 0; k < v; k++) b[i].click(); }); document.querySelector('#mbox button.go').click(); });
+    if (!await p.evaluate(() => MYST.state().done.safe && S.mode === 'play')) throw new Error('сейф не открылся');
+    // каждое из новых добиваний проходит до конца
+    const n = await p.evaluate(() => { window.__all = FIN.KINDS.slice(); return __all.length; });
+    for (let i = n - 3; i < n; i++) {
+      await p.evaluate(i => { for (const e of [...foes]) scene.remove(e.m.g); foes.length = 0; FIN.KINDS.length = 0; FIN.KINDS.push(__all[i], __all[i]); S.w = 'knife'; FIN.start(spawn('zombie', [pos.x, pos.z - 1.4]), { melee: 1 }); }, i);
+      await p.waitForFunction(() => !S.fin, null, { timeout: 90000 });
+    }
+    await toMenu(p); await click(p, '#cont'); await toPlay(p); await run(p, .5);
+    if (!await p.evaluate(() => MYST.state().done.safe && MYST.boards.safe)) throw new Error('после выхода в меню загадки потерялись');
+  },
   async 'по главам'(p) {
     await click(p, '#list');
     await p.evaluate(() => [...document.querySelectorAll('#chl button')].find(b => b.textContent === 'Начать по главам сначала').click());
