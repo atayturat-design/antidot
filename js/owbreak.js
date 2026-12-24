@@ -22,8 +22,8 @@ const V=(x,y,z)=>new V3(x,y,z);
 const debris_=(x,y,z,m,n,s)=>{for(let i=0;i<n;i++){const o=new THREE.Mesh(cube,m);o.scale.set(rnd(s,s*.4),rnd(s*.35,s*.15),rnd(s,s*.4));o.position.set(x+rnd(.5,-.5),y+rnd(.4,-.2),z+rnd(.5,-.5));o.userData.noflash=true;levelG.add(o);
  flying.push({o,v:V(rnd(4,-4),rnd(6,2.5),rnd(4,-4)),w:V(rnd(9,-9),rnd(9,-9),rnd(9,-9)),t:rnd(7,4)})}while(flying.length>70){const q=flying.shift();levelG.remove(q.o)}};
 const flying=[];
-const loot=(x,z,chance=1,big=1)=>{if(Math.random()>chance)return;const k=Math.random();let t;
- if(k<.5){const c=Math.round(rnd(30,10)*big);meta.coins+=c;t='+'+c+' монет'}else if(k<.85){const n=Math.round(8*big);meta.res.pistol=(meta.res.pistol||0)+n;t='Патроны +'+n}else{S.hp=Math.min(st.max,S.hp+20*big);t='Бинт: здоровье'}
+const loot=(x,z,chance=1,big=1)=>{window.CRAFT?.find(big>1?3:1);if(Math.random()>chance)return;const k=Math.random();let t;
+ if(k<.5){const c=Math.round(rnd(30,10)*big);meta.coins+=c;t='+'+c+' монет'}else if(k<.85){const n=Math.round(8*big);meta.res.pistol=(meta.res.pistol||0)+n;t='Патроны +'+n}else if(window.CRAFT&&S.hp>=st.max){CRAFT.give('bandage');t='Бинт в рюкзак'}else{S.hp=Math.min(st.max,S.hp+20*big);t='Бинт: здоровье'}
  say(t,1100);SFX.pick();burst(V(x,1,z),14,0xffd040,3,.07)};
 
 // ---- машина ----

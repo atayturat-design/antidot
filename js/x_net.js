@@ -23,6 +23,7 @@ const va=new V3,vb=new V3;
 function avatarTick(dt){if(!other.has)return;const h=avatarOn(),p=h.g.position;va.set(other.x,other.y,other.z);
  if(p.distanceTo(va)>6)p.copy(va);else p.lerp(va,Math.min(1,dt*12));
  h.g.rotation.y+=angDiff(other.f,h.g.rotation.y)*Math.min(1,dt*14);
+ if(window.SKINS&&h.skin!==(other.wr||'base'))SKINS.apply(h,SKINS.list.hasOwnProperty(other.wr)?other.wr:'base');
  const s=st_;s.w=other.w;s.ground=!!other.g;s.face=h.g.rotation.y;s.vx=other.vx;s.vz=other.vz;s.swing-=dt;
  if(other.sw!==swSeen){swSeen=other.sw;s.swing=s.swingD=clamp(other.sd,.2,1);s.comboN=other.c}
  heroAnim(h,dt,Math.min(9,Math.hypot(other.vx,other.vz)),!!other.aim,s);
@@ -135,7 +136,7 @@ const dmgPrev=damage;damage=function(e,d,o={}){
 
 // ---------- приём ----------
 function got(m){if(!N.on||!m||typeof m!=='object')return;other.at=performance.now();
- if(m.t==='s'){const first=!other.has;other.has=true;Object.assign(other,{x:num_(m.x),y:num_(m.y,-10,40),z:num_(m.z),f:num_(m.f),vx:num_(m.vx,-40,40),vz:num_(m.vz,-40,40),w:WPN.hasOwnProperty(m.w)?m.w:'pistol',sw:num_(m.sw),sd:num_(m.sd,0,2),c:num_(m.c,0,9)|0,g:m.g?1:0,aim:m.a?1:0,shots:num_(m.n,0,1e9),hp:num_(m.hp,0,1e4),down:m.d?1:0,pause:m.p?1:0});
+ if(m.t==='s'){const first=!other.has;other.has=true;Object.assign(other,{x:num_(m.x),y:num_(m.y,-10,40),z:num_(m.z),f:num_(m.f),vx:num_(m.vx,-40,40),vz:num_(m.vz,-40,40),w:WPN.hasOwnProperty(m.w)?m.w:'pistol',sw:num_(m.sw),sd:num_(m.sd,0,2),c:num_(m.c,0,9)|0,g:m.g?1:0,aim:m.a?1:0,shots:num_(m.n,0,1e9),hp:num_(m.hp,0,1e4),down:m.d?1:0,pause:m.p?1:0,wr:String(m.wr||'base').slice(0,12)});
   if(first){shotsSeen=other.shots;swSeen=other.sw;if(duel())showScore();if(guest()){const[x,z]=OPENW.spot(other.x+1.6,other.z+1.6,.6);pos.set(x,0,z);vel.set(0,0,0);S.cp=[x,z]}}}
  else if(m.t==='z')zombiesIn(m.l);
  else if(m.t==='die'){if(guest())puppetDie(m.id)}
@@ -153,7 +154,7 @@ function got(m){if(!N.on||!m||typeof m!=='object')return;other.at=performance.no
 // ---------- отправка ----------
 let tick=0,shots=0,swings=0,lastSwingD=0;
 setInterval(()=>{if(!N.on||!N.conn?.open||!S.open)return;tick++;
- send({t:'s',x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),f:+S.face.toFixed(2),vx:+vel.x.toFixed(1),vz:+vel.z.toFixed(1),w:S.w,sw:swings,sd:lastSwingD,c:S.comboN||0,g:S.ground!==false?1:0,a:S.recoil>0||input.fire?1:0,n:shots,hp:Math.round(S.hp),d:N.down>0?1:0,p:S.mode==='play'?0:1});
+ send({t:'s',x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),f:+S.face.toFixed(2),vx:+vel.x.toFixed(1),vz:+vel.z.toFixed(1),w:S.w,sw:swings,sd:lastSwingD,c:S.comboN||0,g:S.ground!==false?1:0,a:S.recoil>0||input.fire?1:0,n:shots,hp:Math.round(S.hp),d:N.down>0?1:0,p:S.mode==='play'?0:1,wr:meta.wear});
  if(host()&&tick%2===0)zombiesOut();
  if(other.has&&performance.now()-other.at>8000&&S.mode==='play')say('Нет связи с напарником…',900)},66);
 $('dfinal').addEventListener('pointerdown',()=>{if(duel()&&!$('dfinal').hidden)send({t:'final'})},true);
