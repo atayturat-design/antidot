@@ -17,8 +17,8 @@ function aim(f,h,t,q){let w=0,m=null;for(const k of q){const v=t<k.t-k.in?0:t<k.
  Z.copy(TG).sub(h.wp.position).normalize();Y.copy(SW_).multiplyScalar(S.w==='axe'?1:-1);Y.addScaledVector(Z,-Y.dot(Z));if(Y.lengthSq()<.01)Y.set(0,1,0).addScaledVector(Z,-Z.y);Y.normalize();X.crossVectors(Y,Z);
  QT.setFromRotationMatrix(MX.makeBasis(X,Y,Z));if(S.w==='axe')QT.multiply(QA);h.wp.quaternion.slerp(QT,w)}
 // опускает таз так, чтобы нижняя ступня стояла на полу; если присед глубже позы ног — сгибает их сильнее
-function plant(h){const y=h.b.position.y,L=h.legs,low=b=>Math.min(...L.map(l=>{const a_=l.rotation.x-b,k=l.userData.k.rotation.x+2*b;return .43*Math.cos(a_)+.42*Math.cos(a_+k)}));
- let bend=0;if(y<0&&.075-.92+low(0)<y){let lo=0,hi=.9;for(let i=0;i<8;i++){bend=(lo+hi)/2;if(.075-.92+low(bend)<y)lo=bend;else hi=bend}}else if(y<0)bend=0;
+function plant(h){const y=h.b.position.y,L=h.legs,low=b=>Math.max(...L.map(l=>{const a_=l.rotation.x-b,k=l.userData.k.rotation.x+2*b;return .43*Math.cos(a_)+.42*Math.cos(a_+k)}));
+ let bend=0;if(y<0&&.075-.92+low(0)>y){let lo=0,hi=.9;for(let i=0;i<8;i++){bend=(lo+hi)/2;if(.075-.92+low(bend)>y)lo=bend;else hi=bend}}else if(y<0)bend=0;
  const fix=.075-.92+low(bend),air=clamp(y/.3,0,1);h.b.position.y=fix*(1-air)+Math.max(0,y);
  for(const l of L){l.rotation.x-=bend*(1-air);l.userData.k.rotation.x+=2*bend*(1-air);l.userData.f.rotation.x=-(l.rotation.x+l.userData.k.rotation.x)*(.9-.6*air)}}
 // две руки на древке или ложе: z — место второй ладони вдоль оружия, w(t) — насколько она там
