@@ -12,7 +12,7 @@ const STRIKE={
 // точки на самом теле: шея и макушка склонённой головы
 const hp=new V3,neck=(f,v)=>{const j=f.e.m.j;(j.chest||j.hips).getWorldPosition(v);v.y+=.2;j.head.getWorldPosition(hp);hp.y+=.04;return v.lerp(hp,.55)},
  skull=(f,v)=>{f.e.m.j.head.getWorldPosition(v);v.y+=.08;return v};
-const HITS={axe:T=>[S_(T,{p:skull,d:[0,-.75,.66],s:[0,-1],L:.58,in:.1,hold:.3,out:.2})],katana:T=>[S_(T,{p:neck,d:[.45,-.1,.88],s:[1,0],L:.72,in:.09,hold:.08,out:.14})],knife:T=>[S_(T,{p:neck,d:[0,-.72,.7],L:.49,in:.1,hold:.36,out:.16})]};
+const HITS={axe:T=>[S_(T,{p:skull,d:[0,-.75,.66],s:[0,-1],L:.58,in:.1,hold:.3,out:.2})],katana:T=>[S_(T,{p:neck,d:[.45,-.1,.88],s:[1,0],L:.95,in:.09,hold:.08,out:.14})],knife:T=>[S_(T,{p:neck,d:[0,-.72,.7],L:.49,in:.1,hold:.36,out:.16})]};
 // клинок вошёл: кровь и пауза, жертва ещё на месте; падает, когда его выдёргивают
 const PULL={knife:.34,axe:.28,katana:.07};
 const DIST={knife:.82,katana:1.12,axe:1.08};
@@ -70,7 +70,7 @@ for(const w of MELEE){
   cams:[[0,H*.85,3.3,1.1,.9,48],[.6,H*.95,3.2,1.2,.9,46]],
   mine:posing([P(0,{}),P(.14,{w:[-.34,.3,.3],y:-.04,l:[-.25,0,.2,.3]}),P(.28,{w:[-.36,.34,.2],t:[-.2,0,0],y:-.06,l:[-.25,0,.72,.32]}),P(.45,{w:[-.34,.34,.3],o:[.06,.55,.5],y:-.12,l:[-.3,0,.35,0]}),
    ...STRIKE[w==='knife'?'katana':w](.6,T1).slice(1),...calmAt(T1)]),
-  hits:[S_(T1,{p:w==='axe'?neck:w==='knife'?skull:neck,d:w==='axe'?[.55,-.5,.66]:[.8,-.08,.6],s:[1,0],L:{knife:.44,katana:.72,axe:.58}[w],in:.1,hold:w==='katana'?.08:.34,out:.16})],
+  hits:[S_(T1,{p:w==='axe'?neck:w==='knife'?skull:neck,d:w==='axe'?[.55,-.5,.66]:[.8,-.08,.6],s:[1,0],L:{knife:.44,katana:.95,axe:.6}[w],in:.1,hold:w==='katana'?.08:.34,out:.16})],
   ev:[[.28,kick],[T1-.3,f=>SFX.click()],[T1,f=>stab(f,w)],[T1+PULL[w],f=>blow(f,w)]],
   lift(f,t){turned(f);bow(f,sm01((t-.3)/.2)*.95)}});
  // 2. насквозь в спину, провернуть и отпихнуть
@@ -91,7 +91,7 @@ for(const w of MELEE){
   mine:posing([P(0,{o:[.08,.62,.5]}),P(.25,{w:[-.34,.34,.25],o:[.06,.66,.55],t:[.1,.2,0],y:-.08,l:[-.3,0,.3,0]}),P(.6,{w:[-.34,.3,.2],o:[.1,.2,.5],t:[.5,0,0],y:-.3,z:-.1,l:[-.35,0,.3,0]}),
    P(T3-.45,{w:[-.14,.86,.14],r:[w==='knife'?-1.7:-2.6,0,0],o:[.1,.4,.45],t:[-.25,0,0],y:-.08}),P(T3-.12,{w:[-.14,.9,.1],r:[w==='knife'?-1.8:-2.75,0,0],o:[.1,.4,.45],t:[-.3,0,0],y:-.08}),
    P(T3,{w:[-.06,.16,.56],r:[1.3,0,0],o:[.08,.18,.48],t:[.72,0,0],y:-.42,l:[-.45,0,.5,0]}),P(T3+.4,{w:[-.06,.14,.56],r:[1.35,0,0],o:[.08,.18,.48],t:[.75,0,0],y:-.45,l:[-.45,0,.5,0]}),...calmAt(T3)]),
-  hits:[S_(T3,{p:(f,v)=>{f.e.m.j.head.getWorldPosition(v);return v},d:[0,-.97,.24],s:[0,-1],L:{knife:.4,katana:.8,axe:.6}[w],in:.11,hold:.4,out:.2})],
+  hits:[S_(T3,{p:(f,v)=>{f.e.m.j.head.getWorldPosition(v);return v},d:[0,-.97,.24],s:[0,-1],L:{knife:.4,katana:1.05,axe:.62}[w],in:.11,hold:.4,out:.2})],
   ev:[[.3,f=>{hit(f,.8,fwd(f).multiplyScalar(-1));SFX.gurgle?.(1)}],[.62,f=>{const x=f.base.x-f.ux*.7,z=f.base.z-f.uz*.7;heavy(f,1.4);burst(a.set(x,.15,z),26,0x2a1c14,5,.16);shock(a.set(x,.08,z),0x5a4a3a,1.8,.25,true);GORE.splat(x,0,z,.6,1,0);SFX.thud?.(1.8)}],[T3-.3,f=>SFX.click()],[T3,f=>stab(f,w,(q,v)=>{q.e.m.j.head.getWorldPosition(v);return v})],[T3+PULL[w],f=>blow(f,w)]],
   lift(f,t){turned(f);const g=f.e.m.g,k=clamp((t-.3)/.32,0,1)**2;g.rotation.order='YXZ';g.rotation.x=-1.45*k;g.position.y=.14*k;const j=f.e.m.j;if(j&&k>0){for(const i of[0,1]){j['s'+i].rotation.x-=1.1*k*(1-k*.6);j['s'+i].rotation.z+=(i?.9:-.9)*k;j['l'+i].rotation.x-=.25*k;j['k'+i].rotation.x+=.5*k}}}})}
 
