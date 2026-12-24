@@ -12,3 +12,23 @@ const spawnPrev=spawn;spawn=function(kind,at){const e=spawnPrev(kind,at),m=e.m,j
   j.chest.rotation.x+=.16*w;j.neck.rotation.x-=.14*w;j.jaw.rotation.x+=(.25+Math.max(0,Math.sin(t*11))*.45)*w};
  return e};
 })();
+// модель «горожанина» (x_zmodel_data.js) вместо частей из шаров и капсул
+(()=>{
+if(!window.ZCITY)return;
+const raw=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),cache={};
+function geo(part,fat){const key=part+fat;if(cache[key])return cache[key];const[p,u,i,b]=ZCITY.parts[part],q=raw(p,Int16Array),t=raw(u,Int16Array),P=new Float32Array(q.length),U=new Float32Array(t.length);
+ const torso=/^(hips|chest)$/.test(part),limb=/^[lkse]/.test(part),w=torso?fat:limb?1+(fat-1)*.6:1;
+ for(let k=0;k<q.length;k++){const a=k%3;P[k]=(b[a]+q[k]/10000*(b[a+3]-b[a]))*(a===1?1:w)}for(let k=0;k<t.length;k++)U[k]=t[k]/10000;
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(raw(i,Uint16Array),1));g.computeVertexNormals();const n=g.toNonIndexed();g.dispose();return cache[key]=n}
+const tex=new THREE.TextureLoader().load(ZCITY.tex),mats={};
+const mat=c=>mats[c]||(mats[c]=new THREE.MeshToonMaterial({color:c,map:tex,gradientMap:M.zskin.gradientMap||null,side:THREE.DoubleSide}));
+const TINT=[0xffffff,0xb9c4ff,0xffc9b0,0xbfe0b4,0xd9d9d9];
+const own=m=>m.isMesh&&!m.userData.noflash&&!m.userData.keep&&m.material!==eyeMat&&!m.material.isMeshBasicMaterial;
+const prev=makeUndead;makeUndead=function(type,o,scale,style){const z=prev(type,o,scale,style);if(!['walker','runner','brute','crawler'].includes(type)||window.BL_OFF)return z;
+ const j=z.j,m=mat(TINT[Math.floor(Math.random()*TINT.length)]),fat=Math.round(clamp(o.fat||1,1,1.5)*10)/10;
+ // оторванные руки и ноги остаются обрубками
+ const gone=k=>/^[eh][01]/.test(k)?!j['h'+k[1]].children.some(own):/^[kf][01]/.test(k)?!j['f'+k[1]].children.some(own):false,lost=Object.keys(ZCITY.parts).filter(gone);
+ for(const k in ZCITY.parts){const bone=j[k];if(!bone||lost.includes(k))continue;for(const c of bone.children.filter(own))bone.remove(c);bone.add(new THREE.Mesh(geo(k,fat),m))}
+ for(const c of j.jaw.children.filter(own))j.jaw.remove(c);
+ return z};
+})();
