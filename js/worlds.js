@@ -109,7 +109,8 @@ const{SC,P,F,root,mesh,view,thud}=DOMAIN.op;
 const shake=v=>{S.shake=Math.max(S.shake,v)};
 const behind=(d,y=0)=>{const[f,g]=F();return V(-f*d,y,-g*d)};
 // три плана: лицо снизу, боковой, отъезд на весь мир
-const shots=u=>{if(u<.42){const k=u/.42;view(.32-k*.18,2.5-k*.35,.45+k*.2,1.45+k*.2,50-k*5,-.09)}else if(u<.68){const k=(u-.42)/.26;view(-1.15+k*.25,3.1,1.5,1.5,46,.07)}else{const k=sm01((u-.68)/.32);view(.25-k*.25,4+k*6.5,1.2+k*3,1.7+k*.6,56+k*14)}};
+const shots=u=>{if(u<.42){const k=u/.42;view(.32-k*.18,2.5-k*.35,.45+k*.2,1.45+k*.2,50-k*5,-.09)}else if(u<.68){const k=(u-.42)/.26;view(-1.15+k*.25,3.1,1.5,1.5,46,.07)}else{const k=sm01((u-.68)/.32);view(.25-k*.25,4+k*6.5,1.2+k*3,1.7+k*.6,56+k*14)}
+ const from=V(pos.x,pos.y+1.5,pos.z),to=camera.position.clone().sub(from),len=to.length();to.divideScalar(len);const t=ray(from,to,len,'cam').t;if(t<len-.05){camera.position.copy(from).addScaledVector(to,Math.max(1.4,t-.3));camera.lookAt(pos.x,pos.y+1.6,pos.z)}};
 const scene_=(init,tick)=>({init(o){o.g=new THREE.Group();root.add(o.g);const[f,g]=F();o.g.rotation.y=Math.atan2(f,g);o.parts={};init(o,o.g)},tick(o,u,dt){tick(o,u,dt||.016)},cam:shots});
 // внутри o.g ось Z смотрит туда же, куда герой: всё «за спиной» — с отрицательным Z
 const once=(o,k,u,at,fn)=>{if(u>at&&!o[k]){o[k]=1;fn()}};

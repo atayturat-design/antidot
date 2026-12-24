@@ -9,7 +9,7 @@ const pow=()=>D?[0,1,1.2,1.4][D.stage]:1;
 const HINT={grave:'Подойдите к мечу и бейте кнопкой «Огонь»',stop:'Стреляйте: пули копятся в воздухе',blood:'Убивайте, чтобы кровь прибывала',puppet:'Проведите пальцем от врага к врагу',mirror:'Блик выдаёт настоящего — коснитесь его',shrine:'Быстро проведите пальцем — это разрез',shadows:'Коснитесь врага — стая возьмёт след',future:'Держите «Назад» — время пойдёт вспять'};
 
 // ---- стадии: круг из фигур вокруг арены растёт, цвет мира ярче ----
-const deco=new THREE.Group();deco.visible=false;scene.add(deco);
+const deco=new THREE.Group();deco.visible=false;scene.add(deco);DOMAIN.deco=deco;
 const cube_=new THREE.BoxGeometry(1,1,1),cone=new THREE.ConeGeometry(.5,1,5),torus=new THREE.TorusGeometry(1,.07,6,36);
 const box=(g,m,x,y,z,sx,sy,sz,rz=0)=>{const q=new THREE.Mesh(cube_,m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.rotation.z=rz;g.add(q)};
 const SHAPE={

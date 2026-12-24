@@ -103,17 +103,26 @@ function tileTick(dt){if(tileT>2.4){tiles.visible=false;return}tileT+=dt;for(con
 function box(g,m,x,y,z,sx,sy,sz,rz=0,ry=0){const q=new THREE.Mesh(cube,m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.rotation.set(0,ry,rz);g.add(q);return q}
 function enterArena(k){const open=!!LIST[k].open,c=col(k),center=V(pos.x,0,pos.z),g=new THREE.Group();g.position.copy(center);
  const cracks=new THREE.Group();g.add(cracks);cracks.visible=false;if(!open)for(let i=0;i<22;i++){const a=rnd(TAU);let x=Math.sin(a)*2,z=Math.cos(a)*2,an=a;for(let j=0;j<6;j++){an+=rnd(.7,-.7);const nx=x+Math.sin(an)*2,nz=z+Math.cos(an)*2,q=box(cracks,basic(c),(x+nx)/2,.45,(z+nz)/2,.09,.02,2.1);q.rotation.y=an;x=nx;z=nz}}
- const props=[],W={g,center,tick:null,gates:null,prop(x,z,r,face,build){const p=new THREE.Group();p.position.set(x,-6,z);p.rotation.y=face;build(p);WORLDS.compact(p);g.add(p);const ax=center.x+x,az=center.z+z;props.push({g:p,x:ax,z:az,at:props.length*.04,up:true,col:{x:ax,z:az,r,top:99}})}};
+ const props=[],W={g,center,tick:null,gates:null,prop(x,z,r,face,build){const p=new THREE.Group();p.position.set(x,-6,z);p.rotation.y=face;build(p);WORLDS.compact(p);g.add(p);const ax=center.x+x,az=center.z+z;props.push({g:p,x:ax,z:az,at:props.length*.04,up:true,col:{x:ax,z:az,r,top:99,noCam:true}})}};
  WORLDS.WORLD[k]?.(W);scene.add(g);
  const off=open?[]:SOL.filter(o=>o.on!==false);for(const o of off)o.on=false;const own=props.map(p=>p.col);SOL.push(...own);if(!open)levelG.visible=false;
  arena={g,center,props,cracks,off,own,open,world:W,level:levelG,t:0}}
-function leaveArena(){if(!arena)return;for(const o of arena.off)delete o.on;for(const o of arena.own){const i=SOL.indexOf(o);if(i>=0)SOL.splice(i,1)}arena.level.visible=true;scene.remove(arena.g);arena.g.traverse(o=>{if(o.isMesh&&o.geometry!==cube&&!Object.values(WORLDS.G).includes(o.geometry))o.geometry.dispose()});arena=null}
+function leaveArena(){for(const o of hidden)o.visible=true;hidden.clear();if(!arena)return;for(const o of arena.off)delete o.on;for(const o of arena.own){const i=SOL.indexOf(o);if(i>=0)SOL.splice(i,1)}arena.level.visible=true;scene.remove(arena.g);arena.g.traverse(o=>{if(o.isMesh&&o.geometry!==cube&&!Object.values(WORLDS.G).includes(o.geometry))o.geometry.dispose()});arena=null}
 function shatter(p,who){if(!p.up)return;p.up=false;const i=SOL.indexOf(p.col);if(i>=0)SOL.splice(i,1);arena.g.remove(p.g);const at=V(p.x,1.6,p.z),c=col(K);burst(at,40,c,9,.2);burst(at,20,0x0a0608,6,.24);shock(V(p.x,.15,p.z),c,6,.4,true);SFX.boom();S.shake=Math.max(S.shake,.6);
  for(const e of[...foes])if(!e.k.fixed&&Math.hypot(e.m.g.position.x-p.x,e.m.g.position.z-p.z)<3.6){damage(e,45,{black:true});e.stun=Math.max(e.stun||0,e.k.big?.4:1)}}
 function arenaTick(dt){const A=arena;if(!A)return;A.t+=dt;const c=A.center;A.world.tick?.(A.t,dt);
- const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz);if(!A.open&&d>15.5){pos.x=c.x+dx/d*15.5;pos.z=c.z+dz/d*15.5}
+ const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz);if(!A.open&&d>12.5){pos.x=c.x+dx/d*12.5;pos.z=c.z+dz/d*12.5}
  for(const p of A.props){if(!p.up)continue;p.g.position.y=-6+6*sm01(clamp((A.t-p.at)/.5,0,1));if(A.t<1.2)continue;
   if(S.dash&&Math.hypot(pos.x-p.x,pos.z-p.z)<1.6)shatter(p);else if(foes.some(e=>e.kb&&Math.hypot(e.kb.x,e.kb.z)>4&&Math.hypot(e.m.g.position.x-p.x,e.m.g.position.z-p.z)<1.8))shatter(p)}}
+
+// камера не выходит за край мира, а всё, что закрывает героя, на время прячется
+const hidden=new Set,tmpV=new V3;
+function blocks(x,z,r){const cx=camera.position.x,cz=camera.position.z,dx=pos.x-cx,dz=pos.z-cz,l2=dx*dx+dz*dz||1,t=clamp(((x-cx)*dx+(z-cz)*dz)/l2,0,1);return t<.85&&Math.hypot(x-cx-dx*t,z-cz-dz*t)<r}
+const camPrev=cam;cam=function(dt){camPrev(dt);const A=arena;for(const o of hidden)o.visible=true;hidden.clear();if(!A||S.mode!=='play'||S.castT>0||S.fin)return;
+ if(!A.open){const dx=camera.position.x-A.center.x,dz=camera.position.z-A.center.z,d=Math.hypot(dx,dz);if(d>15.6){camera.position.x=A.center.x+dx/d*15.6;camera.position.z=A.center.z+dz/d*15.6;dome.position.copy(camera.position)}}
+ const hide=(o,x,z,r)=>{if(o.visible&&blocks(x,z,r)){o.visible=false;hidden.add(o)}};
+ for(const q of A.props)if(q.up)hide(q.g,q.x,q.z,q.col.r+.7);
+ for(const list of[DOMAIN.deco?.children,S.dom2?.mirrors])for(const o of list||[]){o.getWorldPosition(tmpV);hide(o,tmpV.x,tmpV.z,1.7)}};
 
 // ---------- музыка и ритм ----------
 const CHORDS={stop:[[50,57,62],[48,55,60]],blood:[[38,44,50],[39,45,51]],puppet:[[57,60,64],[56,59,64]],mirror:[[64,67,71],[62,65,69]],shrine:[[40,46,52],[41,47,53]],shadows:[[36,43,48],[37,43,49]],future:[[52,59,64],[55,62,67]],grave:[[43,50,55],[39,46,51]]};

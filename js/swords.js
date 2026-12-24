@@ -207,7 +207,7 @@ const hudPrev=hudCombat;hudCombat=function(){hudPrev();const k=cur();btn.hidden=
 const shopPrev=drawShop;drawShop=function(){shopPrev();if(shopTab!=='ab')return;meta.art??={};$('goods').prepend(...IDS.map(k=>item(ART[k].n,ART[k].d,PRICE,()=>{meta.art[k]=1;meta.artSel=k},meta.art[k]?'Куплено':'')))};
 
 // ================= ход =================
-const hurtPrev=hurt;hurt=function(d){if(paused>0||S.stop<0)return;if(armor&&S.inv<=0&&S.mode==='play'){const take_=Math.min(armor.hp,d*.75);armor.hp-=take_;d-=take_;armor.m.material.opacity=.6;if(armor.hp<=0){SFX.glass();endArmor();cd('armor')}}hurtPrev(d)};
+const hurtPrev=hurt;hurt=function(d){if(paused>0)return;if(armor&&S.inv<=0&&S.mode==='play'){const take_=Math.min(armor.hp,d*.75);armor.hp-=take_;d-=take_;armor.m.material.opacity=.6;if(armor.hp<=0){SFX.glass();endArmor();cd('armor')}}hurtPrev(d)};
 let breaking=false;
 const dmgPrev=damage;damage=function(e,d,o={}){if(e.hp<=0)return;
  if(paused>0&&!e.k.fixed){e.held=(e.held||0)+d;num(center(e,a).clone().setY(a.y+.6),'+'+Math.round(d),'crit');return}
