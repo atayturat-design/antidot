@@ -13,3 +13,8 @@ const updPrev=update;update=function(dt){updPrev(dt);let at=null,best=1e9;
 const b=document.createElement('button');b.id='o-fin';b.className=$('o-cam').className;const paint=()=>b.textContent='Кино-добивания: '+(store.fin!==false?'вкл':'выкл');
 b.onclick=()=>{store.fin=store.fin===false;paint();save()};paint();$('o-cam').after(b);
 })();
+// Дробовик по боссам — вдвое слабее: считается только урон самого выстрела.
+(()=>{let shot=false;
+const firePrev=fire;fire=function(t){shot=S.w==='shotgun';try{firePrev(t)}finally{shot=false}};
+const dmgPrev=damage;damage=function(e,d,o){dmgPrev(e,shot&&(e.k.big||e.owBoss||BOSS[e.kind])?d*.5:d,o)};
+})();

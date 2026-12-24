@@ -222,7 +222,7 @@ function barsTick(dt){const show=play()&&!S.fin;
  for(const q of bars){const e=q.e;if(!e)continue;e.barT=(e.barT||0)-dt;const alive=foes.includes(e);if(!alive||e.k.big||!(e.barT>0||isMini(e)&&e.m.g.position.distanceTo(pos)<22)){freeBar(q);continue}
   const p=e.m.g.position;v.set(p.x,p.y+(e.k.fly?e.m.b.position.y+.6:e.k.h*1.62+.22),p.z).project(camera);const on=show&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1;
   if(on!==q.on){q.on=on;q.d.style.display=on?'block':'none'}if(!on)continue;
-  const k=clamp(e.hp/e.max,0,1);q.g=Math.max(k,q.g-dt*.8);q.d.style.transform=`translate(${(v.x*.5+.5)*innerWidth|0}px,${(.5-v.y*.5)*innerHeight|0}px)`;q.d.children[0].style.transform=`scaleX(${q.g})`;q.d.children[1].style.transform=`scaleX(${k})`}}
+  const k=clamp(e.hp/e.max,0,1);q.g=Math.max(k,q.g-dt*.8);q.d.style.transform=`translate(${(v.x*.5+.5)*VW|0}px,${(.5-v.y*.5)*VH|0}px)`;q.d.children[0].style.transform=`scaleX(${q.g})`;q.d.children[1].style.transform=`scaleX(${k})`}}
 
 // ================= ПОПАДАНИЯ И УБИЙСТВА =================
 const dmgPrev=damage;damage=function(e,d,o={}){const was=e.hp,c0=meta.coins;dmgPrev(e,d,o);if(!(was>0)||!(e.hp<was))return;

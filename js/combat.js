@@ -125,7 +125,7 @@ function combatTick(dt){
 }
 function fxTick(dt){
  for(const g of[...growing]){g.t+=dt;const k=Math.min(1,g.t/1.6);_o.position.set(g.x,.03,g.z);_o.rotation.set(0,g.i,0);_o.scale.set(g.r*k,1,g.r*k*.8);_o.updateMatrix();decals.setMatrixAt(g.i,_o.matrix);decals.instanceMatrix.needsUpdate=true;if(k>=1)growing.splice(growing.indexOf(g),1)}
- camera.updateMatrixWorld();for(const n of nums){if(n.t<=0)continue;n.t-=dt;n.p.y+=dt*1.2;a.copy(n.p).project(camera);const on=n.t>0&&a.z<1;n.e.style.opacity=on?Math.min(1,n.t*3):0;if(on)n.e.style.transform=`translate(${(a.x*.5+.5)*innerWidth}px,${(.5-a.y*.5)*innerHeight}px) translate(-50%,-50%)`}
+ camera.updateMatrixWorld();for(const n of nums){if(n.t<=0)continue;n.t-=dt;n.p.y+=dt*1.2;a.copy(n.p).project(camera);const on=n.t>0&&a.z<1;n.e.style.opacity=on?Math.min(1,n.t*3):0;if(on)n.e.style.transform=`translate(${(a.x*.5+.5)*VW}px,${(.5-a.y*.5)*VH}px) translate(-50%,-50%)`}
  for(const q of[...bolts])if((q.t-=dt)<=0){scene.remove(q.g);bolts.splice(bolts.indexOf(q),1)}
 }
 

@@ -4,8 +4,8 @@ const store={hero:'Макс',girl:'Аня',open:0,ch:0,step:0,up:{},auto:true,ca
 if(!(store.v>=2)){if(store.ch>=2)store.ch++;if(store.open>=2)store.open++;store.v=2}
 const save=()=>{try{localStorage.antidot=JSON.stringify(store)}catch{}};
 const syncOpt=()=>{opt.hero=store.hero||'Макс';opt.girl=store.girl||'Аня';opt.snd=store.snd;opt.mus=store.mus;if(musG)musG.gain.value=opt.mus?.8:0};syncOpt();
-let quality=1;
-const gameFov=()=>innerWidth<innerHeight?72:58;
+let quality=1,VW=innerWidth,VH=innerHeight;addEventListener('resize',()=>{VW=innerWidth;VH=innerHeight});
+const gameFov=()=>VW<VH?72:58;
 function resize(){camera.clearViewOffset();renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)*quality);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=gameFov();camera.updateProjectionMatrix()}
 addEventListener('resize',resize);
 
@@ -197,12 +197,12 @@ function effects(dt){fxTick(dt);for(const e of[...dying]){e.t+=dt;const g=e.m.g;
  for(const m of tracers)if(m.visible&&(m.life-=dt)<0)m.visible=false;for(const b of booms)if(b.visible){b.life-=dt;if(b.life<0)b.visible=false;else{b.scale.setScalar(b.r*2.6*(1.2-b.life));b.material.opacity=b.life/.45}}
  const h=$('hurt');if(+h.style.opacity>0)h.style.opacity=Math.max(0,h.style.opacity-dt*2);S.shake=Math.max(0,S.shake-dt*1.2)}
 let camD=4.6;
-function cam(dt){if(S.mode==='cine'||S.cineHeld){}else if(S.bfCam>0&&S.mode==='play')bfCamera(dt);else if(S.castT>0){const k=1-S.castT/2,an=S.cast0+Math.PI-1.1+k*2.2,r=3.4-k*1.2;camera.position.set(pos.x+Math.sin(an)*r,pos.y+1.1+k*.5,pos.z+Math.cos(an)*r);camera.lookAt(pos.x,pos.y+1.3,pos.z)}else if(S.mode==='menu'||S.mode==='chapters'||S.mode==='credits'){const t=performance.now()/1000,w=innerWidth<innerHeight;camera.position.set(MENU[0]+Math.sin(t*.13)*.5,1.25,MENU[1]+(w?4.6:4));camera.lookAt(MENU[0]+(w?0:-.9),w?.75:1.35,MENU[1]);if(camera.fov!==50){camera.fov=50;camera.updateProjectionMatrix()}}else{
+function cam(dt){if(S.mode==='cine'||S.cineHeld){}else if(S.bfCam>0&&S.mode==='play')bfCamera(dt);else if(S.castT>0){const k=1-S.castT/2,an=S.cast0+Math.PI-1.1+k*2.2,r=3.4-k*1.2;camera.position.set(pos.x+Math.sin(an)*r,pos.y+1.1+k*.5,pos.z+Math.cos(an)*r);camera.lookAt(pos.x,pos.y+1.3,pos.z)}else if(S.mode==='menu'||S.mode==='chapters'||S.mode==='credits'){const t=performance.now()/1000,w=VW<VH;camera.position.set(MENU[0]+Math.sin(t*.13)*.5,1.25,MENU[1]+(w?4.6:4));camera.lookAt(MENU[0]+(w?0:-.9),w?.75:1.35,MENU[1]);if(camera.fov!==50){camera.fov=50;camera.updateProjectionMatrix()}}else{
  const fx=Math.sin(S.yaw),fz=Math.cos(S.yaw),cp=Math.cos(S.pitch);dir.set(fx*cp,Math.sin(S.pitch),fz*cp);S.cy=S.cy===undefined?pos.y:lerp(S.cy,pos.y,Math.min(1,dt*12));camT.set(pos.x-fz*.6,S.cy+1.75,pos.z+fx*.6);
- a.copy(dir).negate();const far=innerWidth<innerHeight?4.9:4.4,r=Math.max(1.1,Math.min(far,ray(camT,a,far+.3,'cam').t-.3));camD=r<camD?r:lerp(camD,r,Math.min(1,dt*5));camera.position.copy(camT).addScaledVector(a,camD);camera.position.y=Math.max(.25,camera.position.y);
+ a.copy(dir).negate();const far=VW<VH?4.9:4.4,r=Math.max(1.1,Math.min(far,ray(camT,a,far+.3,'cam').t-.3));camD=r<camD?r:lerp(camD,r,Math.min(1,dt*5));camera.position.copy(camT).addScaledVector(a,camD);camera.position.y=Math.max(.25,camera.position.y);
  b.copy(camera.position).add(dir);camera.lookAt(b);if(S.shake>0){camera.position.x+=rnd(S.shake,-S.shake)*.2;camera.position.y+=rnd(S.shake,-S.shake)*.2}
  // метка цели
- const g=S.mode==='play'&&goalPos(),el=$('goal');if(g){const d=Math.hypot(g[0]-pos.x,g[1]-pos.z);camera.updateMatrixWorld();a.set(g[0],1.8,g[1]).project(camera);let x=a.x,y=a.y;if(a.z>1){x=-x;y=-1;x=x<0?-1:1}x=clamp(x,-.86,.86);y=clamp(y,-.45,.62);el.style.transform=`translate(${(x*.5+.5)*innerWidth}px,${(.5-y*.5)*innerHeight}px)`;txt('gd',Math.round(d)+' м');el.style.opacity=d<4?0:1}else el.style.opacity=0}
+ const g=S.mode==='play'&&goalPos(),el=$('goal');if(g){const d=Math.hypot(g[0]-pos.x,g[1]-pos.z);camera.updateMatrixWorld();a.set(g[0],1.8,g[1]).project(camera);let x=a.x,y=a.y;if(a.z>1){x=-x;y=-1;x=x<0?-1:1}x=clamp(x,-.86,.86);y=clamp(y,-.45,.62);el.style.transform=`translate(${(x*.5+.5)*VW}px,${(.5-y*.5)*VH}px)`;txt('gd',Math.round(d)+' м');el.style.opacity=d<4?0:1}else el.style.opacity=0}
  dome.position.copy(camera.position);skyG.position.set(camera.position.x,0,camera.position.z)}
 const MENU=[road(20),20];
 const last={};const txt=(i,v)=>{if(last[i]!==v){last[i]=v;$(i).textContent=v}};

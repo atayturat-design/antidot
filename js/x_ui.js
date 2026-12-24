@@ -54,7 +54,7 @@ const camPrev=cam;cam=function(dt){camPrev(dt);
  if(room&&g){floorLabel()}else{label='';up=false}
  if(label!==flWas){flWas=label;fl.textContent=label}
  if(up!==upWas){upWas=up;goalEl.classList.toggle('xup',up)}
- if(!g)return;const W=innerWidth,H=innerHeight;if(W<=H||H>480)return;
+ if(!g)return;const W=VW,H=VH;if(W<=H||H>480)return;
  if(up){goalEl.style.transform=`translate(${W*.5}px,${H*.36}px)`;goalEl.style.opacity=1;return}
  camera.updateMatrixWorld();v.set(g[0],1.8,g[1]).project(camera);let x=v.x,y=v.y;const behind=v.z>1;if(behind){x=x<0?1:-1}
  let px=(x*.5+.5)*W,py=(.5-y*.5)*H;const off=behind||px<W*.07||px>W*.74;
