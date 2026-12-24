@@ -31,11 +31,11 @@ const posing=frames=>(f,h,t)=>{const v=key(frames,t),[A,B]=h.arm,[grip,fore,aim,
 // общие куски событий
 const shot=(t,dy=0,pw=1)=>[t,f=>{const c=chest(f);c.y+=dy;const m=hero.muz.getWorldPosition(new V3);tracer(m,c);bolt(m,c,boltRed,.03,.1,.02);shock(m,0xffd890,.8,.1);hit(f,pw,fwd(f),dy>.3);SFX.shot();S.shake=Math.max(S.shake,.35)}];
 const slashEv=(t,ang,pw=1,len=2.6)=>[t,f=>{cut(f,ang,len);hit(f,pw,side(f,Math.cos(ang)>=0?1:-1));SFX.slash()}];
-const blow=(t,pw=1,dir)=>[t,f=>{hit(f,pw,dir?dir(f):fwd(f));shock(chest(f),0xffffff,1.4*pw,.18);SFX.block();SFX.flesh()}];
+const blow=(t,pw=1,dir)=>[t,f=>{hit(f,pw,dir?dir(f):fwd(f));if(S.w==='shotgun')shock(chest(f),0xffffff,1.4*pw,.18);SFX.block();SFX.flesh()}];
 const dust=t=>[t,f=>{shock(a.set(pos.x,.1,pos.z),0x999999,2.6,.3,true);burst(a.set(pos.x,.15,pos.z),14,0x6a5a4a,4,.12);SFX.jump();speed(.6)}];
-const kill=(t,o={})=>[t,f=>{const c=chest(f);impact(.15);for(const a_ of o.cuts||[])cut(f,a_,4);for(const q of o.rip||[])rip(f.e,q,side(f,q==='s1'?-1:1));shock(c,0xffffff,3.2,.25);shock(c,o.c||0xff1028,5.5,.4);GORE.burst(c,o.up?new V3(0,1,0):fwd(f),o.pw||1.8);for(let i=0;i<6;i++)bolt(c,c.clone().add(new V3(rnd(2.6,-2.6),rnd(2,-1),rnd(2.6,-2.6))),boltRed,.05,.3,.3);
+const kill=(t,o={})=>[t,f=>{const c=chest(f);impact(.15);for(const a_ of o.cuts||[])cut(f,a_,4);for(const q of o.rip||[])rip(f.e,q,side(f,q==='s1'?-1:1));const big=S.w==='shotgun';if(big){shock(c,0xffffff,3.2,.25);shock(c,o.c||0xff1028,5.5,.4)}GORE.burst(c,o.up?new V3(0,1,0):fwd(f),o.pw||1.8);if(big)for(let i=0;i<6;i++)bolt(c,c.clone().add(new V3(rnd(2.6,-2.6),rnd(2,-1),rnd(2.6,-2.6))),boltRed,.05,.3,.3);
  if(o.gun){const m=hero.muz.getWorldPosition(new V3);tracer(m,c);bolt(m,c,boltRed,.06,.15,.02);SFX.gun2?.()}
- lethal(f,o.melee);SFX.boom();S.shake=1.5;const g=f.e.m.g.position;for(let i=0;i<7;i++)GORE.splat(g.x+f.ux*i*.45+rnd(.4,-.4),0,g.z+f.uz*i*.45+rnd(.4,-.4),.3,1.1-i*.1,Math.atan2(f.ux,f.uz));if(o.fly){f.fly=true;f.e.kb={x:f.ux*o.fly,z:f.uz*o.fly}}}];
+ lethal(f,o.melee);if(big){SFX.boom();S.shake=1.5}const g=f.e.m.g.position;for(let i=0;i<7;i++)GORE.splat(g.x+f.ux*i*.45+rnd(.4,-.4),0,g.z+f.uz*i*.45+rnd(.4,-.4),.3,1.1-i*.1,Math.atan2(f.ux,f.uz));if(o.fly){f.fly=true;f.e.kb={x:f.ux*o.fly,z:f.uz*o.fly}}}];
 const add=(n,wp,T,cams,ev,at,frames,lift)=>KINDS.push({n,wp,w:wp,own:1,T,cams:[...cams,[T+.75,H*.5,5,1,1,48]],ev,at,pose:posing(frames),lift});
 // на колени: голени ложатся на пол, а не проваливаются под него
 const kneel=(f,k)=>{const j=f.e.m.j;if(!j||k<=0)return;for(const i of[0,1]){const l=j['l'+i].rotation,q=j['k'+i].rotation;l.x=lerp(l.x,i?-.12:.02,k);q.x=lerp(q.x,1.65,k)}f.e.m.g.position.y=-.4*k};

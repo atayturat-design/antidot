@@ -66,7 +66,7 @@ const ELITE={rage:{c:0xff3040,n:'бешеный'},armor:{c:0x60b0ff,n:'панц�
 function burstElite(e){const p=e.m.g.position.clone();delayed.push({t:.55,p});shock(V(p.x,.12,p.z),0xffa020,7,.55,true)}
 const delayed=[];
 const spawnPrev=spawn;spawn=function(kind,at){const e=spawnPrev(kind,at);
- if(window.NO_PICK||e.k.fixed||e.k.big||e.k.human||BOSS[e.kind])return e;
+ if(window.NO_PICK||(S.ch===0&&!S.open&&!S.surv)||e.k.fixed||e.k.big||e.k.human||BOSS[e.kind])return e;
  if(Math.random()<(R.moon>0?.3:.07+.008*(S.surv?S.wave:S.ch))){const t=['rage','armor','boom'][Math.floor(Math.random()*3)];e.elite=t;
   if(t==='rage')e.sp*=1.35;if(t==='armor'){e.hp=e.max=e.max*2.2}
   const q=glow(2.2,{color:ELITE[t].c,opacity:.55});q.position.y=e.k.h;q.userData.noflash=1;e.m.g.add(q);const c=glow(.5,{color:ELITE[t].c});c.position.y=e.k.h*2+.35;c.userData.noflash=1;e.m.g.add(c)}

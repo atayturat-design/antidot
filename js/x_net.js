@@ -11,7 +11,7 @@ const DR=15;
 const N={on:false,role:'',mode:'',peer:null,conn:null,code:'',score:[0,0],wait:0,win:0,down:0};
 const other={has:false,x:0,y:0,z:0,f:0,vx:0,vz:0,w:'pistol',sw:0,sd:.4,c:0,g:1,aim:0,shots:0,hp:100,max:100,down:0,pause:0,name:'Напарник',at:0};
 const num_=(v,a=-1e4,b=1e4)=>Number.isFinite(v)?clamp(v,a,b):0;
-const duel=()=>N.on&&N.mode==='duel',coop=()=>N.on&&N.mode==='coop',guest=()=>coop()&&N.role==='guest',host=()=>coop()&&N.role==='host';
+const duel=()=>N.on&&N.mode==='duel',coop=()=>N.on&&(N.mode==='coop'||N.mode==='horde'),guest=()=>coop()&&N.role==='guest',host=()=>coop()&&N.role==='host';
 const send=m=>{const c=N.conn;if(c?.open)try{c.send(m)}catch(e){}};
 
 // ---------- напарник на экране ----------
@@ -20,7 +20,7 @@ const tag=document.createElement('div');tag.id='xn-tag';tag.hidden=true;document
 function avatarOn(){if(!avatar){avatar=makeHero();avatar.fl.visible=false;const l=glow(.9,{color:0x60c8ff,opacity:.7});l.position.y=2.15;l.userData.noflash=true;avatar.g.add(l)}if(avatar.g.parent!==scene)scene.add(avatar.g);return avatar}
 function avatarOff(){if(avatar)scene.remove(avatar.g);tag.hidden=true}
 const va=new V3,vb=new V3;
-function avatarTick(dt){if(!other.has)return;const h=avatarOn(),p=h.g.position;va.set(other.x,other.y,other.z);
+function avatarTick(dt){if(!other.has)return;const h=avatarOn(),p=h.g.position;va.set(other.x+other.vx*.07,other.y,other.z+other.vz*.07);
  if(p.distanceTo(va)>6)p.copy(va);else p.lerp(va,Math.min(1,dt*12));
  h.g.rotation.y+=angDiff(other.f,h.g.rotation.y)*Math.min(1,dt*14);
  if(window.SKINS&&h.skin!==(other.wr||'base'))SKINS.apply(h,SKINS.list.hasOwnProperty(other.wr)?other.wr:'base');
@@ -73,7 +73,7 @@ function hunt(dt){if(!other.has||other.down||other.hp<=0||other.pause)return;
   if(dg>reach){const v=Math.min(e.sp*dt,dg-reach);p.x+=gx/dg*v;p.z+=gz/dg*v;collide(p,e.k.r,.7);e.m.anim(e,0,e.sp)}
   e.m.g.rotation.y=Math.atan2(gx,gz);e.bite=Math.max(e.bite,.6);e.cd=Math.max(e.cd,.6);e.lunge=Math.max(e.lunge||0,.6);
   e.gcd=(e.gcd||.5)-dt;e.atk=e.gcd<.35?Math.max(.34,e.atk||0):0;
-  if(dg<reach+.25&&e.gcd<=0){e.gcd=1.2;send({t:'bite',d:e.k.dmg||8})}}}
+  if(dg<reach+.25&&e.gcd<=0){e.gcd=1.2;send({t:'bite',id:e.nid,d:e.k.dmg||8})}}}
 
 // ---------- дуэль ----------
 const score=document.createElement('div');score.id='xn-score';score.hidden=true;document.body.append(score);
@@ -118,7 +118,7 @@ function duelHit(m){if(!duel()||N.wait>0||S.mode!=='play'||S.inv>1||S.castT>0)re
 // ---------- гибель ----------
 const endPrev=end;end=function(why){
  if(duel()){S.hp=1;lose();return}
- if(coop()){if(!N.down){N.down=6;S.hp=1;S.inv=99;say('Вы упали. Напарник поможет — ждите',3000)}return}
+ if(coop()){if(!N.down){N.down=18;S.hp=1;S.inv=99;say('Вы упали. Напарник поможет — ждите',3000)}return}
  endPrev(why)};
 
 // ---------- урон ----------
@@ -138,10 +138,11 @@ const dmgPrev=damage;damage=function(e,d,o={}){
 function got(m){if(!N.on||!m||typeof m!=='object')return;other.at=performance.now();
  if(m.t==='s'){const first=!other.has;other.has=true;Object.assign(other,{x:num_(m.x),y:num_(m.y,-10,40),z:num_(m.z),f:num_(m.f),vx:num_(m.vx,-40,40),vz:num_(m.vz,-40,40),w:WPN.hasOwnProperty(m.w)?m.w:'pistol',sw:num_(m.sw),sd:num_(m.sd,0,2),c:num_(m.c,0,9)|0,g:m.g?1:0,aim:m.a?1:0,shots:num_(m.n,0,1e9),hp:num_(m.hp,0,1e4),down:m.d?1:0,pause:m.p?1:0,wr:String(m.wr||'base').slice(0,12)});
   if(first){shotsSeen=other.shots;swSeen=other.sw;if(duel())showScore();if(guest()){const[x,z]=OPENW.spot(other.x+1.6,other.z+1.6,.6);pos.set(x,0,z);vel.set(0,0,0);S.cp=[x,z]}}}
+ else if(Object.prototype.hasOwnProperty.call(ext,m.t))ext[m.t](m);
  else if(m.t==='z')zombiesIn(m.l);
  else if(m.t==='die'){if(guest())puppetDie(m.id)}
  else if(m.t==='dmg'){if(!host())return;const e=foes.find(e=>e.nid===m.id);if(e)damage(e,num_(m.d,0,9999),{melee:WPN.hasOwnProperty(m.m)?m.m:undefined,crit:!!m.c,dir:new V3(Math.sin(other.f),0,Math.cos(other.f))})}
- else if(m.t==='bite'){if(guest()&&!N.down)hurt(num_(m.d,0,40))}
+ else if(m.t==='bite'){const e=puppets.get(m.id),p=e?.m.g.position;if(guest()&&!N.down&&p&&foes.includes(e)&&Math.hypot(p.x-pos.x,p.z-pos.z)<e.k.r+1.9&&Math.abs(p.y-pos.y)<1.6)hurtFrom(p,num_(m.d,0,40))}
  else if(m.t==='hit')duelHit(m);
  else if(m.t==='dom'){if(duel()&&N.wait<=0){if(myDom){send({t:'clash'});clashDom()}else foeDomOn(String(m.k),num_(m.x),num_(m.z))}}
  else if(m.t==='domoff'){if(duel())foeDomOff()}
@@ -197,9 +198,16 @@ function quit(msg,inMenu){const was=N.on,d=was&&N.mode==='duel';N.on=false;dropP
  if(msg)say(msg,3500)}
 function wire(c){N.conn=c;
  c.on('data',m=>{if(N.conn!==c)return;if(m?.t==='hello'){if(N.on)return;if(m.v!==VERS){status('У напарника другая версия игры. Обновите оба телефона');send({t:'bye'});return}
-    other.name=String(m.name||'Напарник').slice(0,14);if(N.role==='guest'){N.mode=m.mode==='duel'?'duel':'coop';send({t:'hello',v:VERS,name:store.hero})}begin();return}
+    other.name=String(m.name||'Напарник').slice(0,14);if(N.role==='guest'){N.mode=['duel','horde'].includes(m.mode)?m.mode:'coop';send({t:'hello',v:VERS,name:myName()})}begin();return}
   if(m?.t==='bye'){quit('Напарник вышел');return}got(m)});
- c.on('close',()=>{if(N.conn===c)quit('Напарник отключился')});c.on('error',()=>{if(N.conn===c)quit('Связь потеряна')})}
+ c.on('close',()=>lost(c));c.on('error',()=>lost(c))}
+function lost(c){if(N.conn!==c)return;if(!N.on){quit('Напарник отключился');return}
+ N.conn=null;const p=N.peer,until=Date.now()+30000;other.at=performance.now();say('Связь оборвалась. Переподключаемся…',3000);
+ const again=()=>{if(!N.on||N.peer!==p||N.conn?.open)return;if(Date.now()>until){quit('Напарник отключился');return}
+  if(p.disconnected&&!p.destroyed)try{p.reconnect()}catch(e){}
+  else if(N.role==='guest'){const n=p.connect(PRE+N.code,{reliable:true,serialization:'json'});n.on('open',()=>{if(N.peer===p&&!N.conn?.open){wire(n);say('Связь восстановлена',1500)}else n.close()})}
+  else say('Ждём напарника…',1500);setTimeout(again,3000)};setTimeout(again,800)}
+const myName=()=>{try{return localStorage['antidot-nick']||store.hero}catch(e){return store.hero}};const ext={};
 let VERS='';const version=()=>VERS=String(window.VER||'');
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(LEN)),v=>ABC[v%ABC.length]).join('');
 function open_(id){const o={debug:0,...window.NET_SERVER};return id?new Peer(id,o):new Peer(o)}
@@ -207,7 +215,7 @@ function fail(p,t){if(N.peer!==p)return;status(t);N.peer=null;try{p.destroy()}ca
 function create(mode){quit();version();N.role='host';N.mode=mode;N.code=newCode();const p=N.peer=open_(PRE+N.code);view('wait');status('Соединяюсь…');
  const timer=setTimeout(()=>{if(!p.open)fail(p,'Не получилось соединиться. Проверьте интернет')},15000);
  p.on('open',()=>{clearTimeout(timer);if(N.peer===p){code.textContent=N.code;status('Продиктуйте код напарнику и ждите здесь')}});
- p.on('connection',c=>{if(N.peer!==p||N.conn?.open){c.on('open',()=>c.close());return}wire(c);c.on('open',()=>send({t:'hello',v:VERS,mode:N.mode,name:store.hero}))});
+ p.on('connection',c=>{if(N.peer!==p||N.conn?.open){c.on('open',()=>c.close());return}wire(c);c.on('open',()=>{if(N.on)say('Напарник вернулся',1500);send({t:'hello',v:VERS,mode:N.mode,name:myName()})})});
  p.on('error',()=>fail(p,'Ошибка связи. Попробуйте ещё раз'));p.on('disconnected',()=>{if(N.peer===p&&!N.conn)try{p.reconnect()}catch(e){}})}
 function join(raw){const id=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'');if(id.length!==LEN){status(`Код — это ${LEN} знаков`);return}
  quit();version();N.role='guest';N.code=id;const p=N.peer=open_();status('Ищу комнату…');
@@ -235,7 +243,7 @@ document.head.append(css);
 const el=(tag_,cls,t,par)=>{const e=document.createElement(tag_);if(cls)e.className=cls;if(t)e.textContent=t;par?.append(e);return e};
 const ov=el('div','','',document.body);ov.id='ponline';ov.hidden=true;
 el('h3','','Онлайн на двоих',ov);
-const help=el('p','','Один создаёт комнату и диктует код, второй вводит его и жмёт «Войти». Нужен интернет на обоих телефонах. В дуэли открыты все способности и территории.',ov);
+const help=el('p','','Один создаёт комнату и диктует код, второй вводит его и жмёт «Войти». Нужен интернет на обоих телефонах. Орда — волны заражённых вдвоём. Упавшего напарника поднимают, встав рядом. В дуэли открыты все способности и территории.',ov);
 const make=el('div','row','',ov),jn=el('div','row','',ov),code=el('div','code','',ov),state=el('p','st','',ov);
 const btn=(t,par,f,cls)=>{const b=el('button',cls,t,par);b.onclick=()=>{audio();SFX.click();f()};return b};
 btn('Создать: вдвоём по городу',make,()=>create('coop'));btn('Создать: дуэль',make,()=>create('duel'));
@@ -250,5 +258,5 @@ const entry=el('button','','Онлайн',$('menu'));entry.id='m-online';
 entry.onclick=()=>{audio();SFX.click();view('');status('');ov.hidden=false};
 const menuPrev=menuScene;menuScene=function(){if(N.on){send({t:'bye'});quit('',true)}menuPrev()};
 const modePrev=setMode;setMode=function(m){modePrev(m);if(m!=='menu')ov.hidden=true;if(m!=='play')tag.hidden=true;score.hidden=!(duel()&&m==='play')};
-window.XNET={N,other,create,join,quit,puppets,get avatar(){return avatar},get foe(){return foeP},code:()=>N.code};
+window.XNET={N,other,create,join,quit,send,ext,puppets,get avatar(){return avatar},get foe(){return foeP},code:()=>N.code};
 })();

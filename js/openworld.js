@@ -802,7 +802,7 @@ const stepPrev=stepTick;stepTick=function(dt){if(!S.open)return stepPrev(dt);con
  campTick();X.tick?.(dt);if(!S.open||S.mode!=='play')return;
  trackGoal();escortTick(dt);if(!S.open)return;defendTick(dt);pickups(dt);
  // у костра спокойно
- if(!def?.on)for(const e of[...foes])if(!e.k.big&&!e.k.fixed&&!e.owBoss&&(Math.hypot(e.m.g.position.x-HUB[0],e.m.g.position.z-HUB[1])<SAFE||campNear(e.m.g.position.x,e.m.g.position.z,7))){burst(center(e,a),12,0x2a1a10,3,.14);foes.splice(foes.indexOf(e),1);scene.remove(e.m.g)}
+ if(!def?.on&&!S.horde)for(const e of[...foes])if(!e.k.big&&!e.k.fixed&&!e.owBoss&&(Math.hypot(e.m.g.position.x-HUB[0],e.m.g.position.z-HUB[1])<SAFE||campNear(e.m.g.position.x,e.m.g.position.z,7))){burst(center(e,a),12,0x2a1a10,3,.14);foes.splice(foes.indexOf(e),1);scene.remove(e.m.g)}
  // заражённые района
  o.spawnT-=dt;const n=foes.filter(e=>!e.k.fixed&&!e.k.big&&!e.owBoss).length,fight=def?.on,bossNear=foes.some(e=>e.k.big||e.owBoss);
  const max=fight?4:bossNear?1:esc?.on?2:Math.min(3,dn.dg);
