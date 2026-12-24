@@ -124,10 +124,12 @@ function floorFeet(h){const by=h.b.position.y,bz=h.b.position.z;for(let i=0;i<2;
 // жертву опускают — значит, она оседает на колени, а не тонет в полу
 function kneel(e){const j=e.m.j,y=e.m.g.position.y;if(y>=0||!j||!j.l0)return;const L=Math.abs(j.k0.position.y)*2*(e.m.g.scale.y||1)||.85,an=Math.acos(clamp(1+y/L,.15,1));for(const i of[0,1]){j['l'+i].rotation.x-=an;j['k'+i].rotation.x+=an*2}}
 const lethalPrev=damage;damage=function(e,d,o={}){const f=S.fin;if(f&&f.e===e&&!f.hit)return;
- if(!f&&store.fin!==false&&S.mode==='play'&&S.t>=next&&S.ground!==false&&!(S.domain>0)&&!S.dom2&&!S.clash&&!(S.castT>0)&&!S.punch&&!S.dash&&!S.ride&&!o.black&&!o.summon&&(o.melee||o.dir)&&e.m.j&&!e.k.big&&!e.k.fixed&&!e.k.fly&&e.kind!=='riot'&&e.kind!=='bloater'&&e.m.style!=='crawl'&&e.hp>0&&Math.round(d)>=e.hp&&e.m.g.position.distanceTo(pos)<3.6&&Math.random()<.35){start(e,o);return}
+ if(!f&&store.fin!==false&&S.mode==='play'&&S.ground!==false&&!(S.domain>0)&&!S.dom2&&!S.clash&&!(S.castT>0)&&!S.punch&&!S.dash&&!S.ride&&!o.black&&!o.summon&&(o.melee||o.dir)&&e.m.j&&!e.k.big&&!e.k.fixed&&!e.k.fly&&e.kind!=='riot'&&e.kind!=='bloater'&&e.m.style!=='crawl'&&e.hp>0&&Math.round(d)>=e.hp&&e.m.g.position.distanceTo(pos)<3.6){if(o.melee&&FIN.isBehind?.(e)&&back(e,o))return;if(S.t>=next&&Math.random()<.35){start(e,o);return}}
  lethalPrev(e,d,o)};
-function start(e,o){next=S.t+18;// у топора, катаны и дробовика почти всегда свой приём
- const own=KINDS.map((q,i)=>i).filter(i=>KINDS[i].wp===S.w&&i!==last),gen=KINDS.map((q,i)=>i).filter(i=>!KINDS[i].wp&&i!==last),l_=own.length&&Math.random()<.88?own:gen;let k=l_[Math.floor(Math.random()*l_.length)];last=k;const K=KINDS[k];
+function back(e,o){if(store.fin===false||S.fin||S.mode!=='play'||S.domain>0||S.dom2||S.clash||S.castT>0||S.ride||S.ground===false||!e.m.j||e.k.big||e.k.fixed||e.k.fly||e.kind==='riot'||e.kind==='bloater'||e.m.style==='crawl')return false;
+ const k=KINDS.findIndex(q=>q.back&&q.wp===(S.w==='katana'||S.w==='axe'?S.w:'knife'));if(k<0)return false;start(e,o,k);return true}
+function start(e,o,fixed){next=S.t+18;// у топора, катаны и дробовика почти всегда свой приём
+ const own=KINDS.map((q,i)=>i).filter(i=>KINDS[i].wp===S.w&&!KINDS[i].back&&i!==last),gen=KINDS.map((q,i)=>i).filter(i=>!KINDS[i].wp&&!KINDS[i].back&&i!==last),l_=own.length&&Math.random()<.88?own:gen;let k=fixed??l_[Math.floor(Math.random()*l_.length)];last=k;const K=KINDS[k];
  const p=e.m.g.position,dx=p.x-pos.x,dz=p.z-pos.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
  const mid=new V3(p.x,pos.y,p.z),room=s=>{const q=new V3(mid.x+uz*s*3.4,pos.y,mid.z-ux*s*3.4),x=q.x,z=q.z;collide(q,.4);return Math.hypot(q.x-x,q.z-z)};
  S.fin={k,K,e,o,t:0,hit:false,i:0,from:pos.clone(),base:p.clone(),an:0,rad:-1,cam:-1,co:0,coT:0,cr:0,look:new V3(p.x,0,p.z),ux,uz,mid,side:room(1)<=room(-1)?1:-1,w:S.w,jerk:0,freeze:0,react:{x:0,z:0,k:0,weak:0},gt:0,done:false};
@@ -142,7 +144,7 @@ const updPrev=update;update=function(dt){const f=S.fin;if(!f){updPrev(dt);return
  // место героя вокруг врага: идём по дуге (угол и расстояние отдельно), чтобы не пройти сквозь жертву
  let[an,r]=K.at(t);if(r<0){an+=Math.PI;r=-r}
  if(f.rad<0){const x=f.from.x-f.base.x,z=f.from.z-f.base.z;f.rad=Math.hypot(x,z);f.an=Math.atan2(x*f.uz-z*f.ux,-x*f.ux-z*f.uz)}
- const q=t<.2?Math.min(1,dt*slow/Math.max(dt*slow,.2-t+dt*slow)*1.6):1-Math.pow(.00001,dt*slow*2.2);let da=angDiff(an,f.an);if(Math.abs(da)>3.1)da=Math.abs(da);f.an+=da*q;f.rad+=(Math.max(.88,r)-f.rad)*q;
+ const q=t<.2?Math.min(1,dt*slow/Math.max(dt*slow,.2-t+dt*slow)*1.6):1-Math.pow(.00001,dt*slow*2.2);let da=angDiff(an,f.an);if(Math.abs(da)>3.1)da=Math.abs(da);f.an+=da*q;f.rad+=(Math.max(f.K.back?.6:.88,r)-f.rad)*q;
  {const c=Math.cos(f.an),s=Math.sin(f.an),dx=f.ux*c+f.uz*s,dz=f.uz*c-f.ux*s;to.set(f.base.x-dx*f.rad,f.from.y,f.base.z-dz*f.rad);collide(to,.38)}
  if(t>=.2&&(f.gt-=dt)<0&&pos.distanceTo(to)>.12){f.gt=.05;ghost()}pos.copy(to);
  hero.g.position.copy(pos);let face=Math.atan2(f.base.x-pos.x,f.base.z-pos.z);const own=K.face?.(t);if(own!=null)face=Math.atan2(f.ux,f.uz)+own;S.face+=angDiff(face,S.face)*Math.min(1,dt*slow*28);hero.g.rotation.y=S.face;
@@ -175,5 +177,5 @@ const camPrev=cam;cam=function(dt){const f=S.fin;if(!f||S.mode!=='play'){camPrev
  if(S.shake>0){S.shake=Math.max(0,S.shake-dt*3);camera.position.x+=rnd(S.shake,-S.shake)*.13;camera.position.y+=rnd(S.shake,-S.shake)*.13}
  camera.lookAt(f.look.x,pos.y+f.look.y,f.look.z);const want=fov+(spd>.8?6:0);if(Math.abs(camera.fov-want)>.1){camera.fov=want;camera.updateProjectionMatrix()}};
 const clearPrev=resetCombat;resetCombat=function(){end();next=0;clearPrev()};
-window.FIN={posing,P,leg,KINDS,cut,hit,chest,side,fwd,lethal,impact,start,speed:v=>spd=v};
+window.FIN={back:e=>back(e,{melee:'knife'}),posing,P,leg,KINDS,cut,hit,chest,side,fwd,lethal,impact,start,speed:v=>spd=v};
 })();

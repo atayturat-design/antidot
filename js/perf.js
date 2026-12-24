@@ -26,3 +26,10 @@ const el=document.createElement('div');el.id='fpsapp';el.style.cssText='position
 const b=document.createElement('button');b.className='opt';b.id='o-fps';const name=()=>b.textContent='Счётчик кадров: '+(store.fps?'да':'нет');$('o-gfx').before(b);
 let n=0,t0=performance.now();(function tick(now){requestAnimationFrame(tick);n++;if(now-t0>=1000){if(store.fps)el.textContent=Math.round(n*1000/(now-t0))+' к/с';n=0;t0=now}})(t0);
 b.onclick=ev=>{ev.stopPropagation();store.fps=!store.fps;save();name();el.textContent='';};name()})();
+
+// дальние фигуры, почти скрытые туманом, не рисуем (только на время кадра, игра их не теряет)
+(()=>{const kind=new WeakMap,off=[],draw=renderer.render.bind(renderer);
+const figure=o=>{let v=kind.get(o);if(v===undefined){let n=0,shadow=false;o.traverse(m=>{if(m.isMesh){n++;if(m.geometry.type==='CircleGeometry')shadow=true}});v=shadow&&n>=10;kind.set(o,v)}return v};
+renderer.render=(s,c)=>{if(s===scene&&s.fog?.density&&!S.fin){const far=(store.gfx==='fast'?1.3:1.6)/s.fog.density;
+  for(const o of s.children)if(o.visible&&o.isGroup&&o!==hero.g&&o!==levelG){const p=o.position;if((p.x-c.position.x)**2+(p.z-c.position.z)**2>far*far&&figure(o)){o.visible=false;off.push(o)}}}
+ draw(s,c);for(const o of off)o.visible=true;off.length=0}})();

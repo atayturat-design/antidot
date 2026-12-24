@@ -129,7 +129,9 @@ function takedown(e){const p=e.m.g.position;
  if(S.w!=='knife'&&meta.own.knife){backW=S.w;backT=.6;setWeapon('knife')}
  S.swingD=S.swing=.42;S.lastSwing=S.t;S.cool=.5;
  const ride=S.ride;S.ride=true; // без шумного добивания-ролика
- damage(e,e.hp*30+999,{melee:'knife',crit:true,quiet:true});
+ e.idle=null;if(e.mark)e.mark.visible=true;S.ride=ride;
+ if(window.FIN?.back?.(e)){backW=null;return}
+ S.ride=true;damage(e,e.hp*30+999,{melee:'knife',crit:true,quiet:true});
  S.ride=ride;S.stop=.07;buzz(45);SFX.flesh();say('Тихо',700)}
 const actPrev=actionTick;actionTick=function(){mark=target();const b_=$('talk');
  if(mark&&!(S.open&&S.ow?.near)){if(b_.textContent!=='Тихо убить')b_.textContent='Тихо убить';if(b_.hidden)b_.hidden=false;return}

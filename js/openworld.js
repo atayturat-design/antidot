@@ -815,7 +815,7 @@ const stepPrev=stepTick;stepTick=function(dt){if(!S.open)return stepPrev(dt);con
 // значки, имена, мини-карта, отсечение дальнего
 const v=new V3;
 function tag(el,x,y,z,name,hp){v.set(x,y,z).project(camera);const on=S.mode==='play'&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1;el.style.display=on?'block':'none';if(!on)return;
- el.style.transform=`translate(${(v.x*.5+.5)*innerWidth|0}px,${(.5-v.y*.5)*innerHeight|0}px)`;if(el.firstChild.textContent!==name)el.firstChild.textContent=name;if(hp!==undefined)el.querySelector('u').style.width=Math.max(0,hp)+'%'}
+ el.style.transform=`translate(${(v.x*.5+.5)*VW|0}px,${(.5-v.y*.5)*VH|0}px)`;if(el.firstChild.textContent!==name)el.firstChild.textContent=name;if(hp!==undefined)el.querySelector('u').style.width=Math.max(0,hp)+'%'}
 function worldTick(dt){const c=camera.position,t=performance.now()/1000;
  for(const q of groups){if(q.always)continue;const dx=Math.max(q.x0-c.x,0,c.x-q.x1),dz=Math.max(q.z0-c.z,0,c.z-q.z1);q.g.visible=dx*dx+dz*dz<(q.far||52)**2}
  for(const b of barrels)b.g.visible=b.on&&Math.abs(b.x-c.x)<55&&Math.abs(b.z-c.z)<55;
@@ -828,7 +828,7 @@ function worldTick(dt){const c=camera.position,t=performance.now()/1000;
   if(n){if(d<13&&!mine&&a_.g.visible&&(!n.room||Math.abs(p.y-pos.y)<1.5))tag(nameTags[id],p.x,p.y+(n.s?1.3:2.05),p.z,n.n);else nameTags[id].style.display='none'}}
  if(esc&&esc.a.g.visible)tag(nameTags._esc,esc.a.g.position.x,esc.a.gait<1?1.45:2.2,esc.a.g.position.z,esc.name,esc.hp);else nameTags._esc.style.display='none';
  if(def&&def.on)tag(nameTags._def,def.x,2.9,def.z,'Цель',def.hp);else nameTags._def.style.display='none';
- if(S.mode==='play'&&(miniT-=dt)<0){miniT=.1;drawMini();const d=distAt(pos.x,pos.z),g=goal?` · ${Math.round(Math.hypot(goal.p[0]-pos.x,goal.p[1]-pos.z))} м`:'';const s=d.n+g.replace(' · ','\n');if(distEl.textContent!==s)distEl.textContent=s}
+ if(S.mode==='play'&&(miniT-=dt)<0){miniT=.18;drawMini();const d=distAt(pos.x,pos.z),g=goal?` · ${Math.round(Math.hypot(goal.p[0]-pos.x,goal.p[1]-pos.z))} м`:'';const s=d.n+g.replace(' · ','\n');if(distEl.textContent!==s)distEl.textContent=s}
  if(S.mode!=='play')for(const d of Object.values(nameTags))d.style.display='none'}
 const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);if(S.open)worldTick(Math.min(.05,dt))};
 
