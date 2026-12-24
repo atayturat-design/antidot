@@ -24,7 +24,7 @@ for(const[k,v]of Object.entries(LIST))button(k,v);
 const close=()=>{S.pick=false;ov.hidden=true};ov.querySelector('.x').onclick=close;
 const active=()=>S.domain>0||S.dom2,busy=()=>active()||S.castT>0||S.fin||S.punch||S.clash;
 function cast(k){S.kind=k;const boss=S.bossDom;S.bossDom=0;castDomain();S.bossDom=0;$('castn').textContent=LIST[k].n;$('castn').style.textShadow=`0 0 18px ${LIST[k].c},0 4px 0 #000`;delete $('cast').dataset.clash;$('casts').textContent=LIST[k].open?'Территория без барьера':'Расширение территории'}
-function choose(k){close();if(S.mode!=='play'||busy())return;audio();S.meter=0;S.cds.domain=0;if(S.bossDom>0&&DOMAIN.clash){S.kind=k;DOMAIN.clash(k,false);return}cast(k)}
+function choose(k){close();if(S.mode!=='play'||busy())return;audio();S.meter=0;S.cds.domain=0;if(S.bossDom>0&&DOMAIN.clash){S.kind=k;DOMAIN.clash(k,false);return}if(DOMAIN.ritual){S.meter=100;DOMAIN.ritual(k,()=>{S.meter=0;cast(k)});return}cast(k)}
 const useBase=useAb;useAb=function(id){if(id==='domain'){if(S.mode!=='play'||busy())return;audio();if(S.meter<100){say(`Шкала территории: ${Math.floor(S.meter)}%`,900);return}S.cds.domain=0;S.pick=true;ov.hidden=false;input.fire=false;input.x=input.y=0;SFX.click();return}useBase(id)};
 const modeBase=setMode;setMode=function(m){close();modeBase(m)};
 
