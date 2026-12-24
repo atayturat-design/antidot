@@ -65,13 +65,13 @@ function fire(t){const w=WPN[S.w];if(S.reloadT>0)return;
  if(!(meta.mag[S.w]>0)){reload();return}
  const free_=S.domain>0;if(!free_)meta.mag[S.w]--;debris(hero.muz,S.w==='shotgun'?'shell':'brass');if(S.w==='shotgun'){shock(muzzle.clone().addScaledVector(dir,.9),0xffc060,.9,.14);burst(muzzle,8,0x555555,2,.12)}S.cool=wRate();S.recoil=S.w==='rifle'?1.1:2;hero.fl.visible=true;hero.fl.material.rotation=rnd(6);hero.fl.scale.setScalar(rnd(1.6,1.1));buzz(S.w==='shotgun'?45:18);
  if(S.w==='shotgun'){SFX.gun2();S.shake=Math.max(S.shake,.34);for(const e of[...foes]){center(e,a);b.copy(a).sub(muzzle);const d=b.length();b.normalize();if(!free_&&(d>13||b.angleTo(dir)>.27+Math.atan(e.k.hit/d)||ray(muzzle,b,d).t<d-e.k.hit))continue;if(free_&&d>22)continue;if(!e.k.big&&!e.k.fixed){const p=e.m.g.position;p.x+=b.x*.8;p.z+=b.z*.8}damage(e,wDmg()*4.6*Math.max(.35,1-d/18),{dir:b.clone()})}
-  for(let i=0;i<8;i++){c.copy(dir);c.x+=rnd(.13,-.13);c.y+=rnd(.09,-.09);c.z+=rnd(.13,-.13);c.normalize();const r=ray(muzzle,c,13);if(r.who?.barrel)popBarrel(r.who);c.multiplyScalar(r.t).add(muzzle);tracer(muzzle,c)}}
+  for(let i=0;i<8;i++){c.copy(dir);c.x+=rnd(.13,-.13);c.y+=rnd(.09,-.09);c.z+=rnd(.13,-.13);c.normalize();const r=ray(muzzle,c,13);if(r.who?.barrel)popBarrel(r.who);else r.who?.brk?.(wDmg()*.8);c.multiplyScalar(r.t).add(muzzle);tracer(muzzle,c)}}
  else{SFX.shot();S.shake=Math.max(S.shake,.17);
   const hs=!free_&&headHit();if(hs)t=hs.e;
   if(t){const head=!!hs||!free_&&!headBone(t)&&headAim(t);center(t,c);if(hs)c.copy(hs.p);else if(head)c.y+=t.k.h*.45;tracer(muzzle,c);burst(c,4,0xffe0a0,2.5,.05);$('cross').classList.add('hit');
    // пистолет и винтовка: в голову — насмерть всем, кроме крупных, людей и боссов
    const kill=head&&(S.w==='pistol'||S.w==='rifle')&&!t.k.big&&!t.k.human&&!BOSS[t.kind];damage(t,kill?t.hp*20+999:wDmg()*(head?2:1),{crit:head,dir:dir.clone()});if(head)S.stop=.05}
-  else{const r=ray(camera.position,dir,70);c.copy(camera.position).addScaledVector(dir,r.t);tracer(muzzle,c);if(r.t<70)burst(c,3,0xffe0a0,2,.05);if(r.who?.barrel)popBarrel(r.who)}}
+  else{const r=ray(camera.position,dir,70);c.copy(camera.position).addScaledVector(dir,r.t);tracer(muzzle,c);if(r.t<70)burst(c,3,0xffe0a0,2,.05);if(r.who?.barrel)popBarrel(r.who);else r.who?.brk?.(wDmg()*1.6)}}
  if(!(meta.mag[S.w]>0))reload()}
 
 // ---- способности ----

@@ -410,7 +410,7 @@ function edge(side,g,lo,hi){const X_=BOUNDS.x+6,Zb=BOUNDS.z1+6;
  else{const s=side===3?1:-1;for(let x=lo;x<hi;){const w=9+sr()*8,h=7+sr()*14;if(!(s>0&&x>0&&x<70))blk(x+w/2,s*(Zb+sr()),w,9,h,false);x+=w+(sr()<.3?2.5:.2)}
   if(s>0&&lo<40&&hi>=40){const sea=new THREE.Mesh(planeG,flatM(0x0a1a26));sea.position.set(46,.02,184);sea.scale.set(90,1,88);g.add(sea);box('metal',24,1.6,154,26,3.2,8);box('white',32,4.4,154,6,2.4,6);box('wood',16,6,154,.3,6,.3);lampL(34,5.5,151,3,0xffd890,1)}}}
 
-function buildWorld(){seed=137;begin({...BOUNDS});groups=[];
+function buildWorld(){seed=137;begin({...BOUNDS});groups=[];window.OWBREAK?.begin();
  W={k:'city',cfg:{sky:'city',part:'ash',fogp:.05,birds:8,crows:5,rats:6,stars:.5,clouds:.45},y:.02,lamps:[],fire:[],smoke:[],spark:[],eyes:[],drip:[],steam:[]};
  const chunk=(x0,x1,z0,z1,fn,always)=>{const g=new THREE.Group();levelG.add(g);fn(g);finish(g);mergeQuads(g);groups.push({g,x0,x1,z0,z1,always})};
  chunk(0,0,0,0,streets,true);
@@ -418,8 +418,11 @@ function buildWorld(){seed=137;begin({...BOUNDS});groups=[];
  campfire(levelG,CAMPS.find(c=>c.id==='hub'));finish(levelG);
  campPos=CAMPS.filter(c=>unlocked(DIST[c.id]));
  X.build?.(chunk);
- if(window.OWDETAIL){const avoid=[[HUB[0],HUB[1],SAFE],[SPAWN[0],SPAWN[1],6],...CAMPS.map(c=>[c.at[0],c.at[1],7]),...Object.values(NPC).map(n=>[n.at[0],n.at[1],4]),...Object.values(BOSSES).map(b=>[b.at[0],b.at[1],11])];
-  for(const d of D)chunk(d.x0,d.x1,d.z0,d.z1,()=>OWDETAIL(d,avoid));for(let i=groups.length-D.length;i<groups.length;i++)groups[i].far=32}
+ {const avoid=[[HUB[0],HUB[1],SAFE],[SPAWN[0],SPAWN[1],6],...CAMPS.map(c=>[c.at[0],c.at[1],7]),...Object.values(NPC).map(n=>[n.at[0],n.at[1],4]),...Object.values(BOSSES).map(b=>[b.at[0],b.at[1],11])];
+  // места заданий и тайников: дома и машины туда не ставим
+  const pts=o=>{if(Array.isArray(o)&&o.length===2&&typeof o[0]==='number')avoid.push([o[0],o[1],3]);else if(o&&typeof o==='object')Object.values(o).forEach(pts)};pts(Q);pts(CACHE);pts(X.main);
+  window.OWBREAK?.place(D,avoid);
+  if(window.OWDETAIL)for(const d of D)chunk(d.x0,d.x1,d.z0,d.z1,()=>OWDETAIL(d,avoid));for(let i=groups.length-D.length;i<groups.length;i++)groups[i].far=32}
  const X_=BOUNDS.x,Zb=BOUNDS.z1,dx=X_*2/5,dz=(Zb*2+16)/5;
  for(let i=0;i<5;i++){const z=-Zb-8+i*dz,x=-X_+i*dx;chunk(-X_-12,-X_-2,z,z+dz,g=>edge(0,g,z,z+dz));chunk(X_+2,X_+12,z,z+dz,g=>edge(1,g,z,z+dz));chunk(x,x+dx,-Zb-10,-Zb-2,g=>edge(2,g,x,x+dx));chunk(x,x+dx,Zb+2,Zb+60,g=>edge(3,g,x,x+dx))}
  levelG.userData.w2=W;
