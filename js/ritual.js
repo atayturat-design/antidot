@@ -1,4 +1,4 @@
-// Обряд территории: уровни, ветки, знак пальцем, правила, купол из плит, своя арена, разрушения, ритм.
+// Обряд территории: уровни, ветки, знак пальцем поверх боя, правила, купол из плит, свой мир, разрушения, ритм.
 (()=>{
 const V=(x=0,y=0,z=0)=>new V3(x,y,z),TAU=Math.PI*2;
 const basic=(color,o={})=>new THREE.MeshBasicMaterial({color,fog:false,...o}),clear=(color,op,o={})=>basic(color,{transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,...o});
@@ -18,14 +18,14 @@ const RULES={
 const BRANCH={rush:{n:'Натиск',d:'урон +35%, но держится на 2 секунды меньше',dmg:1.35,len:-2},hold:{n:'Оплот',d:'урона вам вдвое меньше и на 3 секунды дольше',hurt:.5,len:3}};
 
 const style=document.createElement('style');style.textContent=`
-#rit{position:fixed;inset:0;z-index:42;background:#060203e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;touch-action:none}
-#rit[hidden]{display:none}#rit h3{margin:0;font-style:italic;text-transform:uppercase;color:var(--c);text-align:center;text-shadow:0 0 14px var(--c)}
-#rit p{margin:0;font-size:12px;opacity:.8;text-align:center}
-#rit .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#rit button{min-width:150px;max-width:230px;padding:12px;border:0;background:#160a10;box-shadow:inset 0 0 0 2px var(--c);color:#eee;font:inherit;display:flex;flex-direction:column;gap:5px}
-#rit button b{color:var(--c);text-transform:uppercase}#rit button span{font-size:11.5px;line-height:1.3}
-#rit button.x{min-width:0;padding:7px 18px;box-shadow:inset 0 0 0 1px #fff4}
-#rit canvas{width:min(62vmin,300px);height:min(62vmin,300px);border-radius:50%;background:radial-gradient(#1a0c14,#080304);box-shadow:0 0 0 2px var(--c),0 0 30px var(--c);touch-action:none}
+#rit{position:fixed;left:0;right:0;top:calc(46px + env(safe-area-inset-top,0px));z-index:13;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+body.signing #wtip,body.signing #dtip,body.signing #dpower,body.signing #drule{visibility:hidden}
+#rit[hidden]{display:none}#rit p{margin:0;font-size:11px;font-weight:800;text-shadow:0 1px 4px #000;text-align:center}
+#rit canvas{width:min(40vmin,170px);height:min(40vmin,170px);border-radius:50%;background:#0503057a;box-shadow:0 0 0 2px var(--c),0 0 22px var(--c);touch-action:none;pointer-events:auto}
+#rit .row{display:flex;gap:8px;pointer-events:auto}
+#rit button{padding:6px 14px;border:0;border-radius:18px;background:#120a10cc;box-shadow:inset 0 0 0 1px var(--c);color:#eee;font:inherit;font-size:12px;font-weight:800;text-transform:uppercase}
+#rit button.sel{background:var(--c);color:#120006}
+#rit .time{width:min(40vmin,170px);height:3px;background:#0008}#rit .time i{display:block;height:100%;background:var(--c);transform-origin:left}
 #drule{position:absolute;left:14px;bottom:calc(170px + env(safe-area-inset-bottom));font-size:11px;line-height:1.45;pointer-events:none;text-shadow:0 1px 3px #000;max-width:210px}
 body.in-dom #eslots,body.in-dom #vcmd{bottom:calc(78px + env(safe-area-inset-bottom,0px))}body.in-dom #vtame{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 #drule b{color:#8aff9a}#drule i{font-style:normal;color:#ff8090}
@@ -47,26 +47,30 @@ const SIGN_OF={stop:'hour',blood:'wave',puppet:'zed',mirror:'square',shrine:'tri
 const samples=(pts,n=60)=>{const L=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1])),sum=L.reduce((a,b)=>a+b,0);return Array.from({length:n},(_,j)=>{let d=j/(n-1)*sum,i=0;while(i<L.length-1&&d>L[i])d-=L[i++];const t=L[i]?Math.min(1,d/L[i]):0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t]})};
 function accuracy(user,tpl){if(user.length<6)return 0;const dense=[];for(let i=1;i<user.length;i++){const a=user[i-1],b=user[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.05));for(let j=0;j<n;j++)dense.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}
  const near=(p,list)=>list.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.19);const t=samples(tpl),cover=t.filter(p=>near(p,dense)).length/t.length,clean=dense.filter(p=>near(p,t)).length/dense.length;return cover*clean}
-function screen(k,html){rit.style.setProperty('--c',LIST[k].c);rit.innerHTML=html;rit.hidden=false;input.fire=false;input.x=input.y=0;touches.clear();stickHome()}
+const TIME=6;
+const BASE=k=>BASELEN[k]||DOMAIN.LEN;
 function ritual(k,go){
- if(window.NO_PICK||window.NO_CINE){go();return}
- pend={k,go,branch:null,t:0};
- screen(k,`<h3></h3><p>Выберите ветку</p><div class="row"></div><button class="x">Отмена</button>`);rit.querySelector('h3').textContent=LIST[k].n;
- for(const[id,b]of Object.entries(BRANCH)){const e=document.createElement('button');e.innerHTML='<b></b><span></span>';e.children[0].textContent=b.n;e.children[1].textContent=b.d;e.onclick=()=>sign(id);rit.querySelector('.row').append(e)}
- rit.querySelector('.x').onclick=()=>{pend=null;rit.hidden=true}}
-function sign(branch){pend.branch=branch;pend.t=8;const k=pend.k,tpl=SIGNS[SIGN_OF[k]];
- screen(k,`<h3>Начертите знак</h3><canvas width="300" height="300"></canvas><p>Чем точнее, тем сильнее. 8 секунд. От 80% — совершенная территория</p><button class="x">Без знака</button>`);
- const c=rit.querySelector('canvas'),x=c.getContext('2d'),strokes=[];let cur=null;const to=p=>[150+p[0]*140,150+p[1]*140];
- const paint=()=>{x.clearRect(0,0,300,300);x.lineCap=x.lineJoin='round';const line=(pts,style,w)=>{x.strokeStyle=style;x.lineWidth=w;x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](...to(p)));x.stroke()};line(tpl,'#ffffff30',22);line(tpl,'#ffffff80',2);
-  x.fillStyle='#fff';x.beginPath();x.arc(...to(tpl[0]),7,0,TAU);x.fill();for(const s of strokes)line(s,LIST[k].c,9)};paint();
+ go();
+ if(window.NO_PICK||window.NO_CINE)return;
+ pend={k,branch:'hold',t:TIME};const tpl=SIGNS[SIGN_OF[k]],strokes=[];let cur=null;
+ rit.style.setProperty('--c',LIST[k].c);rit.innerHTML='<p>Обведите знак — территория станет сильнее</p><canvas width="300" height="300"></canvas><div class="time"><i></i></div><div class="row"></div><p></p>';rit.hidden=true;
+ const note=rit.lastChild;
+ for(const[id,b]of Object.entries(BRANCH)){const e=document.createElement('button');e.textContent=b.n;e.dataset.b=id;e.onpointerdown=v=>{v.preventDefault();pick(id)};rit.querySelector('.row').append(e)}
+ const pick=id=>{if(!pend)return;pend.branch=id;note.textContent=BRANCH[id].d;for(const e of rit.querySelectorAll('.row button'))e.classList.toggle('sel',e.dataset.b===id)};pend.pick=pick;pick('hold');
+ const c=rit.querySelector('canvas'),x=c.getContext('2d'),to=p=>[150+p[0]*140,150+p[1]*140];
+ const paint=()=>{x.clearRect(0,0,300,300);x.lineCap=x.lineJoin='round';const line=(pts,style,w)=>{x.strokeStyle=style;x.lineWidth=w;x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](...to(p)));x.stroke()};line(tpl,'#ffffff38',24);line(tpl,'#ffffffa0',3);
+  x.fillStyle='#fff';x.beginPath();x.arc(...to(tpl[0]),10,0,TAU);x.fill();for(const s of strokes)line(s,LIST[k].c,11)};paint();
  const at=v=>{const r=c.getBoundingClientRect();return[((v.clientX-r.left)/r.width*300-150)/140,((v.clientY-r.top)/r.height*300-150)/140]};
  c.onpointerdown=v=>{v.preventDefault();cur=[at(v)];strokes.push(cur)};
  c.onpointermove=v=>{if(cur){cur.push(at(v));paint()}};
- c.onpointerup=c.onpointercancel=()=>{cur=null;const user=strokes.flat();if(accuracy(user,tpl)>.55||strokes.length>2)setTimeout(finishSign,30)};
- pend.score=()=>accuracy(strokes.flat(),tpl);draw=paint;rit.querySelector('.x').onclick=()=>finishSign()}
+ c.onpointerup=c.onpointercancel=()=>{cur=null;if(accuracy(strokes.flat(),tpl)>.55||strokes.length>2)setTimeout(finishSign,30)};
+ pend.score=()=>accuracy(strokes.flat(),tpl)}
 let M=null;
-function finishSign(){const q=pend;if(!q||!q.branch)return;pend=null;rit.hidden=true;const acc=Math.min(1,q.score?q.score()*1.15:0),perfect=acc>=.8;
- M={k:q.k,branch:q.branch,acc,perfect};say(perfect?`Знак ${Math.round(acc*100)}% — СОВЕРШЕННАЯ`:acc>.05?`Знак ${Math.round(acc*100)}%`:BRANCH[q.branch].n,1600);if(perfect){SFX.gong();buzz([60,40,60,40,160])}q.go()}
+// ветка и точность знака действуют с этого мгновения, даже если территория уже раскрыта
+function apply(){if(!M||M.plain||K!==M.k)return;const d=BRANCH[M.branch].len+(M.perfect?3:0),k=K;if(k==='stop')S.domain=Math.max(3,S.domain+d);else LIST[k].len=BASE(k)+d;
+ if(M.perfect){const f=$('flash');f.style.transition='none';f.style.opacity=.5;f.offsetWidth;f.style.transition='opacity .8s';f.style.opacity=0;shock(V(pos.x,.2,pos.z),0xffd860,44,1,true)}}
+function finishSign(){const q=pend;if(!q)return;pend=null;rit.hidden=true;document.body.classList.remove('signing');const acc=Math.min(1,q.score()*1.15),perfect=acc>=.8;
+ M={k:q.k,branch:q.branch,acc,perfect};say(perfect?`Знак ${Math.round(acc*100)}% — СОВЕРШЕННАЯ`:acc>.05?`Знак ${Math.round(acc*100)}%`:BRANCH[q.branch].n,1600);if(perfect){SFX.gong();buzz([60,40,60,40,160])}apply()}
 DOMAIN.ritual=ritual;
 
 // ---------- малая территория: половина шкалы, без купола ----------
@@ -95,28 +99,19 @@ let tileT=9;
 function buildDome(k){if(LIST[k].open||document.body.classList.contains('lite'))return;tileM.color.setHex(col(k));tiles.position.set(pos.x,0,pos.z);tiles.visible=true;tileT=0;SFX.block()}
 function tileTick(dt){if(tileT>2.4){tiles.visible=false;return}tileT+=dt;for(const m of TL){const u=m.userData,q=sm01(clamp((tileT-u.d)/.45,0,1)),R=21.5+(1-q)*26;m.position.copy(u.n).multiplyScalar(R);m.lookAt(tiles.position.x,0,tiles.position.z);m.scale.setScalar(.2+q*.8);m.visible=q>0}tileM.opacity=.85*clamp((2.4-tileT)/.8,0,1)}
 
-// ---------- своя арена ----------
-const PROP={
- stop(g,m,n){const r=new THREE.Mesh(new THREE.TorusGeometry(1.1,.14,8,32),m);r.position.y=3.6;g.add(r);box(g,n,0,1.6,0,.5,3.2,.5);box(g,m,0,4,0,.09,.8,.05);box(g,m,.3,3.6,0,.6,.09,.05)},
- blood(g,m,n){for(const s of[-1,1])for(let i=0;i<4;i++)box(g,i%2?m:n,s*(.2+Math.sin(i*.8)*.7),.6+i*1.1,0,.28,1.25,.28,s*(.55-i*.42))},
- puppet(g,m,n){box(g,n,0,2.6,0,.9,5.2,.9);box(g,m,0,5.4,0,1.6,.3,1.6);box(g,m,0,.2,0,1.5,.4,1.5);box(g,m,.8,3,0,.04,4,.04);box(g,n,.8,1.4,0,.4,.6,.25);box(g,n,.8,1.95,0,.3,.3,.3)},
- mirror(g,m,n){for(const[x,h,a]of[[0,5.5,0],[-.6,3.4,.3],[.7,4.1,-.25]]){box(g,m,x,h/2,0,.55,h,.14,a*.4)}box(g,n,0,.15,0,1.8,.3,1)},
- shadows(g,m,n){const t=new THREE.Mesh(new THREE.ConeGeometry(.55,6,6),n);t.position.y=3;g.add(t);for(let i=0;i<5;i++)box(g,n,(i%2?1:-1)*.7,2+i*.7,0,1.5,.12,.12,(i%2?1:-1)*.6);box(g,m,0,2.6,.45,.3,.07,.05)},
- grave(g,m,n){box(g,n,0,1.3,0,1.6,2.6,.45);box(g,n,0,2.75,0,1,.35,.45);box(g,m,0,1.9,.26,.14,.9,.04);box(g,m,0,2.05,.26,.6,.14,.04)},
- future(g,m,n){for(let i=0;i<4;i++)box(g,i%2?m:n,0,.6+i*1.2,0,1.2-i*.2,.14,1.2-i*.2,0,i*.6)},
- shrine(g,m,n){for(const s of[-1,1])box(g,m,s*1,1.9,0,.3,3.8,.3);box(g,n,0,3.9,0,3,.35,.45);box(g,m,0,3.2,0,2.3,.2,.3)}};
+// ---------- свой мир ----------
 function box(g,m,x,y,z,sx,sy,sz,rz=0,ry=0){const q=new THREE.Mesh(cube,m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.rotation.set(0,ry,rz);g.add(q);return q}
-function enterArena(k){const c=col(k),center=V(pos.x,0,pos.z),g=new THREE.Group(),dim=new THREE.Color(c).multiplyScalar(.16).getHex(),mid_=new THREE.Color(c).multiplyScalar(.75).getHex();
- const m=basic(mid_),n=basic(dim),floor=new THREE.Mesh(new THREE.CircleGeometry(21,72).rotateX(-Math.PI/2),basic(new THREE.Color(c).multiplyScalar(.07).getHex()));floor.position.set(center.x,.03,center.z);g.add(floor);
- const cracks=new THREE.Group();cracks.position.copy(center);g.add(cracks);cracks.visible=false;for(let i=0;i<22;i++){const a=rnd(TAU);let x=Math.sin(a)*2,z=Math.cos(a)*2,an=a;for(let j=0;j<6;j++){an+=rnd(.7,-.7);const nx=x+Math.sin(an)*2,nz=z+Math.cos(an)*2,q=box(cracks,basic(c),(x+nx)/2,.13,(z+nz)/2,.09,.02,2.1);q.rotation.y=an;x=nx;z=nz}}
- const props=Array.from({length:10},(_,i)=>{const a=i/10*TAU+rnd(.2),r=i%2?9.5:13,p=new THREE.Group(),x=center.x+Math.sin(a)*r,z=center.z+Math.cos(a)*r;p.position.set(x,-6,z);p.rotation.y=a+Math.PI;PROP[k](p,m,n);g.add(p);return{g:p,x,z,at:i*.06,up:true,col:{x,z,r:.7,top:99}}});
- scene.add(g);const off=SOL.filter(o=>o.on!==false);for(const o of off)o.on=false;const own=props.map(p=>p.col);SOL.push(...own);levelG.visible=false;
- arena={g,center,props,cracks,off,own,level:levelG,t:0,m}}
-function leaveArena(){if(!arena)return;for(const o of arena.off)delete o.on;for(const o of arena.own){const i=SOL.indexOf(o);if(i>=0)SOL.splice(i,1)}arena.level.visible=true;scene.remove(arena.g);arena=null}
+function enterArena(k){const open=!!LIST[k].open,c=col(k),center=V(pos.x,0,pos.z),g=new THREE.Group();g.position.copy(center);
+ const cracks=new THREE.Group();g.add(cracks);cracks.visible=false;if(!open)for(let i=0;i<22;i++){const a=rnd(TAU);let x=Math.sin(a)*2,z=Math.cos(a)*2,an=a;for(let j=0;j<6;j++){an+=rnd(.7,-.7);const nx=x+Math.sin(an)*2,nz=z+Math.cos(an)*2,q=box(cracks,basic(c),(x+nx)/2,.45,(z+nz)/2,.09,.02,2.1);q.rotation.y=an;x=nx;z=nz}}
+ const props=[],W={g,center,tick:null,gates:null,prop(x,z,r,face,build){const p=new THREE.Group();p.position.set(x,-6,z);p.rotation.y=face;build(p);WORLDS.compact(p);g.add(p);const ax=center.x+x,az=center.z+z;props.push({g:p,x:ax,z:az,at:props.length*.04,up:true,col:{x:ax,z:az,r,top:99}})}};
+ WORLDS.WORLD[k]?.(W);scene.add(g);
+ const off=open?[]:SOL.filter(o=>o.on!==false);for(const o of off)o.on=false;const own=props.map(p=>p.col);SOL.push(...own);if(!open)levelG.visible=false;
+ arena={g,center,props,cracks,off,own,open,world:W,level:levelG,t:0}}
+function leaveArena(){if(!arena)return;for(const o of arena.off)delete o.on;for(const o of arena.own){const i=SOL.indexOf(o);if(i>=0)SOL.splice(i,1)}arena.level.visible=true;scene.remove(arena.g);arena.g.traverse(o=>{if(o.isMesh&&o.geometry!==cube&&!Object.values(WORLDS.G).includes(o.geometry))o.geometry.dispose()});arena=null}
 function shatter(p,who){if(!p.up)return;p.up=false;const i=SOL.indexOf(p.col);if(i>=0)SOL.splice(i,1);arena.g.remove(p.g);const at=V(p.x,1.6,p.z),c=col(K);burst(at,40,c,9,.2);burst(at,20,0x0a0608,6,.24);shock(V(p.x,.15,p.z),c,6,.4,true);SFX.boom();S.shake=Math.max(S.shake,.6);
  for(const e of[...foes])if(!e.k.fixed&&Math.hypot(e.m.g.position.x-p.x,e.m.g.position.z-p.z)<3.6){damage(e,45,{black:true});e.stun=Math.max(e.stun||0,e.k.big?.4:1)}}
-function arenaTick(dt){const A=arena;if(!A)return;A.t+=dt;const c=A.center;
- const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz);if(d>15.5){pos.x=c.x+dx/d*15.5;pos.z=c.z+dz/d*15.5}
+function arenaTick(dt){const A=arena;if(!A)return;A.t+=dt;const c=A.center;A.world.tick?.(A.t,dt);
+ const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz);if(!A.open&&d>15.5){pos.x=c.x+dx/d*15.5;pos.z=c.z+dz/d*15.5}
  for(const p of A.props){if(!p.up)continue;p.g.position.y=-6+6*sm01(clamp((A.t-p.at)/.5,0,1));if(A.t<1.2)continue;
   if(S.dash&&Math.hypot(pos.x-p.x,pos.z-p.z)<1.6)shatter(p);else if(foes.some(e=>e.kb&&Math.hypot(e.kb.x,e.kb.z)>4&&Math.hypot(e.m.g.position.x-p.x,e.m.g.position.z-p.z)<1.8))shatter(p)}}
 
@@ -128,17 +123,16 @@ for(const k in CHORDS)TR['d_'+k]={b:BPM[k],c:CHORDS[k],pad:.05,pulse:.15,drum:BP
 // ---------- начало и конец ----------
 function begin(k){K=k;document.body.classList.add('in-dom');shield=100;halfDone=false;beatT=0;beat=0;
  if(!M||M.k!==k)M={k,branch:'hold',acc:0,perfect:false,plain:true};
- if(!M.plain){const d=BRANCH[M.branch].len+(M.perfect?3:0);if(k==='stop')S.domain=Math.max(3,S.domain+d);else LIST[k].len=(BASELEN[k]||DOMAIN.LEN)+d;
-  if(M.perfect){const f=$('flash');f.style.transition='none';f.style.opacity=.5;f.offsetWidth;f.style.transition='opacity .8s';f.style.opacity=0;shock(V(pos.x,.2,pos.z),0xffd860,44,1,true)}}
+ apply();
  const r=RULES[k];ruleE.innerHTML='<b></b><br><i></i>';ruleE.children[0].textContent='Вам: '+r.me;ruleE.children[2].textContent='Враг: '+r.foe;ruleE.hidden=false;
- buildDome(k);if(!LIST[k].open)enterArena(k);music=Music.n;Music.play('d_'+k)}
+ buildDome(k);enterArena(k);music=Music.n;Music.play('d_'+k)}
 function finish(){const k=K;K=null;document.body.classList.remove('in-dom');M=null;LIST[k].len=BASELEN[k];ruleE.hidden=shieldE.hidden=true;tiles.visible=false;tileT=9;leaveArena();if(Music.n==='d_'+k)Music.play(music||'fight')}
 function breakDomain(){say('Купол разбит изнутри!',2000);SFX.glass();SFX.boom();S.shake=1.4;screenBlood(2);const c=col(K);for(let i=0;i<3;i++)burst(V(pos.x+rnd(6,-6),rnd(6,2),pos.z+rnd(6,-6)),30,c,10,.22);DOMAIN.stop(true);if(S.domain>0){S.domain=0;endDomain(true)}applyTheme(levelTheme());S.tired=3}
 
 // ---------- ход ----------
 const updPrev=update;update=function(dt){
- if(pend){if(S.mode!=='play')return;if(pend.branch&&(pend.t-=dt)<=0)finishSign();return}
  updPrev(dt);if(S.mode!=='play')return;
+ if(pend&&!(S.castT>0)){if(rit.hidden){rit.hidden=false;document.body.classList.add('signing')}pend.t-=dt;const bar=rit.querySelector('.time i');if(bar)bar.style.transform=`scaleX(${clamp(pend.t/TIME,0,1)})`;if(pend.t<=0||(!DOMAIN.active()&&!(S.castT>0)))finishSign()}
  const k=!(S.castT>0)&&!S.clash&&DOMAIN.active()?(S.domain>0?'stop':S.dom2?.k):null;
  if(K&&K!==k)finish();if(k&&!K)begin(k);
  if(small){small.t-=dt;small.hit-=dt;smallG.position.set(pos.x,0,pos.z);smallG.rotation.y+=dt;const r=RULES[small.k];
@@ -152,16 +146,16 @@ const updPrev=update;update=function(dt){
  if(!K)return;
  tileTick(dt);arenaTick(dt);
  // враг вязнет: правило «медленнее» и кровотечение
- if((beatT-=dt)<=0){beatT=60/(BPM[K]||110);beat++;buzz(beat%4?8:22);if(arena)arena.m.color.setHex(col(K)).multiplyScalar(beat%2?.75:1);
+ if((beatT-=dt)<=0){beatT=60/(BPM[K]||110);beat++;buzz(beat%4?8:22);
   if(r.dot&&beat%2)for(const e of[...foes])if(!e.k.fixed&&e.m.g.position.distanceTo(pos)<18){damage(e,r.dot,{});if(r.noheal)e.revive=0}}
  if(r.slow)for(const e of foes)if(!e.k.fixed&&!e.k.big){const p=e.m.g.position,l=e.slowFrom||(e.slowFrom=p.clone());p.x=l.x+(p.x-l.x)*(e.kb?1:r.slow);p.z=l.z+(p.z-l.z)*(e.kb?1:r.slow);l.copy(p)}
  // середина: мир меняется, колонны начинают рушиться
  const len=LIST[K].len||DOMAIN.LEN,left=K==='stop'?S.domain:len-S.dom2.t,total=K==='stop'?6:len;
- if(!halfDone&&left<total*.5){halfDone=true;if(arena){arena.cracks.visible=true;SFX.boom();S.shake=.8;const up=arena.props.filter(p=>p.up).sort((p,q)=>Math.hypot(p.x-pos.x,p.z-pos.z)-Math.hypot(q.x-pos.x,q.z-pos.z));up.slice(0,3).forEach(p=>shatter(p))}}
+ if(!halfDone&&left<total*.5){halfDone=true;if(arena&&!arena.open){arena.cracks.visible=true;SFX.boom();S.shake=.8;const up=arena.props.filter(p=>p.up).sort((p,q)=>Math.hypot(p.x-pos.x,p.z-pos.z)-Math.hypot(q.x-pos.x,q.z-pos.z));up.slice(0,3).forEach(p=>shatter(p))}}
  // сильные враги бьются в купол изнутри
  if(!LIST[K].open){let drain=0;for(const e of foes)if(!e.k.fixed&&e.hp>0)drain+=BOSS[e.kind]?9:e.k.big?6:e.elite==='armor'?3:0;shield-=drain*dt;shieldE.hidden=!drain;shieldE.firstChild.style.transform=`scaleX(${clamp(shield/100,0,1)})`;if(shield<=0){breakDomain();finish()}}};
-const clearPrev=resetCombat;resetCombat=function(){pend=null;rit.hidden=true;small=null;smallG.visible=false;if(K)finish();M=null;clearPrev()};
-const modePrev=setMode;setMode=function(m){if(m!=='play'&&m!=='pause'&&m!=='count'){pend=null;rit.hidden=true}modePrev(m)};
+const clearPrev=resetCombat;resetCombat=function(){pend=null;rit.hidden=true;document.body.classList.remove('signing');small=null;smallG.visible=false;if(K)finish();M=null;clearPrev()};
+const modePrev=setMode;setMode=function(m){if(m!=='play'){rit.hidden=true;if(m!=='pause'&&m!=='count'){pend=null;document.body.classList.remove('signing')}}modePrev(m)};
 const hudPrev=hudCombat;hudCombat=function(){hudPrev();const m=Math.floor(S.meter||0);if(m>=50&&m<100&&!DOMAIN.active()){const e=$('ab-domain')?.querySelector('em');if(e&&e.textContent!=='малая')e.textContent='малая'}};
-window.RITUAL={RULES,BRANCH,accuracy,SIGNS,ritual,sign,finishSign,castSmall,get M(){return M},set M(v){M=v},get K(){return K},get arena(){return arena},get shield(){return shield},set shield(v){shield=v},get small(){return small},get pend(){return pend}};
+window.RITUAL={shatter,RULES,BRANCH,accuracy,SIGNS,ritual,finishSign,apply,castSmall,get M(){return M},set M(v){M=v},get K(){return K},get arena(){return arena},get shield(){return shield},set shield(v){shield=v},get small(){return small},get pend(){return pend}};
 })();

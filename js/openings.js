@@ -41,8 +41,8 @@ const SC={
 function end(){sc=null;root.visible=false;while(root.children.length)root.remove(root.children[0])}
 DOMAIN.endScene=end;DOMAIN.op={SC,root,mesh,view,thud,P,F};
 const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);const k=S.kind;if(!(S.castT>0)){if(sc)end();return}
- if(k==='stop'||!SC[k])return;bubble.visible=false;const t=DCAST-S.castT;if(t<.95)return;
- if(!sc){sc={o:{},d:SC[k]||SC.shrine};root.position.set(pos.x,0,pos.z);root.visible=true;sc.d.init(sc.o);SFX.gong();buzz([100,50,200])}
+ if(!SC[k])return;bubble.visible=false;const t=DCAST-S.castT;if(t<.95)return;
+ if(!sc){sc={o:{},d:SC[k]};root.position.set(pos.x,0,pos.z);root.visible=true;sc.d.init(sc.o);SFX.gong();buzz([100,50,200])}
  sc.d.tick(sc.o,clamp((t-.95)/(DCAST-.95),0,1),Math.min(.05,S.stop>0?dt*20:dt))};
 const camPrev=cam;cam=function(dt){const t=DCAST-S.castT;if(!(S.castT>0&&sc&&S.mode==='play'&&t>=.95)){camPrev(dt);return}
  sc.d.cam(clamp((t-.95)/(DCAST-.95),0,1));if(S.shake>0){S.shake=Math.max(0,S.shake-dt*1.6);camera.position.x+=rnd(S.shake,-S.shake)*.15;camera.position.y+=rnd(S.shake,-S.shake)*.15}dome.position.copy(camera.position)};
