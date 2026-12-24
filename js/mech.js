@@ -28,7 +28,7 @@ const MECH={
    if(!w){if((cd-=dt)<0){const c=clear(0xff1830,.75);w=put(new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,48,1,true),c));w.position.set(A.center.x,.45,A.center.z);w.userData={r:.5,done:false,hit:new Set};SFX.growl();say('Волна!',800)}return}
    const u=w.userData;u.r+=dt*7.5;w.scale.set(u.r,.9,u.r);const d=Math.hypot(pos.x-A.center.x,pos.z-A.center.z);
    for(const e of live(30)){if(!u.hit.has(e)&&Math.hypot(e.m.g.position.x-A.center.x,e.m.g.position.z-A.center.z)<u.r){u.hit.add(e);hit(e,u.ridden?90:35);if(!e.k.big&&foes.includes(e)){const p=e.m.g.position,x=p.x-A.center.x,z=p.z-A.center.z,l=Math.hypot(x,z)||1;e.kb={x:x/l*8,z:z/l*8}}}}
-   if(!u.done&&u.r>=d){u.done=true;if(pos.y>.45){u.ridden=true;u.hit.clear();heal(st.max*.08);say('Верхом на волне! Удар вдвое сильнее',1200);shock(V(pos.x,.2,pos.z),0xffffff,8,.4,true);buzz([40,30,90])}else{S.hp=Math.max(1,S.hp-st.max*.07);screenBlood(2);say('Волна накрыла — прыгайте',1200)}}
+   if(!u.done&&u.r>=d){u.done=true;if(pos.y-(S.by||0)>.45){u.ridden=true;u.hit.clear();heal(st.max*.08);say('Верхом на волне! Удар вдвое сильнее',1200);shock(V(pos.x,.2,pos.z),0xffffff,8,.4,true);buzz([40,30,90])}else{S.hp=Math.max(1,S.hp-st.max*.07);screenBlood(2);say('Волна накрыла — прыгайте',1200)}}
    if(u.r>17){drop(w);cd=2.6}}},
  // свет софита удваивает урон
  puppet:{tip:'Тяните врагов в луч света — урон вдвое',start(){const l=put(new THREE.Group());M(l,G.cone,clear(0xfff0b0,.22,{blending:THREE.AdditiveBlending}),0,5,0,2.4,10,2.4);M(l,G.disc,clear(0xffe070,.55),0,.18,0,2.4,2.4,1,-Math.PI/2);M(l,G.ring,basic(0xffffff),0,.2,0,2.4,2.4,2.4,Math.PI/2)},

@@ -204,6 +204,8 @@ const Q={
  signal:{npc:'arkasha',t:'Позывной',rw:{coins:420,ammo:40,med:1},offer:['Если запитать передатчик, нас услышат за сто километров. И все местные тоже.'],remind:'Передатчик у вышки.',done:['Ответили! Кто-то ещё есть. Много кого.'],st:[{t:'defend',at:[58,-118],time:60,r:9,obj:'gen',txt:'Защитите передатчик'}]},
  scrap:{npc:'zhora',t:'Король свалки',req:['parts'],rw:{coins:600,armor:1,gren:2},offer:['На свалке сидит здоровяк и жрёт мои запчасти. Буквально.'],remind:'Свалка на юго-востоке.',done:['Уважаю. Лучший бронежилет из того, что есть.'],st:[{t:'boss',k:'scrap',txt:'Победите Старьёвщика'}]}});
 for(const[k,q]of Object.entries(Q))q.id=k;
+// бродячих боссов в открытом мире нет: вместо боя с боссом — удержать это место
+for(const q of Object.values(Q))q.st=q.st.map(s=>s.t==='boss'?{t:'defend',at:BOSSES[s.k].at,time:30,r:9,txt:'Отбейте это место у заражённых'}:s);
 
 // припасы по городу: открываются один раз в 10 минут
 const CACHE_=[[-70,-4],[-40,20],[-66,74],[-30,76],[17,-74],[-18,-40],[57,-77],[31,-74],[68,18],[31,20],[17,48],[-6,34],[31,76],[68,50],[-34,-76],[-68,-33]];
@@ -616,7 +618,7 @@ function overlay(x,P,k){const o=data();
  for(const c of caches){const[a,b]=P(c.x,c.z);x.fillStyle='#d0a030';x.fillRect(a-2.5*k,b-2.5*k,5*k,5*k)}
  {const[a,b]=P(trader.position.x,trader.position.z);dot(x,a,b,5*k,'#8affb0')}
  {const got=camps();for(const c of campPos){const[a,b]=P(c.x,c.z);x.fillStyle=got[c.id]?'#ff9020':'#806050';x.strokeStyle='#000';x.lineWidth=1.5;x.beginPath();x.moveTo(a,b-6*k);x.lineTo(a+5*k,b+4*k);x.lineTo(a-5*k,b+4*k);x.closePath();x.fill();x.stroke()}}
- for(const id in BOSSES)if(!o.boss[id]&&openAt(BOSSES[id].at)){const e=boss[id],[a,b]=e?P(e.m.g.position.x,e.m.g.position.z):P(...BOSSES[id].at);icon(x,a,b,'☠','#ff5060',15*k)}
+ if(0)for(const id in BOSSES)if(!o.boss[id]&&openAt(BOSSES[id].at)){const e=boss[id],[a,b]=e?P(e.m.g.position.x,e.m.g.position.z):P(...BOSSES[id].at);icon(x,a,b,'☠','#ff5060',15*k)}
  for(const m of marks){const s=Q[m.q].st[qs(m.q).st];if(s?.t==='fetch'){const[a,b]=P(m.x,m.z);diamond(x,a,b,6*k,'#ffe0a0')}else if(s?.t==='find'){const[a,b]=P(...s.area),[u]=P(s.area[0]+13,s.area[1]);x.strokeStyle='#ffd21f99';x.lineWidth=2;x.beginPath();x.arc(a,b,u-a,0,TAU);x.stroke()}}
  for(const e of foes){if(e.m.ghost||e.k.big||e.owBoss)continue;const p=e.m.g.position;if(p.distanceTo(pos)<28){const[a,b]=P(p.x,p.z);dot(x,a,b,2.6*k,'#ff3b30')}}
  for(const id in NPC){if(esc?.a===actors[id]||!npcOpen(id))continue;const[a,b]=P(...npcPos(id)),m=markOf(id);if(m)icon(x,a,b,m==='★'?'★':m==='!'?'!':'?',m==='★'?'#ff4a5a':m==='!'?'#ffd21f':m==='?'?'#6dffb0':'#9aa0a6',(m==='★'?22:17)*k);else dot(x,a,b,3.5*k,'#e8d8b8')}
@@ -783,13 +785,13 @@ const stepPrev=stepTick;stepTick=function(dt){if(!S.open)return stepPrev(dt);con
  if(o.thT<1&&!(S.bossDom>0)&&!(S.domain>0)&&!S.dom2&&!S.clash&&!(S.castT>0)){o.thT=Math.min(1,o.thT+dt*.7);if((o.tick=(o.tick||0)-dt)<0||o.thT>=1){o.tick=.14;themePrev('ow_'+o.from,'ow_'+o.th,o.thT)}}
  S.wave=dn.dg;
  campTick();X.tick?.(dt);if(!S.open||S.mode!=='play')return;
- trackGoal();bossTickW();escortTick(dt);if(!S.open)return;defendTick(dt);pickups(dt);
+ trackGoal();escortTick(dt);if(!S.open)return;defendTick(dt);pickups(dt);
  // у костра спокойно
  if(!def?.on)for(const e of[...foes])if(!e.k.big&&!e.k.fixed&&!e.owBoss&&(Math.hypot(e.m.g.position.x-HUB[0],e.m.g.position.z-HUB[1])<SAFE||campNear(e.m.g.position.x,e.m.g.position.z,7))){burst(center(e,a),12,0x2a1a10,3,.14);foes.splice(foes.indexOf(e),1);scene.remove(e.m.g)}
  // заражённые района
  o.spawnT-=dt;const n=foes.filter(e=>!e.k.fixed&&!e.k.big&&!e.owBoss).length,fight=def?.on,bossNear=foes.some(e=>e.k.big||e.owBoss);
- const max=fight?6:bossNear?2:esc?.on?4:dn.dg?Math.min(6,1+dn.dg):0;
- if(o.spawnT<=0){o.spawnT=fight?1.3:4.4-dn.dg*.5;if(n<max&&foes.length<9){const at=fight?spawnAt(def.x,def.z,11,20,false):spawnAt(pos.x,pos.z,14,27,true);
+ const max=fight?4:bossNear?1:esc?.on?2:Math.min(3,dn.dg);
+ if(o.spawnT<=0){o.spawnT=fight?2.2:9-dn.dg*.6;if(n<max&&foes.length<9){const at=fight?spawnAt(def.x,def.z,11,20,false):spawnAt(pos.x,pos.z,14,27,true);
    if(at){const z=distAt(...at),src=z.dg?z:DIST.depot;spawnKind(pick(src.k),at,Math.max(1,src.dg))}}S.wave=dn.dg}
  const q=goal?.q;let t=goal?.main?goal.txt:q?`${q.t}: ${objective(q)}`:goal?.way?'Идите к метке':goal?.free?'Найдите того, кому нужна помощь (!)':dn.n;
  if(def&&q&&def.q===q.id&&def.on)t=`${stage(q).txt} — ${Math.ceil(def.left)} с${Math.hypot(pos.x-def.x,pos.z-def.z)>stage(q).r?' · вернитесь в круг':''}`;

@@ -5,8 +5,8 @@ const circG=new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),ringG=new THREE.R
 const add=o=>{o.t=0;scene.add(o.g);list.push(o);return o};
 const drop=o=>{const i=list.indexOf(o);if(i<0)return;list.splice(i,1);scene.remove(o.g);o.off?.()};
 const wipe=who=>{for(const o of[...list])if(!who||o.who===who)drop(o)};
-const inCircle=(x,z,r)=>Math.hypot(pos.x-x,pos.z-z)<r&&pos.y<1.3;
-const inLane=(x,z,an,w,len)=>{const dx=pos.x-x,dz=pos.z-z,al=dx*Math.sin(an)+dz*Math.cos(an),si=dx*Math.cos(an)-dz*Math.sin(an);return al>-.3&&al<len&&Math.abs(si)<w/2+.3&&pos.y<1.3};
+const inCircle=(x,z,r)=>Math.hypot(pos.x-x,pos.z-z)<r&&pos.y-(S.by||0)<1.3;
+const inLane=(x,z,an,w,len)=>{const dx=pos.x-x,dz=pos.z-z,al=dx*Math.sin(an)+dz*Math.cos(an),si=dx*Math.cos(an)-dz*Math.sin(an);return al>-.3&&al<len&&Math.abs(si)<w/2+.3&&pos.y-(S.by||0)<1.3};
 // круг: сначала метка, через warn секунд удар
 function circle(x,z,r,c,warn,hit,who){const g=new THREE.Group(),f=new THREE.Mesh(circG,clear(c,.15)),e=new THREE.Mesh(ringG,clear(c,.95));f.scale.setScalar(r);e.scale.setScalar(r);g.add(f,e);g.position.set(x,.14,z);return add({g,who,tick(dt,o){f.material.opacity=.12+.4*o.t/warn;e.scale.setScalar(r*(1+.5*Math.max(0,1-o.t/warn)));if(o.t<warn)return false;hit(x,z,r);return true}})}
 function lane(x,z,an,w,len,c,warn,hit,who){const m=new THREE.Mesh(planeG,clear(c,.2));m.scale.set(w,1,len);m.position.set(x,.15,z);m.rotation.y=an;return add({g:m,who,tick(dt,o){m.material.opacity=.15+.4*o.t/warn;if(o.t<warn)return false;hit?.();return true}})}
@@ -41,12 +41,12 @@ const spawnPrev=spawn;spawn=function(kind,at){const e=spawnPrev(kind,at);if(kind
 const specialPrev=special;special=function(e,dt,d,ux,uz){const p=e.m.g.position,k=e.kind;
  if(k==='drone'){e.cd=9;if((e.m2=(e.m2??1.5)-dt)<0&&d<14){e.m2=rnd(4,3);const x=pos.x+vel.x*.35,z=pos.z+vel.z*.35;SFX.click();HZ.circle(x,z,1.8,0xff3040,1.05,()=>{bolt(center(e,new V3),new V3(x,.1,z),boltRed,.05,.18,.04);HZ.boom(x,z,1.8,0xff6030,11)},e)}return false}
  if(k==='burner'){if(e.fl>0){e.fl-=dt;e.fa+=clamp(angDiff(Math.atan2(ux,uz),e.fa),-dt*1.15,dt*1.15);const s=Math.sin(e.fa),q=Math.cos(e.fa);for(let i=0;i<2;i++){const l=rnd(5.4,.8);burst(a.set(p.x+s*l+rnd(.25,-.25)*l,.9+rnd(.3,-.3),p.z+q*l+rnd(.25,-.25)*l),1,Math.random()<.5?0xff8020:0xffd040,1.5,.1+l*.035)}
-   if((e.fd=(e.fd||0)-dt)<0&&d<5.7&&Math.abs(angDiff(Math.atan2(ux,uz),e.fa))<.36&&pos.y<1.6){e.fd=.35;hurt(e.k.dmg)}return true}
+   if((e.fd=(e.fd||0)-dt)<0&&d<5.7&&Math.abs(angDiff(Math.atan2(ux,uz),e.fa))<.36&&pos.y-(S.by||0)<1.6){e.fd=.35;hurt(e.k.dmg)}return true}
   if(e.cd<=0&&d<5&&!e.blind){e.cd=rnd(4,3);e.fl=1.7;e.fd=.35;e.fa=Math.atan2(ux,uz);SFX.fire?.();snd('noise',900,300,1.6,.22,1)}return false}
  if(k==='burrow'){e.uT-=dt;if(e.under===1){e.cloak=true;p.y=-2.2;const v=e.sp*(d>1.5?1:0)*dt;p.x+=ux*v;p.z+=uz*v;collide(p,.4,-9);p.y=-2.2;if(Math.random()<dt*22)burst(a.set(p.x+rnd(.4,-.4),.1,p.z+rnd(.4,-.4)),2,0x2a1c12,3,.12);if(d<1.6||e.uT<0){e.under=2;e.uT=.75;const x=pos.x,z=pos.z;e.ux=x;e.uz=z;HZ.circle(x,z,1.5,0xc08040,.75,()=>{},e);S.shake=Math.max(S.shake,.15);SFX.growl()}return true}
   if(e.under===2){p.y=-2.2;if(e.uT<0){e.under=0;e.cloak=false;e.uT=4.5;p.set(e.ux,0,e.uz);collide(p,.5);HZ.boom(p.x,p.z,1.5,0x6a4020,e.k.dmg);e.bite=1.2}return true}
   if(e.uT<0){e.under=1;e.cloak=true;e.uT=rnd(4,2.5);burst(a.set(p.x,.2,p.z),24,0x2a1c12,5,.14);SFX.slam?.();return true}return false}
- if(k==='leech'){if(e.on){if(S.dash||pos.y>.8||S.inv>.5){e.on=false;e.stun=1.6;p.x-=Math.sin(S.face)*1.4;p.z-=Math.cos(S.face)*1.4;p.y=0;e.cd=4;say('Сбросили!',700);SFX.rip?.();return true}p.set(pos.x-Math.sin(S.face)*.32,pos.y+.75,pos.z-Math.cos(S.face)*.32);S.slowT=Math.max(S.slowT||0,.3);if((e.dr=(e.dr||0)-dt)<0){e.dr=.9;hurt(e.k.dmg);e.hp=Math.min(e.max*1.5,e.hp+5)}return true}
+ if(k==='leech'){if(e.on){if(S.dash||pos.y-(S.by||0)>.8||S.inv>.5){e.on=false;e.stun=1.6;p.x-=Math.sin(S.face)*1.4;p.z-=Math.cos(S.face)*1.4;p.y=0;e.cd=4;say('Сбросили!',700);SFX.rip?.();return true}p.set(pos.x-Math.sin(S.face)*.32,pos.y+.75,pos.z-Math.cos(S.face)*.32);S.slowT=Math.max(S.slowT||0,.3);if((e.dr=(e.dr||0)-dt)<0){e.dr=.9;hurt(e.k.dmg);e.hp=Math.min(e.max*1.5,e.hp+5)}return true}
   if(e.jump){const j=e.jump;j.t+=dt;const q=Math.min(1,j.t/.4);p.x=lerp(j.x,j.tx,q);p.z=lerp(j.z,j.tz,q);p.y=Math.sin(q*Math.PI)*1.1;if(q>=1){p.y=0;e.jump=null;if(d<.95&&!(S.inv>.5)){e.on=true;e.dr=.5;say('Пиявка! Рывок или прыжок',1200);SFX.snarl()}}return true}
   if(e.cd<=0&&d<4.2&&d>1){e.cd=2.6;e.jump={t:0,x:p.x,z:p.z,tx:pos.x,tz:pos.z}}return false}
  if(k==='prism'){e.gl=((e.gl??rnd(3))+dt)%3.9;const on=e.gl>2.2;e.m.x.opacity=on?.85:e.gl>1.8?.15+.7*Math.abs(Math.sin(e.gl*30)):.13;e.glass=on;return false}

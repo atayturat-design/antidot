@@ -172,8 +172,8 @@ function update(dt){if(S.castT>0){S.castT-=dt;hero.g.rotation.y=S.cast0;heroAnim
   else if(e.sideT>0){e.sideT-=dt;[ux,uz]=[ux*.25+uz*e.side,uz*.25-ux*e.side]}
   if(e.kind==='chief'){if(e.cd<=0&&d>4){e.cd=rnd(6,4);e.rush=1.7;SFX.growl()}if((e.rush-=dt)>0)v*=2.9}
   if(e.kind==='boss'){if(e.cd<=0&&d>5){e.cd=3.6;e.burst=5;e.aim=1.6}if(e.burst>0&&e.aim<1.2-(5-e.burst)*.2){e.burst--;const s=e.burst%2?1:-1;b.set(s*1.75,4.6,2.2).applyAxisAngle(new V3(0,1,0),e.m.g.rotation.y).add(p);shootBall(b,13,12,1.6)}if(e.aim>0)v*=.25}
-  const reach=q.r+.75;if(!q.fly&&d<reach){v=0;if(e.bite<=0&&pos.y<Math.max(1,q.h*2)){e.bite=1.15;e.atk=.7;SFX.snarl()}}
-  if(e.atk>0){const was=e.atk;e.atk-=dt;v*=.2;if(was>.33&&e.atk<=.33&&d<reach+.45&&pos.y<Math.max(1,q.h*2))hurt(q.dmg)}
+  const reach=q.r+.75;if(!q.fly&&d<reach){v=0;if(e.bite<=0&&pos.y-p.y<Math.max(1,q.h*2)){e.bite=1.15;e.atk=.7;SFX.snarl()}}
+  if(e.atk>0){const was=e.atk;e.atk-=dt;v*=.2;if(was>.33&&e.atk<=.33&&d<reach+.45&&pos.y-p.y<Math.max(1,q.h*2))hurt(q.dmg)}
   p.x+=ux*v*dt;p.z+=uz*v*dt;for(const o of foes)if(o!==e){const r=e.k.r+o.k.r,x=p.x-o.m.g.position.x,z=p.z-o.m.g.position.z,l=Math.hypot(x,z);if(l<r&&l>.001){const n=(r-l)*.5*(e.k.big?.1:1)*(e.k.fixed?0:1);p.x+=x/l*n;p.z+=z/l*n}}
   if(q.fly){p.x=clamp(p.x,-L.x,L.x);p.z=clamp(p.z,L.z0,L.z1)}else{const h=collide(p,q.r,.7);if(h.hit){if(q.big&&h.hit.barrel)popBarrel(h.hit);if(e.sideT<=0){e.sideT=.9;e.side=((h.hit.x-p.x)*dz-(h.hit.z-p.z)*dx)>0?-1:1;if(Math.random()<.2)e.side*=-1}if(h.hit.top<3.5&&!q.big){p.y+=4.5*dt;e.vy=0;e.climb=.15}}
    e.vy-=20*dt;p.y+=e.vy*dt;if(p.y<=h.floor&&e.vy<=0){p.y=h.floor;e.vy=0}}

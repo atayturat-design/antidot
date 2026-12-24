@@ -245,7 +245,7 @@ function walkTick(dt){
  for(const e of foes){if(e.k.fly||e.k.fixed)continue;const g=e.m.g.position;if(Math.abs(g.x-pos.x)>22||Math.abs(g.z-pos.z)>22)continue;trail(e,g.x,g.y,g.z,1-e.hp/e.max,Math.min(1.8,e.k.r/.45),false)}
  const low=1-S.hp/st.max;trail(hero,pos.x,pos.y,pos.z,low>.5?low:0,1,true);
  // раненый герой капает и на месте
- if(low>.65&&pos.y<.3&&(heroDrip-=dt)<0){heroDrip=rnd(1.1,.5);mark(pos.x+rnd(.28,-.28),floorAt(pos.y),pos.z+rnd(.28,-.28),.06,.06,rnd(6),pick(CELL.blob));fly(V.set(pos.x+rnd(.2,-.2),pos.y+1,pos.z+rnd(.2,-.2)),0,0,0,.022,floorAt(pos.y),0)}
+ if(low>.65&&pos.y-(S.by||0)<.3&&(heroDrip-=dt)<0){heroDrip=rnd(1.1,.5);mark(pos.x+rnd(.28,-.28),floorAt(pos.y),pos.z+rnd(.28,-.28),.06,.06,rnd(6),pick(CELL.blob));fly(V.set(pos.x+rnd(.2,-.2),pos.y+1,pos.z+rnd(.2,-.2)),0,0,0,.022,floorAt(pos.y),0)}
  // подлечился — раны уходят
  if(S.hp>heroHp+1&&low<.2)for(const q of wounds)if(q.owner===hero&&q.life>1e8)q.life=q.t+3;heroHp=S.hp}
 const hurtPrev=hurt;hurt=function(d){const was=S.hp;hurtPrev(d);if(!(S.hp<was))return;heroHp=S.hp;

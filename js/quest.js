@@ -8,7 +8,7 @@ function mirrorMan(){const h=makeHero(),st={w:'katana',face:0,vx:0,vz:0,ground:t
 KIND.double={make:mirrorMan,hp:620,sp:4,dmg:19,r:.5,h:1.2,hit:.6,big:true,name:'Двойник'};
 KIND.shade={make:mirrorMan,hp:80,sp:4.2,dmg:11,r:.45,h:1.2,hit:.55};PAY.shade=8;
 const specialPrev=special;special=function(e,dt,d,ux,uz){if(e.kind!=='double'&&e.kind!=='shade')return specialPrev(e,dt,d,ux,uz);const st=e.m.st,p=e.m.g.position;
- if(e.sw>0){const was=e.sw;e.sw-=dt;if(was>.22&&e.sw<=.22&&d<2.7&&pos.y<1.3)hurt(e.k.dmg);return true}
+ if(e.sw>0){const was=e.sw;e.sw-=dt;if(was>.22&&e.sw<=.22&&d<2.7&&pos.y-(S.by||0)<1.3)hurt(e.k.dmg);return true}
  if(d<2.2){if((e.bite2=(e.bite2||0)-dt)<=0){e.bite2=.75;e.sw=.45;st.swing=st.swingD=.45;st.comboN=(st.comboN+1)%3;SFX.slash();shock(a.set(p.x+ux*1.2,1.1,p.z+uz*1.2),0xff1830,1.8,.2)}return true}
  if((e.m2=(e.m2??2.5)-dt)<0&&d>4&&d<14){e.m2=3.6;burst(center(e,a),20,0x7a0a1a,6,.11);p.x+=ux*(d-1.8);p.z+=uz*(d-1.8);collide(p,.5);burst(center(e,a),20,0x7a0a1a,6,.11);SFX.zap()}return false};
 let shard=null;

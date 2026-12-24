@@ -41,6 +41,6 @@ const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);const rd=S.stop>0?dt*6:dt;
  for(const q of mist)if(q.m.visible){q.t+=rd*3;q.m.scale.setScalar(q.s*(.4+q.t*1.6));q.m.material.opacity=.5*(1-q.t);if(q.t>=1)q.m.visible=false}
  // следы: прошёл по луже — оставляет отпечатки
  if(S.mode!=='play'||window.BLOOD3)return;if(pools.some(p=>Math.hypot(pos.x-p.x,pos.z-p.z)<p.r*.8))wet=9;
- const moved=Math.hypot(pos.x-last.x,pos.z-last.z);last.copy(pos);if(wet>0&&pos.y<.25&&moved<1&&(step+=moved)>.55){step=0;wet--;foot=-foot;const f=S.face||0;splat(pos.x+Math.cos(f)*.13*foot,pos.y,pos.z-Math.sin(f)*.13*foot,.07,.13,f)}};
+ const moved=Math.hypot(pos.x-last.x,pos.z-last.z);last.copy(pos);if(wet>0&&pos.y-(S.by||0)<.25&&moved<1&&(step+=moved)>.55){step=0;wet--;foot=-foot;const f=S.face||0;splat(pos.x+Math.cos(f)*.13*foot,pos.y,pos.z-Math.sin(f)*.13*foot,.07,.13,f)}};
 const clearPrev=resetCombat;resetCombat=function(){fountains.length=pools.length=0;wet=0;const z=new THREE.Matrix4().makeScale(0,0,0);for(const m of[drops,chunks,splats]){for(let i=0;i<m.count;i++)m.setMatrixAt(i,z);m.instanceMatrix.needsUpdate=true}for(const q of D)q.l=0;for(const q of C)q.l=0;for(const q of mist)q.m.visible=false;clearPrev()};
 })();

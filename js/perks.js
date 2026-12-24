@@ -62,7 +62,7 @@ const specialPrev=special;special=function(e,dt,d,ux,uz){if(e.gone)return true;c
  if(k==='rush'){
   if(!st_){if(e.pt<0&&d>3.5&&d<11&&see){const an=Math.atan2(ux,uz);e.ps={t:0,an};HZ.lane(p.x,p.z,an,1.1,Math.min(12,d+3),0xff2020,.75,null,e);setFlash(e,true);e.flash=.2;SFX.growl();return true}}
   else{st_.t+=dt;if(st_.t<.75)return true;const v=13*dt;p.x+=Math.sin(st_.an)*v;p.z+=Math.cos(st_.an)*v;const h=collide(p,q.r).hit;if(Math.random()<dt*30)burst(a.set(p.x,.2,p.z),2,0x8a1018,2,.09);
-   if(!st_.hit&&Math.hypot(pos.x-p.x,pos.z-p.z)<q.r+.7&&pos.y<1.3){st_.hit=true;hurt(q.dmg*1.3);S.shake=.6}
+   if(!st_.hit&&Math.hypot(pos.x-p.x,pos.z-p.z)<q.r+.7&&pos.y-(S.by||0)<1.3){st_.hit=true;hurt(q.dmg*1.3);S.shake=.6}
    if(st_.t>1.45||h){if(h){e.stun=1;shock(a.set(p.x,.1,p.z),0x888888,2,.3,true)}e.ps=null;e.pt=rnd(6,4.5)}e.m.anim(e,dt,7);return true}}
  if(k==='climb'){
   if(!st_){if(e.pt<0&&d>3&&d<12){let best=null,bd=6;for(const o of SOL){if(o.on===false||!(o.top>.8&&o.top<3.6))continue;const l=Math.hypot(o.x-p.x,o.z-p.z);if(l<bd){bd=l;best=o}}
@@ -83,7 +83,7 @@ const specialPrev=special;special=function(e,dt,d,ux,uz){if(e.gone)return true;c
      const g=new THREE.Group();M3(g,cube,limbM,0,0,0,.14,.14,.6);M3(g,ballG,gutM,0,0,-.34,.11);lob(e,g,.95,1.3,0xffa040,()=>hurt(q.dmg))}
    if(st_.t<.8)return true;e.ps=null;e.armsUsed=(e.armsUsed||0)+1;e.pt=rnd(6,4.5);if(e.armsUsed>=2){e.perk=null;e.m.g.remove(e.mark)}}}
  if(k==='grab'){if(grab===e){p.set(pos.x+Math.sin(S.face)*.5,0,pos.z+Math.cos(S.face)*.5);if((e.dr=(e.dr||0)-dt)<0){e.dr=1;hurt(5)}return true}
-  if(!grab&&e.pt<0&&d<1.25&&pos.y<.5){grab=e;e.dr=1;say('Схватили! Прыжок или рывок',1400);buzz([40,40,40]);SFX.snarl()}return false}
+  if(!grab&&e.pt<0&&d<1.25&&pos.y-(S.by||0)<.5){grab=e;e.dr=1;say('Схватили! Прыжок или рывок',1400);buzz([40,40,40]);SFX.snarl()}return false}
  if(k==='spit'){
   if(!st_){if(e.pt<0&&d>3&&d<11&&see){e.ps={t:0};SFX.growl();return true}}
   else{st_.t+=dt;if(st_.t>.5&&!st_.gone){st_.gone=true;const g=new THREE.Group();M3(g,ballG,bloodM,0,0,0,.2);M3(g,ballG,bloodM,.14,.1,-.2,.1);lob(e,g,.7,1.15,0xd00018,()=>{splat();hurt(5)})}
@@ -121,7 +121,7 @@ const dmgPrev=damage;damage=function(e,d,o={}){
 
 const updPrev=update;update=function(dt){
  if(grab&&(grab.hp<=0||!foes.includes(grab)))grab=null;
- if(grab&&(input.jump||input.keys.Space||S.dash||pos.y>.8)){say('Вырвались!',700);const p=grab.m.g.position;p.x+=Math.sin(S.face)*1.2;p.z+=Math.cos(S.face)*1.2;free_()}
+ if(grab&&(input.jump||input.keys.Space||S.dash||pos.y-(S.by||0)>.8)){say('Вырвались!',700);const p=grab.m.g.position;p.x+=Math.sin(S.face)*1.2;p.z+=Math.cos(S.face)*1.2;free_()}
  let ix,iy,hold=!!grab||!!pull;if(hold){ix=input.x;iy=input.y;input.x=input.y=0;vel.x=vel.z=0}
  const hx=pos.x,hz=pos.z;updPrev(dt);if(hold){input.x=ix;input.y=iy}
  if(S.mode!=='play')return;

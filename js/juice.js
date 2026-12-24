@@ -17,7 +17,7 @@ const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);
  if(ct>0&&(ct-=dt)<=0)tag.hidden=true;
  const play=S.mode==='play';document.body.classList.toggle('low',play&&S.hp>0&&S.hp<st.max*.3);
  if(!play){tag.hidden=true;return}
- const up=pos.y>.25;if(air&&!up)for(let i=0;i<5;i++)puff(pos.x+rnd(.7,-.7),.12,pos.z+rnd(.7,-.7),.14,.5,.4,0x6a5a4a);air=up;
+ const up=pos.y-(S.by||0)>.25;if(air&&!up)for(let i=0;i<5;i++)puff(pos.x+rnd(.7,-.7),.12,pos.z+rnd(.7,-.7),.14,.5,.4,0x6a5a4a);air=up;
  if(S.dash&&(dust-=dt)<0){dust=.03;puff(pos.x,rnd(1.2,.2),pos.z,.2,.2,.28,0x3a2a5a)}};
 // убитого отбрасывает от героя
 const flying=[];const hitPrev=damage;damage=function(e,d,o={}){const was=e.hp;hitPrev(e,d,o);if(was>0&&e.hp<=0&&!e.k.fixed&&!e.k.big&&!S.fin){const p=e.m.g.position,dx=p.x-pos.x,dz=p.z-pos.z,l=Math.hypot(dx,dz)||1,f=o.melee==='axe'?9:o.melee?6:o.black?11:3.5;flying.push({e,x:dx/l*f,z:dz/l*f,t:0})}};

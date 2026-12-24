@@ -41,8 +41,8 @@ function strike(h,k){const v=BOSS[shown],c=col(v.c),p=new V3(h.x,.15,h.z);h.hit=
   fall.position.y=8;h.g.add(fall);h.fall=fall;h.life=BOSS[shown].gas?3.5:.6;shock(p,c,h.r*2.2,.35,true);if(BOSS[shown].gas){h.mark.material.opacity=.55;h.dot=0}}
  else if(h.type==='lane'){h.prop=prop(k,h);h.prop.position.z=-15;h.g.add(h.prop);h.life=.75;if(k==='alpha')SFX.growl()}
  else{h.life=1.6;h.R=1.5;h.mark.material.opacity=.95}}
-const near=(h)=>{const dx=pos.x-h.x,dz=pos.z-h.z;if(h.type==='circle')return Math.hypot(dx,dz)<h.r&&pos.y<1.4;if(h.type==='ring')return Math.abs(Math.hypot(dx,dz)-h.R)<.55&&pos.y<.45;
- const s=Math.sin(h.an),co=Math.cos(h.an),side=dx*co-dz*s,along=dx*s+dz*co;return Math.abs(side)<h.w/2+.2&&Math.abs(along-h.prop.position.z)<2.2&&pos.y<1.4};
+const near=(h)=>{const dx=pos.x-h.x,dz=pos.z-h.z;if(h.type==='circle')return Math.hypot(dx,dz)<h.r&&pos.y-(S.by||0)<1.4;if(h.type==='ring')return Math.abs(Math.hypot(dx,dz)-h.R)<.55&&pos.y-(S.by||0)<.45;
+ const s=Math.sin(h.an),co=Math.cos(h.an),side=dx*co-dz*s,along=dx*s+dz*co;return Math.abs(side)<h.w/2+.2&&Math.abs(along-h.prop.position.z)<2.2&&pos.y-(S.by||0)<1.4};
 function spawnHz(){const v=BOSS[shown],type=v.hz[n++%v.hz.length],e=S.bossE.m.g.position;
  if(type==='ring')add({type,x:e.x,z:e.z,warn:1});
  else if(type==='lane'){const an=rnd(6.28),lines=shown==='driver'?1:shown==='alpha'?2:1;for(let i=0;i<lines;i++){const off=i*4*(Math.random()<.5?1:-1);add({type,an,x:pos.x+Math.cos(an)*off,z:pos.z-Math.sin(an)*off,w:(v.wide||1)*1.5,warn:1.1})}}

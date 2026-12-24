@@ -144,7 +144,7 @@ function muzzle(w){hero.g.updateMatrixWorld(true);hero.muz.getWorldPosition(M_);
  sparks(P,big?16:rf?2:5,F.x,F.y,F.z,big?15:10,0xffd880,big?.3:.18,.035);
  const n=lite()?(big?3:1):big?8:rf?1:3;for(let i=0;i<n;i++){const k=R(.1,big?1.3:.6);P.copy(M_).addScaledVector(F,k);const sp=big?R(2,7):R(1,3.5);smokeAt(P,i%2?0xb9b2aa:0x8d8680,.12,big?R(.9,1.4):R(.42,.66),R(.6,big?1.4:1),big?.38:.3,F.x*sp+R(-.5,.5),F.y*sp+R(.2,.8),F.z*sp+R(-.5,.5),3)}
  floorLight(M_.x+F.x*1.4,M_.z+F.z*1.4,big?8:rf?3.6:4.6,0xff8a30,big?.14:.08,big?.55:.34);
- if(big){flashScreen(.55,160);P.copy(M_).addScaledVector(F,1.1);ring(P,0xffd8a0,.25,1.7,.11,.3,false);if(pos.y<.3){for(let i=0;i<(lite()?3:8);i++){const a_=Math.atan2(F.x,F.z)+R(-.8,.8);P.set(pos.x+F.x*.8,.15,pos.z+F.z*.8);smokeAt(P,0x6a5c48,.2,R(.7,1.2),R(.5,.9),.32,Math.sin(a_)*R(2,6),R(.2,.8),Math.cos(a_)*R(2,6),4)}}}
+ if(big){flashScreen(.55,160);P.copy(M_).addScaledVector(F,1.1);ring(P,0xffd8a0,.25,1.7,.11,.3,false);if(pos.y-(S.by||0)<.3){for(let i=0;i<(lite()?3:8);i++){const a_=Math.atan2(F.x,F.z)+R(-.8,.8);P.set(pos.x+F.x*.8,.15,pos.z+F.z*.8);smokeAt(P,0x6a5c48,.2,R(.7,1.2),R(.5,.9),.32,Math.sin(a_)*R(2,6),R(.2,.8),Math.cos(a_)*R(2,6),4)}}}
  // отдача камеры
  if(big){kick(1.15,R(-.55,.55),7);buzz(60)}else if(rf){kick(.2,(shots%2?1:-1)*.16,.9)}else if(w==='crossbow'){kick(.35,.15,2)}else{kick(.45,R(-.2,.2),2)}
  SND.kick(w);if(w!=='crossbow')SND.tink();hasEnd=false}
@@ -184,7 +184,7 @@ function swing(w){const n=S.comboN||0,[c1,c2]=BL[w]||BL.knife,rad=(WPN[w].range|
   q.vx=tx*3.2;q.vy=ty*3.2;q.vz=tz*3.2;q.drag=7;q.cell=4;q.st=.2;q.s0=(w==='axe'?.2:w==='katana'?.11:.08)*(.5+u);q.s1=.02;col(q,u>.7?0xffffff:c1,c2);q.d=.13+u*.1;q.t=-.03-u*.09;q.a=.35+u*.6;q.hold=.3}
  sweepT=.16;
  if(w==='katana')kick(.1,side*-.5,0);else if(w==='axe'){kick(-.35,side*-.7,-1.5);slamT=.17}else kick(.05,side*-.25,0)}
-function slam(){const f=Math.sin(S.face),g=Math.cos(S.face),x=pos.x+f*1.7,z=pos.z+g*1.7;if(pos.y>.4)return;P.set(x,.12,z);
+function slam(){const f=Math.sin(S.face),g=Math.cos(S.face),x=pos.x+f*1.7,z=pos.z+g*1.7;if(pos.y-(S.by||0)>.4)return;P.set(x,.12,z);
  ring(P,0xffb868,.4,4.2,.3,.6);chips(P,14,0x3a2c20,5.5,.13);sparks(P,9,0,.8,0,6,0xffc070,.3);
  for(let i=0;i<(lite()?3:9);i++){const an=i/9*6.283;smokeAt(P,0x6e5c46,.25,R(.8,1.5),R(.6,1.1),.42,Math.sin(an)*R(2,5),R(.2,1),Math.cos(an)*R(2,5),3.5)}
  scorch(x,z,R(1.5,1.9),0x050302,.8,9);kick(-.5,R(-.4,.4),2.5);SND.thud(true);buzz(45)}

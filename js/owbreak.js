@@ -15,7 +15,7 @@ const pack=g=>{window.WORLDS?.compact(g);for(const m of g.children)if(m.isMesh&&
 // ---------- то, что можно разбить ----------
 // o: hp, где стоит, что при ударе и что при разрушении
 function breakable(o){o.max=o.hp;o.dead=false;o.shake=0;const col=o.col;col.brk=d=>strike(o,d);props.push(o);SOL.push(col);return o}
-function strike(o,d){if(o.dead||S.mode!=='play')return;o.hp-=d;o.shake=.22;const p=V(o.x,o.h*.6,o.z);burst(p,7,o.chip,4,.07);S.shake=Math.max(S.shake,.12);buzz(18);
+function strike(o,d){if(o.dead||S.mode!=='play')return;o.hp-=d;o.shake=.22;const p=V(o.x,(o.y||0)+o.h*.6,o.z);burst(p,7,o.chip,4,.07);S.shake=Math.max(S.shake,.12);buzz(18);
  if(o.hp>0){o.hit?.(o);SFX.block();return}
  o.dead=true;o.break(o)}
 const V=(x,y,z)=>new V3(x,y,z);
@@ -80,7 +80,8 @@ function house(cx,cz,front){ // front: +1 — дверь смотрит в +z, -
  const rug=box_(g,C.cloth,bx*.2,.055,back*.4,2.6,.012,1.8);rug.userData.noflash=true;
  const h={x:cx,z:cz,front,g,walls,roof,cols,door,panes,chest,lid,open:0,looted:false,woke:false,inside:false};houses.push(h);return h}
 
-function place(D,avoid){const room=(x,z)=>{for(let a=-5;a<=5;a+=1.25)for(let b=-4.5;b<=4.5;b+=1.5)if(!free(x+a,z+b,.6))return false;return true};
+function place(D,avoid){window.OWTOWER?.place(D,avoid,{C,box_,group,pack,breakable,loot,debris:debris_});
+ const room=(x,z)=>{for(let a=-5;a<=5;a+=1.25)for(let b=-4.5;b<=4.5;b+=1.5)if(!free(x+a,z+b,.6))return false;return true};
  const way=(x,z,f)=>[4.4,5,5.6,6.3].every(b=>free(x,z+f*b,.7));
  for(const d of D){if(d.id==='hub')continue;seed=4049+Math.round((d.x0+200)*17+(d.z0+200)*11);let n=0;
   for(let i=0;i<260&&n<2;i++){const x=rr(d.x0+6,d.x1-6),z=rr(d.z0+6,d.z1-6);
@@ -97,14 +98,14 @@ function place(D,avoid){const room=(x,z)=>{for(let a=-5;a<=5;a+=1.25)for(let b=-
 // ---------- удары по вещам ----------
 const firePrev=fire;fire=function(t){const w=WPN[S.w],ready=S.reloadT<=0;firePrev(t);
  if(!S.open||!w.melee||!ready)return;const fx=Math.sin(S.face),fz=Math.cos(S.face);let hit=false;
- for(const o of props){if(o.dead)continue;const c=o.col,nx=clamp(pos.x,c.x-c.hx,c.x+c.hx),nz=clamp(pos.z,c.z-c.hz,c.z+c.hz),dx=nx-pos.x,dz=nz-pos.z,d=Math.hypot(dx,dz);
+ for(const o of props){if(o.dead||o.col.on===false)continue;const c=o.col,nx=clamp(pos.x,c.x-c.hx,c.x+c.hx),nz=clamp(pos.z,c.z-c.hz,c.z+c.hz),dx=nx-pos.x,dz=nz-pos.z,d=Math.hypot(dx,dz);
   if(d>w.range+.2||(d>.5&&(dx*fx+dz*fz)/d<.45))continue;hit=true;strike(o,wDmg()*1.4)}
  if(hit){S.stop=Math.max(S.stop,.04);SFX.crack?.()}};
-const explodePrev=explode;explode=function(p,rad,d,own){explodePrev(p,rad,d,own);for(const o of props)if(!o.dead&&Math.hypot(o.x-p.x,o.z-p.z)<rad)setTimeout(()=>strike(o,d*1.5),140)};
+const explodePrev=explode;explode=function(p,rad,d,own){explodePrev(p,rad,d,own);for(const o of props)if(!o.dead&&o.col.on!==false&&Math.abs((o.y||0)-p.y)<2.5&&Math.hypot(o.x-p.x,o.z-p.z)<rad)setTimeout(()=>strike(o,d*1.5),140)};
 
 // ---------- ход ----------
 function tick(dt){if(!S.open)return;const t=S.t,cx=camera.position.x,cz=camera.position.z;
- for(let i=flying.length-1;i>=0;i--){const q=flying[i],p=q.o.position;q.t-=dt;if(p.y>.06){q.v.y-=18*dt;p.addScaledVector(q.v,dt);q.o.rotation.x+=q.w.x*dt;q.o.rotation.y+=q.w.y*dt;q.o.rotation.z+=q.w.z*dt}else{p.y=.06;q.o.rotation.x=q.o.rotation.z=0}if(q.t<=0){levelG.remove(q.o);flying.splice(i,1)}}
+ for(let i=flying.length-1;i>=0;i--){const q=flying[i],p=q.o.position;q.t-=dt;if(p.y>(S.by||0)+.06){q.v.y-=18*dt;p.addScaledVector(q.v,dt);q.o.rotation.x+=q.w.x*dt;q.o.rotation.y+=q.w.y*dt;q.o.rotation.z+=q.w.z*dt}else{p.y=(S.by||0)+.06;q.o.rotation.x=q.o.rotation.z=0}if(q.t<=0){levelG.remove(q.o);flying.splice(i,1)}}
  for(const o of props){if(o.col.glassOnly)continue;const near=Math.abs(o.x-cx)<48&&Math.abs(o.z-cz)<48;if(o.g.parent===levelG)o.g.visible=near&&!(o.dead&&o.col.on===false&&!o.body&&o.h!==2);
   if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(t*90)*o.shake*.25;if(o.shake<=0)o.g.position.x=o.x}
   if(o.fire&&near){if(Math.random()<dt*14)burst(V(o.x+rnd(.8,-.8),1.2,o.z+rnd(.8,-.8)),3,Math.random()<.5?0xff7020:0xffc040,2.2,.11);if(Math.random()<dt*5)burst(V(o.x,2,o.z),3,0x1a1210,1.2,.2);
@@ -115,7 +116,7 @@ function tick(dt){if(!S.open)return;const t=S.t,cx=camera.position.x,cz=camera.p
   h.roof.visible=!inside;for(const c of h.cols)c.noCam=inside;
   for(const w of h.walls){const out=w.nx?(cx-h.x)*w.nx>HW-.6:(cz-h.z)*w.nz>HD-.6;w.q.visible=!(inside&&out);
    for(const p of h.panes)if(!p.dead&&inside&&out&&(w.nx?(p.x-h.x)*w.nx>HW-.3:(p.z-h.z)*w.nz>HD-.3))p.g.visible=false}
-  if(inside&&!h.inside&&!h.woke){h.woke=true;say('Дом. Осмотритесь: тут может быть тайник',2200);if(Math.random()<.6&&foes.length<9){const e=spawn(Math.random()<.5?'zombie':'crawler',[h.x-dx*.6,h.z-h.front*1.6]);e.cd=Math.max(e.cd,1.2);e.bite=1;SFX.growl()}}
+  if(inside&&!h.inside&&!h.woke){h.woke=true;say('Дом. Осмотритесь: тут может быть тайник',2200);if(Math.random()<.3&&foes.length<9){const e=spawn(Math.random()<.5?'zombie':'crawler',[h.x-dx*.6,h.z-h.front*1.6]);e.cd=Math.max(e.cd,1.2);e.bite=1;SFX.growl()}}
   h.inside=inside;
   if(!h.looted&&Math.hypot(pos.x-h.chest.position.x,pos.z-h.chest.position.z)<1.3){h.looted=true;const c=Math.round(rnd(140,70));meta.coins+=c;meta.res.pistol=(meta.res.pistol||0)+8;say(`Тайник: ${c} монет и патроны`,2000);SFX.coin();burst(V(h.chest.position.x,.9,h.chest.position.z),24,0xffd040,4,.09);save()}
   h.lid.rotation.x+=((h.looted?-1.7:0)-h.lid.rotation.x)*Math.min(1,dt*7)}}

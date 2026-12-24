@@ -50,7 +50,7 @@ function tick(dt){if(!S.open||S.mode!=='play'){if(!S.open&&D_.on)end();return}
  D_.h=Math.max(0,D_.h-dt*4.5);crateG.position.y=D_.h;crateG.rotation.y=D_.h*.25;beamM.opacity=.2+Math.sin(S.t*4)*.08;
  const x=drop.position.x,z=drop.position.z,d=Math.hypot(pos.x-x,pos.z-z);
  if(!D_.landed&&D_.h<=0){D_.landed=true;chute.visible=false;burst(new V3(x,.3,z),24,0x8a7a60,6,.15);S.shake=Math.max(S.shake,.3);SFX.boom();
-  for(let i=0;i<4&&foes.length<9;i++){const a=i*1.6+rnd(1);if(free(x+Math.sin(a)*3,z+Math.cos(a)*3,.5))spawn(i===3?'runner':'zombie',[x+Math.sin(a)*3,z+Math.cos(a)*3])}}
+  for(let i=0;i<2&&foes.length<9;i++){const a=i*1.6+rnd(1);if(free(x+Math.sin(a)*3,z+Math.cos(a)*3,.5))spawn(i===3?'runner':'zombie',[x+Math.sin(a)*3,z+Math.cos(a)*3])}}
  if(D_.landed&&d<1.9){const c=Math.round(rnd(160,90));meta.coins+=c;meta.res.pistol=(meta.res.pistol||0)+16;S.hp=Math.min(st.max,S.hp+30);say(`Припасы: ${c} монет, патроны и бинты`,2600);SFX.coin();burst(new V3(x,.8,z),30,0xffd040,5,.1);save();end()}
  else if((D_.t-=dt)<=0){say('Сброс растащили без вас',1800);end()}}
 const updPrev=update;update=function(dt){updPrev(dt);tick(dt)};
@@ -58,7 +58,7 @@ const clearPrev=resetCombat;resetCombat=function(){clearPrev();if(D_.on)end()};
 window.OWDROP={launch,state:D_,drop};
 
 // ================= ВЕРСИЯ И ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ =================
-const VER='24.12-5';window.VER=VER;
+const VER='24.12-6';window.VER=VER;
 const tag=document.createElement('div');tag.id='ver';tag.textContent='версия '+VER;tag.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 3px);transform:translateX(-50%);z-index:41;pointer-events:none;font:700 11px Rubik,sans-serif;color:#8fa0b0;display:none';document.body.appendChild(tag);
 setInterval(()=>tag.style.display=S.mode==='menu'||S.mode==='pause'?'block':'none',300);
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let had=false;
