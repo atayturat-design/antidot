@@ -53,6 +53,13 @@ const BOSSES={
 
 // ================= ЖИТЕЛИ =================
 const NPC={
+ // жильцы на этажах: место назначается по ближайшему подходящему дому
+ klava:{n:'Клавдия Петровна',role:'Жиличка, третий этаж',at:[-31,-34],c:0x6a3a5a,girl:1,room:{near:[-52,-40],f:2},idle:['Кто на лестнице? Живые? Заходите, только тихо.']},
+ tema:{n:'Тёма',role:'Мальчик из соседнего подъезда',at:[33,37],c:0x2a6a8a,s:.72,room:{near:[-50,20],f:1},idle:['Мама сказала никому не открывать. А дверь и так не закрывается.']},
+ boris:{n:'Борис Ильич',role:'Инженер домоуправления',at:[32,-7],c:0x3a4a2a,room:{near:[45,-30],f:1},idle:['Трубы, провода, крыши. Всё это ещё кому-то нужно.']},
+ lida:{n:'Лида',role:'Медсестра на дому',at:[7,40],c:0xb8b4aa,girl:1,room:{near:[-40,50],f:1},idle:['Бинтов мало, людей много. Обычный вторник.']},
+ gena:{n:'Гена',role:'Радиолюбитель на верхнем этаже',at:[33,-35],c:0x8a5a14,room:{near:[60,20],f:3},idle:['С высоты лучше ловит. И реже кусают.']},
+ sonya:{n:'Соня',role:'Художница из мансарды',at:[-32,36],c:0x7a1a2a,girl:1,room:{near:[30,55],f:2},idle:['Я рисую тех, кого помню. Пока помню.']},
  step:{n:'Степаныч',role:'машинист метро на пенсии',at:[-7,-7],c:0x3a2a14,hat:'cap',look:0xd8a040,
   idle:['Я сорок лет возил людей под землёй. Теперь вожу только себя — от костра до палатки.','Площадь пока тихая. Они не любят огонь и мои песни.']},
  liza:{n:'Лиза',role:'девочка, восемь лет',at:[8,5],c:0x8a1830,girl:1,s:.64,look:0xff6070,
@@ -91,6 +98,12 @@ const NPC={
 // ================= ЗАДАНИЯ =================
 // этапы: kill, fetch, find, escort, defend, boss, talk, choice
 const Q={
+ pills:{npc:'klava',t:'Таблетки с крыши',rw:{coins:220,med:1},offer:['Внук оставлял коробку с лекарствами на крыше высотки. Сама я туда уже не поднимусь.'],remind:'На самой крыше, за антенной.',done:['Они самые. Теперь доживу до весны.'],st:[{t:'floor',near:[-40,-40],f:5,txt:'Найдите таблетки на крыше высотки'}]},
+ bear2:{npc:'tema',t:'Заяц на верхней полке',rw:{coins:140,ammo:24},offer:['Мы убегали, и заяц остался в другом доме, на втором этаже. Ему там страшно.'],remind:'Второй этаж, соседний дом.',done:['Он целый! Держи, это папины.'],st:[{t:'floor',near:[-20,40],f:1,txt:'Найдите зайца на втором этаже'}]},
+ attic:{npc:'boris',t:'Кто топает сверху',rw:{coins:300,gren:2},offer:['Надо мной трое. Ходят всю ночь. Уложите их, и я наконец высплюсь.'],remind:'Этаж с топотом. Трое.',done:['Тишина. Забыл уже, как она звучит.'],st:[{t:'sweep',near:[50,-10],f:2,n:3,txt:'Очистите третий этаж'}]},
+ bandage:{npc:'lida',t:'Обход по квартирам',req:['pills'],rw:{coins:260,med:2},offer:['Отнесите Клавдии Петровне перевязку. Третий этаж, вы у неё уже бывали.'],remind:'Клавдия ждёт.',done:['Спасибо. Вот вам из моих запасов.'],st:[{t:'talk',to:'klava',lines:['Это от Лидочки? Передайте, что суставы хуже, а характер прежний.']}]},
+ antenna:{npc:'gena',t:'Голос в эфире',rw:{coins:380,ammo:40,med:1},offer:['Мне нужен блок питания. Он в высотке, на четвёртом этаже, и там не пусто.'],remind:'Сначала зачистить, потом забрать.',done:['Есть сигнал. Кто-то отвечает. Значит, мы не одни.'],st:[{t:'sweep',near:[60,40],f:3,n:3,txt:'Очистите четвёртый этаж высотки'},{t:'floor',near:[60,40],f:3,txt:'Заберите блок питания'}]},
+ portrait:{npc:'sonya',t:'Незаконченный портрет',rw:{coins:240,gren:2},offer:['Краски остались в старой квартире, на верхнем этаже. Без красной мне его не закончить.'],remind:'Верхний этаж того дома.',done:['Красная на месте. Знаете, кого я рисую? Приходите потом, покажу.'],st:[{t:'floor',near:[20,70],f:2,txt:'Найдите краски на верхнем этаже'}]},
  dvor:{npc:'matvey',t:'Двор номер семь',rw:{coins:120,ammo:16},
   offer:['Под окнами опять топчутся. Бывшие соседи. Здороваются зубами.','Разгони их по всему кварталу, а? Штук восемь — и я хоть ведро вынесу.'],
   remind:'Ещё шаркают. Я слышу.',done:['Тихо-то как… Держи. Копил на похороны, а они, видишь, подешевели.'],
@@ -247,7 +260,7 @@ function sign(into,t,x,y,z,w,ry=0,fg='#ffd9a0',bg='#2a0c10'){const m=new THREE.M
 const lampL=(x,y,z,s,c,mode=0)=>W.lamps.push([x,y,z,s,c,mode,rnd(20)]);
 const fireAt=(x,y,z,s,sm=true)=>{W.fire.push([x,y,z,s,sr()]);if(sm)W.smoke.push([x,y+s,z,s*1.6,sr()])};
 // дом со светящимися окнами по всем стенам
-function blk(x,z,w,d,h,col=true){if(window.CITY){CITY.block(x,z,w,d,h);if(col)solid(x,z,w/2,d/2);return}box('wall',x,h/2,z,w,h,d);box('wood',x,h+.15,z,w+.3,.3,d+.3);box('wall',x+w*.2,h+.7,z-d*.15,w*.25,1.1,d*.25);
+function blk(x,z,w,d,h,col=true){if(window.CITY){CITY.block(x,z,w,d,h);if(col&&!window.OWROOMS?.take(x,z,w,d,h))solid(x,z,w/2,d/2);return}box('wall',x,h/2,z,w,h,d);box('wood',x,h+.15,z,w+.3,.3,d+.3);box('wall',x+w*.2,h+.7,z-d*.15,w*.25,1.1,d*.25);
  for(let y=2.4;y<h-.8;y+=2.3){for(let a=-w/2+1.4;a<w/2-1;a+=2.2)for(const s of[-1,1])box(sr()<.14?'win':'glass',x+a,y,z+s*(d/2+.03),.9,1.1,.06);
   for(let a=-d/2+1.4;a<d/2-1;a+=2.2)for(const s of[-1,1])box(sr()<.14?'win':'glass',x+s*(w/2+.03),y,z+a,.06,1.1,.9)}
  box('wood',x,1.1,z+d/2+.04,1.3,2.2,.08);if(col)solid(x,z,w/2,d/2)}
@@ -425,6 +438,7 @@ function buildWorld(){seed=137;begin({...BOUNDS});groups=[];window.OWBREAK?.begi
   const pts=o=>{if(Array.isArray(o)&&o.length===2&&typeof o[0]==='number')avoid.push([o[0],o[1],3]);else if(o&&typeof o==='object')Object.values(o).forEach(pts)};pts(Q);pts(CACHE);pts(X.main);
   window.OWBREAK?.place(D,avoid);
   if(window.OWDETAIL)for(const d of D)chunk(d.x0,d.x1,d.z0,d.z1,()=>OWDETAIL(d,avoid));for(let i=groups.length-D.length;i<groups.length;i++)groups[i].far=32}
+  window.OWROOMS?.finish();
  const X_=BOUNDS.x,Zb=BOUNDS.z1,dx=X_*2/5,dz=(Zb*2+16)/5;
  for(let i=0;i<5;i++){const z=-Zb-8+i*dz,x=-X_+i*dx;chunk(-X_-12,-X_-2,z,z+dz,g=>edge(0,g,z,z+dz));chunk(X_+2,X_+12,z,z+dz,g=>edge(1,g,z,z+dz));chunk(x,x+dx,-Zb-10,-Zb-2,g=>edge(2,g,x,x+dx));chunk(x,x+dx,Zb+2,Zb+60,g=>edge(3,g,x,x+dx))}
  levelG.userData.w2=W;
@@ -604,6 +618,7 @@ function goalTarget(){const o=data();if(o.way)return{p:o.way,way:1};
   else if(s.t==='escort')r.p=esc?.on?s.to:esc?[esc.a.g.position.x,esc.a.g.position.z]:s.from;
   else if(s.t==='defend')r.p=s.at;
   else if(s.t==='boss')r.p=boss[s.k]?[boss[s.k].m.g.position.x,boss[s.k].m.g.position.z]:BOSSES[s.k].at;
+  else if(s.p)r.p=s.p;
   else if(s.t==='talk')r.p=npcPos(s.to);
   else if(s.t==='choice'){let bd=1e9;for(const id in s.opts){const p=npcPos(id),v=Math.hypot(p[0]-pos.x,p[1]-pos.z);if(v<bd){bd=v;r.p=p}}}
   return r}
@@ -743,7 +758,7 @@ const dmgPrev=damage;damage=function(e,d,o={}){const was=e.hp;dmgPrev(e,d,o);if(
 
 // где появиться заражённому: за спиной, на достижимом месте
 function spawnAt(cx,cz,min,max,behind){for(let i=0;i<30;i++){const an=behind&&i<15?S.yaw+Math.PI+rnd(1.6,-1.6):rnd(TAU),r=rnd(max,min),x=cx+Math.sin(an)*r,z=cz+Math.cos(an)*r;
-  if(Math.abs(x)>L.x-1||z<L.z0+1||z>L.z1-1||Math.hypot(x-HUB[0],z-HUB[1])<SAFE+4||Math.hypot(x-pos.x,z-pos.z)<10||!free(x,z,.8)||!(NAV.f[NAV.id(x,z)]<70)||campNear(x,z,9))continue;return[x,z]}return null}
+  if(Math.abs(x)>L.x-1||z<L.z0+1||z>L.z1-1||Math.hypot(x-HUB[0],z-HUB[1])<SAFE+4||Math.hypot(x-pos.x,z-pos.z)<10||!free(x,z,.8)||!(NAV.f[NAV.id(x,z)]<70)||campNear(x,z,9)||window.OWROOMS?.inside(x,z))continue;return[x,z]}return null}
 function spawnKind(k,at,lvl){S.wave=lvl*3-2;const e=spawn(k,at);S.wave=lvl;return e}
 const pick=k=>{const o={};for(const i in k)if(KIND[i])o[i]=k[i];return pickKind(o)};
 
