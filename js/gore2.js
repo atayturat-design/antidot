@@ -202,7 +202,7 @@ function strike(f){const e=f.e,d=dirOf(f),c=center(e,new V3),sd=new V3(f.uz,0,-f
  for(let i=0;i<60;i++){const v=rnd(9,2);drop(c,d.x*v*.8+rnd(2.6,-2.6),rnd(5,-1),d.z*v*.8+rnd(2.6,-2.6))}
  // дуга артериальной крови поперёк удара
  for(let i=0;i<30;i++){const u=i/29-.5;drop(c,sd.x*u*11+d.x*1.5,2.6+Math.cos(u*3)*2.4,sd.z*u*11+d.z*1.5,.045)}
- GORE.cloud(c,.75);shock(c,0x6a0008,2.6,.3);
+ GORE.cloud(c,.75);if(S.w==='shotgun')shock(c,0x6a0008,2.6,.3);
  if(gun)for(let i=0;i<14;i++){const r=1+i*.28;GORE.splat(c.x+d.x*r+rnd(.8,-.8),0,c.z+d.z*r+rnd(.8,-.8),rnd(.3,.08),rnd(.8,.2),Math.atan2(d.x,d.z))}
  const g=e.m.g.position;
  for(let i=0;i<13;i++){const an=i/13*6.283+rnd(.3,-.3),r=rnd(2.6,1);GORE.splat(g.x+Math.sin(an)*r,0,g.z+Math.cos(an)*r,rnd(.16,.06),rnd(1.1,.45),an)}
