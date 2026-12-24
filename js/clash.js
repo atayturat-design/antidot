@@ -27,8 +27,8 @@ const HERO=[['Твой мир трещит!','Ещё чуть-чуть — и т
 const FOE=[['Мой мир… нет!','Как ты это делаешь?!','Ты не должен быть так силён!'],['Неплохо, мальчик.','Одному небу тесно.','Покажи всё, что есть.'],['Ты уже внутри меня.','Сдавайся. Здесь хозяин я.','Твой рассвет не наступит.']];
 DOMAIN.clash=start;
 // у каждого босса есть территории, против которых он слаб и силён
-const MATCH={alpha:[['mirror','h_vozhak'],['shadows','blood']],butcher:[['puppet','h_shtil'],['blood','shrine']],driver:[['stop','h_zhnec'],['future','puppet']],chief:[['shrine','h_kastet'],['blood','h_vozhak']],boss:[['grave','h_echo'],['mirror','stop']],zarubin:[['future','h_echo'],['stop','h_shtil']],
- lynx:[['blood','h_kastet'],['future','h_shtil']],kai:[['puppet','h_shtil'],['shrine','h_kastet']],inga:[['shadows','h_zhnec'],['grave','blood']],gromov:[['grave','h_vozhak'],['puppet','h_zhnec']],mark:[['mirror','h_kastet'],['puppet','h_echo']],sablin:[['stop','h_zhnec'],['blood','shrine']]};
+const MATCH={alpha:[['mirror'],['shadows','blood']],butcher:[['puppet'],['blood','shrine']],driver:[['stop'],['future','puppet']],chief:[['shrine'],['blood']],boss:[['grave'],['mirror','stop']],zarubin:[['future'],['stop']],
+ lynx:[['blood'],['future']],kai:[['puppet'],['shrine']],inga:[['shadows'],['grave','blood']],gromov:[['grave'],['puppet']],mark:[['mirror'],['puppet']],sablin:[['stop'],['blood','shrine']]};
 const advantage=(k,kind)=>{const m=MATCH[kind];return !m?0:m[0].includes(k)?1:m[1].includes(k)?-1:0};
 DOMAIN.advantage=advantage;
 // трещины на экране: кто проигрывает

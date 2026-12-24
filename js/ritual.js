@@ -14,12 +14,7 @@ const RULES={
  shrine:{me:'способности быстрее',foe:'его режет без остановки',haste:1,dot:7},
  shadows:{me:'здоровье растёт',foe:'вязнет в тенях',regen:3,slow:.7},
  future:{me:'уклоняетесь от большей части урона',foe:'получает урон ×1,15',armor:.45,vuln:1.15},
- grave:{me:'патроны не кончаются',foe:'еле ползёт',ammo:1,slow:.5},
- h_echo:{me:'способности вдвое быстрее',foe:'получает урон ×1,15',haste:2,vuln:1.15},
- h_kastet:{me:'удары лечат, урона меньше',foe:'не может лечиться',leech:.03,armor:.7,noheal:1},
- h_vozhak:{me:'здоровье растёт',foe:'получает урон ×1,15',regen:4,vuln:1.15},
- h_shtil:{me:'получаете меньше урона',foe:'почти стоит',armor:.6,slow:.35},
- h_zhnec:{me:'убийства лечат',foe:'получает урон ×1,35',leech:.02,vuln:1.35}};
+ grave:{me:'патроны не кончаются',foe:'еле ползёт',ammo:1,slow:.5}};
 const BRANCH={rush:{n:'Натиск',d:'урон +35%, но держится на 2 секунды меньше',dmg:1.35,len:-2},hold:{n:'Оплот',d:'урона вам вдвое меньше и на 3 секунды дольше',hurt:.5,len:3}};
 
 const style=document.createElement('style');style.textContent=`
@@ -48,7 +43,7 @@ const SIGNS={ // ломаные в квадрате -1..1
  ring:Array.from({length:25},(_,i)=>[Math.sin(i/24*TAU)*.7,-Math.cos(i/24*TAU)*.7]),
  wave:Array.from({length:25},(_,i)=>[-.8+i/15,Math.sin(i/24*TAU*1.5)*.4]),
  moon:Array.from({length:19},(_,i)=>{const a=.6+i/18*4.4;return[Math.cos(a)*.7,Math.sin(a)*.7]})};
-const SIGN_OF={stop:'hour',blood:'wave',puppet:'zed',mirror:'square',shrine:'tri',shadows:'vee',future:'ring',grave:'moon',h_echo:'square',h_kastet:'zed',h_vozhak:'vee',h_shtil:'ring',h_zhnec:'moon'};
+const SIGN_OF={stop:'hour',blood:'wave',puppet:'zed',mirror:'square',shrine:'tri',shadows:'vee',future:'ring',grave:'moon'};
 const samples=(pts,n=60)=>{const L=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1])),sum=L.reduce((a,b)=>a+b,0);return Array.from({length:n},(_,j)=>{let d=j/(n-1)*sum,i=0;while(i<L.length-1&&d>L[i])d-=L[i++];const t=L[i]?Math.min(1,d/L[i]):0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t]})};
 function accuracy(user,tpl){if(user.length<6)return 0;const dense=[];for(let i=1;i<user.length;i++){const a=user[i-1],b=user[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.05));for(let j=0;j<n;j++)dense.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}
  const near=(p,list)=>list.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.19);const t=samples(tpl),cover=t.filter(p=>near(p,dense)).length/t.length,clean=dense.filter(p=>near(p,t)).length/dense.length;return cover*clean}
@@ -81,7 +76,7 @@ const smallM=clear(0xffffff,.28),smallR=clear(0xffffff,.9);const smallG=new THRE
 function castSmall(k){S.meter-=50;small={k,t:7,hit:0};smallM.color.setHex(col(k));smallR.color.setHex(col(k));smallG.visible=true;shock(V(pos.x,.12,pos.z),col(k),14,.6,true);SFX.gong();say(`Малая территория «${LIST[k].n}»`,1600);buzz([40,30,80]);S.inv=Math.max(S.inv,.8)}
 const useBase=useAb;useAb=function(id){
  if(id==='domain'&&S.mode==='play'&&!small&&!DOMAIN.active()&&!(S.tired>0)&&!S.clash&&!S.fin&&!(S.castT>0)&&S.meter>=50&&S.meter<100){
-  const h=window.HERO_KITS?.HEROES[HERO_KITS.kit()],k=h?.dom||Object.keys(RULES).find(q=>meta.dom?.[q]&&!q.startsWith('h_'));
+  const k=meta.dom?.[S.kind]?S.kind:Object.keys(RULES).find(q=>meta.dom?.[q]);
   if(k&&meta.dom?.[k]){audio();castSmall(k);return}}
  useBase(id)};
 
@@ -109,12 +104,7 @@ const PROP={
  shadows(g,m,n){const t=new THREE.Mesh(new THREE.ConeGeometry(.55,6,6),n);t.position.y=3;g.add(t);for(let i=0;i<5;i++)box(g,n,(i%2?1:-1)*.7,2+i*.7,0,1.5,.12,.12,(i%2?1:-1)*.6);box(g,m,0,2.6,.45,.3,.07,.05)},
  grave(g,m,n){box(g,n,0,1.3,0,1.6,2.6,.45);box(g,n,0,2.75,0,1,.35,.45);box(g,m,0,1.9,.26,.14,.9,.04);box(g,m,0,2.05,.26,.6,.14,.04)},
  future(g,m,n){for(let i=0;i<4;i++)box(g,i%2?m:n,0,.6+i*1.2,0,1.2-i*.2,.14,1.2-i*.2,0,i*.6)},
- shrine(g,m,n){for(const s of[-1,1])box(g,m,s*1,1.9,0,.3,3.8,.3);box(g,n,0,3.9,0,3,.35,.45);box(g,m,0,3.2,0,2.3,.2,.3)},
- h_echo(g,m,n){box(g,n,0,2.7,0,1.3,5.4,1.3);for(let i=0;i<7;i++)box(g,m,0,.6+i*.72,.67,.9,.12,.03)},
- h_kastet(g,m,n){box(g,n,0,4.6,0,.12,2.4,.12);const b=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,2.2,12),n);b.position.y=2.4;g.add(b);box(g,m,0,3.2,0,1.14,.14,1.14);box(g,m,0,5.9,0,2.6,.2,.2)},
- h_vozhak(g,m,n){box(g,n,0,2,0,.6,4,.6);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(2-i*.45,2,7),n);c.position.y=3+i*1.2;g.add(c)}for(const s of[-1,1])box(g,m,s*.14,1.9,.33,.12,.09,.03)},
- h_shtil(g,m,n){const p=new THREE.Mesh(new THREE.CylinderGeometry(.45,.65,4.4,10),n);p.position.y=2.2;g.add(p);for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(1+i*.55,.03,4,40).rotateX(Math.PI/2),m);r.position.y=.14;g.add(r)}},
- h_zhnec(g,m,n){box(g,n,0,2,0,.22,4,.22);box(g,n,0,3.1,0,2.4,.2,.2);box(g,n,0,4.2,0,.6,.6,.4);for(const s of[-1,1]){box(g,m,s*.14,4.25,.22,.1,.1,.03);box(g,m,s*1,2.6,0,.4,.9,.06,s*.2)}}};
+ shrine(g,m,n){for(const s of[-1,1])box(g,m,s*1,1.9,0,.3,3.8,.3);box(g,n,0,3.9,0,3,.35,.45);box(g,m,0,3.2,0,2.3,.2,.3)}};
 function box(g,m,x,y,z,sx,sy,sz,rz=0,ry=0){const q=new THREE.Mesh(cube,m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.rotation.set(0,ry,rz);g.add(q);return q}
 function enterArena(k){const c=col(k),center=V(pos.x,0,pos.z),g=new THREE.Group(),dim=new THREE.Color(c).multiplyScalar(.16).getHex(),mid_=new THREE.Color(c).multiplyScalar(.75).getHex();
  const m=basic(mid_),n=basic(dim),floor=new THREE.Mesh(new THREE.CircleGeometry(21,72).rotateX(-Math.PI/2),basic(new THREE.Color(c).multiplyScalar(.07).getHex()));floor.position.set(center.x,.03,center.z);g.add(floor);
@@ -131,8 +121,8 @@ function arenaTick(dt){const A=arena;if(!A)return;A.t+=dt;const c=A.center;
   if(S.dash&&Math.hypot(pos.x-p.x,pos.z-p.z)<1.6)shatter(p);else if(foes.some(e=>e.kb&&Math.hypot(e.kb.x,e.kb.z)>4&&Math.hypot(e.m.g.position.x-p.x,e.m.g.position.z-p.z)<1.8))shatter(p)}}
 
 // ---------- музыка и ритм ----------
-const CHORDS={stop:[[50,57,62],[48,55,60]],blood:[[38,44,50],[39,45,51]],puppet:[[57,60,64],[56,59,64]],mirror:[[64,67,71],[62,65,69]],shrine:[[40,46,52],[41,47,53]],shadows:[[36,43,48],[37,43,49]],future:[[52,59,64],[55,62,67]],grave:[[43,50,55],[39,46,51]],h_echo:[[52,55,59],[48,52,55]],h_kastet:[[45,52,57],[43,50,55]],h_vozhak:[[41,48,53],[44,51,56]],h_shtil:[[55,62,67],[53,60,65]],h_zhnec:[[37,44,49],[40,44,47]]};
-const BPM={stop:90,blood:118,puppet:104,mirror:96,shrine:150,shadows:112,future:128,grave:80,h_echo:122,h_kastet:160,h_vozhak:136,h_shtil:70,h_zhnec:144};
+const CHORDS={stop:[[50,57,62],[48,55,60]],blood:[[38,44,50],[39,45,51]],puppet:[[57,60,64],[56,59,64]],mirror:[[64,67,71],[62,65,69]],shrine:[[40,46,52],[41,47,53]],shadows:[[36,43,48],[37,43,49]],future:[[52,59,64],[55,62,67]],grave:[[43,50,55],[39,46,51]]};
+const BPM={stop:90,blood:118,puppet:104,mirror:96,shrine:150,shadows:112,future:128,grave:80};
 for(const k in CHORDS)TR['d_'+k]={b:BPM[k],c:CHORDS[k],pad:.05,pulse:.15,drum:BPM[k]>100?2:0,piano:BPM[k]<=100?[0,1,2,1,0,2,1,2]:undefined,pv:.09};
 
 // ---------- начало и конец ----------
