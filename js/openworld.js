@@ -700,7 +700,7 @@ const campNear=(x,z,r)=>campPos.find(c=>Math.hypot(c.x-x,c.z-z)<r);
 function campTick(){const got=camps();for(const c of campPos){if(got[c.id]||Math.hypot(c.x-pos.x,c.z-pos.z)>9||!unlocked(DIST[c.id]))continue;got[c.id]=1;say(`Костёр открыт: ${c.n}`,2200);SFX.pick();save()}
  // торговец и мотоцикл ждут у ближайшего открытого костра
  const c=campNear(pos.x,pos.z,34);if(c&&got[c.id]){data().camp=c.id;if(S.ow.camp!==c.id){S.ow.camp=c.id;const[x,z]=c.id==='hub'?[HUB[0]+2.5,HUB[1]-2]:spot(c.x+2.6,c.z,1.1);trader.position.set(x,0,z);if(!S.ride){const[u,v]=spot(c.x-2.6,c.z+1.4,.6);moto.position.set(u,0,v);moto.visible=true}}}}
-function travel(id){const c=campPos.find(c=>c.id===id);if(!c||!camps()[id])return false;
+function travel(id){const c=campPos.find(c=>c.id===id);if(!c||!camps()[id])return false;window.LOADING?.show('Переход к костру');
  if(def?.on||foes.some(e=>(e.k.big||e.owBoss)&&e.m.g.position.distanceTo(pos)<22)){say('Сейчас не уйти — идёт бой',1800);return false}
  for(const e of[...foes]){foes.splice(foes.indexOf(e),1);scene.remove(e.m.g)}for(const k in boss)delete boss[k];S.bossDom=0;S.bossE=null;S.ride=false;
  const[x,z]=spot(c.x,c.z+2.2,.5);pos.set(x,0,z);vel.set(0,0,0);S.air=0;S.cy=undefined;S.cp=[x,z];data().camp=id;S.ow.camp=null;S.ow.d=null;
