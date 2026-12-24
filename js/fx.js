@@ -79,7 +79,7 @@ const bfBase=blackFlash;blackFlash=function(p){bfBase(p);const c=p.c.clone();S.s
 // ================= ОТРЫВ КОНЕЧНОСТЕЙ =================
 const limbsOff=[];
 function stump(par,x,y,z,len){mk(par,ball,M.gore,x,y,z,.075);mk(par,limb,M.bone,x,y-len,z,.024,.11,.024)}
-function rip(e,name,dir){const j=e.m.j,bone=j&&j[name];if(!bone||(e.cut||(e.cut={}))[name])return false;
+function rip(e,name,dir){if(S.fin&&S.w==='knife')return false;const j=e.m.j,bone=j&&j[name];if(!bone||(e.cut||(e.cut={}))[name])return false;
  const k=name.slice(-1);if((name[0]==='e'&&e.cut['s'+k])||(name[0]==='s'&&e.cut['e'+k])){if(name[0]==='e')return false}
  const flashed=e.flash>0;setFlash(e,false);e.m.g.updateMatrixWorld(true);
  const piece=bone.clone(true);bone.getWorldPosition(piece.position);bone.getWorldQuaternion(piece.quaternion);bone.getWorldScale(piece.scale);scene.add(piece);
@@ -90,7 +90,7 @@ function rip(e,name,dir){const j=e.m.j,bone=j&&j[name];if(!bone||(e.cut||(e.cut=
  if(limbsOff.length>24){scene.remove(limbsOff.shift().m)}
  burst(p,18,0x8a0a10,5,.1);for(let i=0;i<5;i++)decal(p.x+rnd(1.2,-1.2),p.z+rnd(1.2,-1.2),rnd(.25,.08));SFX.rip();return true}
 function dismember(e,o,dead){if(!e.m.j||e.k.fixed)return;const dir=o.dir?o.dir.clone().setY(0).normalize():null,any=l=>l[Math.floor(Math.random()*l.length)];
- if(e.k.big){if(o.black&&Math.random()<.6)rip(e,any(['e0','e1']),dir);return}
+ if(o.melee==='knife')return;if(e.k.big){if(o.black&&Math.random()<.6)rip(e,any(['e0','e1']),dir);return}
  if(dead){if((o.crit&&Math.random()<.7)||(o.melee&&Math.random()<.35))rip(e,'head',dir);if(o.black||!o.dir&&!o.melee){for(const n of['s0','s1','k0','k1','head'])if(Math.random()<.5)rip(e,n,null)}else if(Math.random()<.45)rip(e,any(['s0','s1','e0','e1','k0','k1']),dir);return}
  const ch=o.black?.9:o.melee==='katana'?.3:o.melee?.18:S.w==='shotgun'?.22:o.crit?.15:.06;if(Math.random()>ch)return;
  if(Math.random()<.22&&!e.lame&&e.m.style!=='crawl'&&e.m.style!=='fat'){const n=any(['k0','k1']);if(rip(e,n,dir)){e.lame=true;e.m.style='crawl';e.k={...e.k,sp:Math.min(e.k.sp,4)*.55,h:.45,hit:.6};say('Ногу оторвало — ползёт',900)}}

@@ -16,6 +16,6 @@ const updPrev=update;update=function(dt){updPrev(dt);if(off()||S.mode!=='play'||
   if(!e.mad&&e.hp<e.max*.35){e.mad=true;e.sp*=1.35;burst(V(p.x,e.k.h,p.z),10,0xff2030,3,.08)}
   // прыжок: сначала замах с красной вспышкой, потом бросок
   if(e.wind>0){if((e.wind-=dt)<=0){const dx=pos.x-p.x,dz=pos.z-p.z,l=Math.hypot(dx,dz)||1;e.kb={x:dx/l*13,z:dz/l*13};e.pounce=.35;SFX.growl()}}
-  else if(e.pounce>0){e.pounce-=dt;if(d<e.k.r+1){hurt(9);e.pounce=0}}
+  else if(e.pounce>0){e.pounce-=dt;if(d<e.k.r+1&&canHit(e,d)){hurtFrom(p,9);e.pounce=0}}
   else if((e.lunge-=dt)<=0&&d>2.6&&d<6.5&&foes.filter(q=>q.wind>0).length<2){e.lunge=rnd(8,4.5);e.wind=.55;shock(V(p.x,.12,p.z),0xff1020,3,.5,true);burst(V(p.x,e.k.h*1.6,p.z),8,0xff2030,2,.07)}}};
 })();

@@ -71,7 +71,7 @@ const inkTick=dt=>{if(!inkLive)return;inkLive=false;P_.forEach((q,i)=>{if(q.l<=0
 
 // ---- общее поведение: поднимается из лужи тени, действует, тает ----
 const live=[];
-const near=(p,max=30,skip)=>{const o=S.order?.e;if(o&&o!==skip&&foes.includes(o)&&o.m.g.position.distanceTo(p)<Math.max(max,25))return o;let r=null,d=max;for(const e of foes){if(e===skip||e.k.fixed&&e.kind!=='core')continue;const q=e.m.g.position.distanceTo(p);if(q<d){d=q;r=e}}return r};
+const near=(p,max=30,skip)=>{const o=S.order?.e;if(o&&o!==skip&&foes.includes(o)&&o.m.g.position.distanceTo(p)<Math.max(max,25))return o;let r=null,d=max;for(const e of foes){if(e===skip||e.k.fixed&&e.kind!=='core'&&!e.peer)continue;const q=e.m.g.position.distanceTo(p);if(q<d){d=q;r=e}}return r};
 const around=(p,r)=>foes.filter(e=>!e.k.fixed&&Math.hypot(e.m.g.position.x-p.x,e.m.g.position.z-p.z)<r);
 const dir2=(a_,b_)=>{const x=b_.x-a_.x,z=b_.z-a_.z,l=Math.hypot(x,z)||1;return new V3(x/l,0,z/l)};
 const hit=(e,d,from,o={})=>{if(foes.includes(e))damage(e,d,{dir:dir2(from,e.m.g.position),summon:true,...o})};

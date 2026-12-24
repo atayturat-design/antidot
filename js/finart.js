@@ -32,7 +32,7 @@ tune({hits:[...[.1,-.15,.2,-.05,.15,-.2].map((h,i)=>S_(.2+i*.11,{h,u:i%2?.06:-.0
 const ink=document.createElement('div');ink.id='finink';
 const stroke=(y,h,c,d)=>`<path style="animation-delay:${d}s" fill="${c}" d="M-40 ${y+h*.5} C 220 ${y-h} 620 ${y-h*.3} 1040 ${y-h*1.6} L 1040 ${y-h*1.3} C 640 ${y+h*.9} 240 ${y+h*.4} -40 ${y+h*1.1}Z"/>`;
 ink.innerHTML=`<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${stroke(300,30,'#09000a',0)}${stroke(292,13,'#c4071c',.05)}${stroke(345,5,'#f4ece4',.1)}${Array.from({length:26},(_,i)=>`<circle style="animation-delay:${.04+i*.006}s" fill="${i%3?'#b00518':'#0a0008'}" cx="${80+(i*137)%880}" cy="${170+(i*89)%230}" r="${2+(i*7)%9}"/>`).join('')}</svg>`;
-const css=document.createElement('style');css.textContent=`#finink{position:fixed;inset:0;z-index:7;pointer-events:none;display:none;box-shadow:inset 0 0 90px 24px rgba(120,0,14,.55)}#finink.on{display:block;animation:inkout 1s forwards}#finink svg{width:100%;height:100%}#finink path{opacity:0;animation:inkdraw .16s ease-out forwards}#finink circle{opacity:0;animation:inkdot .12s forwards}
+const css=document.createElement('style');css.textContent=`#finink{position:fixed;inset:0;z-index:7;pointer-events:none;display:none;box-shadow:inset 0 0 90px 24px rgba(120,0,14,.55)}#finink.on{display:block;animation:inkout 1s forwards}#finink svg{display:none}#finink path{opacity:0;animation:inkdraw .16s ease-out forwards}#finink circle{opacity:0;animation:inkdot .12s forwards}
 @keyframes inkdraw{0%{opacity:1;clip-path:inset(0 100% 0 0)}100%{opacity:.88;clip-path:inset(0 0 0 0)}}@keyframes inkdot{to{opacity:.85}}@keyframes inkout{0%,60%{opacity:1}100%{opacity:0}}`;
 document.head.appendChild(css);document.body.appendChild(ink);
 
@@ -40,7 +40,7 @@ let seen=null,done=false,punch=0,i0=0,off=0;
 const updPrev=update;update=function(dt){updPrev(dt);const f=S.fin;if(!f){if(seen){seen=null}return}
  if(f!==seen){seen=f;done=false;i0=0}
  if(f.i>i0){i0=f.i;punch=1}
- if(f.hit&&!done){done=true;punch=1.8;window.CINEMA?.flash(330);ink.classList.remove('on');void ink.offsetWidth;ink.classList.add('on');clearTimeout(off);off=setTimeout(()=>ink.classList.remove('on'),1100);
+ if(f.hit&&!done){done=true;punch=1.8;ink.classList.remove('on');void ink.offsetWidth;ink.classList.add('on');clearTimeout(off);off=setTimeout(()=>ink.classList.remove('on'),900);
   const x=f.base.x,z=f.base.z;for(let i=0;i<16;i++){const a=i*.393+rnd(.3,-.3),k=rnd(3.2,.7);GORE.splat(x+Math.sin(a)*k,0,z+Math.cos(a)*k,rnd(.45,.18),rnd(1.5,.7),a)}}};
 // толчок камеры на каждом ударе
 const camPrev=cam;cam=function(dt){camPrev(dt);if(!S.fin||punch<=0)return;const k=Math.min(punch,1.8);punch=Math.max(0,punch-dt*6);camera.fov-=k*3.2;camera.updateProjectionMatrix();camera.rotateZ((S.fin.i%2?1:-1)*k*.018)};

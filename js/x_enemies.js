@@ -163,7 +163,7 @@ function flank(dt){let first=null,fd=1e9,n=0;
  for(const e of foes){if(e===first||e.idle||!FLANK.includes(e.kind)||otherFloor(e))continue;
   if(e.blind||e.stun>0||e.atk>0||e.wind>0||e.pounce>0||e.leap||e.ps||e.held||e.heldBy)continue;
   const p=e.m.g.position,d=hyp(p.x-pos.x,p.z-pos.z);if(d<2.3||d>16)continue;
-  const mx=p.x-e.px,mz=p.z-e.pz,m=hyp(mx,mz);if(m<1e-4||m>.6)continue;
+  const mx=p.x-e.px,mz=p.z-e.pz,m=hyp(mx,mz);if(!(m>=1e-4&&m<=.6))continue;
   if(!e.fs)e.fs=++order%2?1:-1;
   const q=e.fs*Math.min(1.2,(d-2.3)*.4),c_=Math.cos(q),s_=Math.sin(q),nx=mx*c_+mz*s_,nz=mz*c_-mx*s_;
   p.x=e.px+nx;p.z=e.pz+nz;const h=collide(p,e.k.r,.7);if(h.hit){e.fs=-e.fs;e.fw=1.2}

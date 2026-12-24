@@ -159,7 +159,7 @@ const dmgBlade=damage;damage=function(e,d,o={}){const was=e.hp;dmgBlade(e,d,o);i
 // в добиваниях брызги тёмные и вытянутые по полёту, а не крупные плоские ромбы
 const sprayPrev=GORE.spray,burstPrev=GORE.burst;
 GORE.spray=function(p,dir,n,sp,y){if(!S.fin)return sprayPrev(p,dir,n,sp,y);for(let i=0;i<n;i++){const v=rnd(sp,sp*.3);drop(p,dir.x*v+rnd(1.4,-1.4),rnd(3.2,-.5),dir.z*v+rnd(1.4,-1.4),rnd(.038,.016))}};
-GORE.burst=function(p,dir,power=1,y=0){if(!S.fin)return burstPrev(p,dir,power,y);GORE.spray(p,dir,30*power|0,6,y);GORE.gibs(p,dir,5*power|0,y);GORE.cloud(p,.45*power);GORE.splat(p.x+dir.x,y,p.z+dir.z,.7*power,1.2*power,Math.atan2(dir.x,dir.z))};
+GORE.burst=function(p,dir,power=1,y=0){if(!S.fin)return burstPrev(p,dir,power,y);if(S.w!=='shotgun'){GORE.spray(p,dir,30*power|0,6,y);GORE.splat(p.x+dir.x,y,p.z+dir.z,.7*power,1.2*power,Math.atan2(dir.x,dir.z));return}GORE.spray(p,dir,30*power|0,6,y);GORE.gibs(p,dir,5*power|0,y);GORE.cloud(p,.45*power);GORE.splat(p.x+dir.x,y,p.z+dir.z,.7*power,1.2*power,Math.atan2(dir.x,dir.z))};
 const woundG=new THREE.IcosahedronGeometry(1,0),shaftG=new THREE.BoxGeometry(1,1,1),woodM=new THREE.MeshBasicMaterial({color:0x2a2018}),fletchM=new THREE.MeshBasicMaterial({color:0x4aa878});
 // рана по виду оружия: blade — длинный разрез, shot — дырка, blunt — вмятина с костью, bolt — торчащий болт
 function wound(e,onHead,type='blunt'){const j=e.m.j;if(!j||(e.wounds=(e.wounds||0)+1)>8)return;
@@ -202,7 +202,7 @@ function strike(f){const e=f.e,d=dirOf(f),c=center(e,new V3),sd=new V3(f.uz,0,-f
  for(let i=0;i<60;i++){const v=rnd(9,2);drop(c,d.x*v*.8+rnd(2.6,-2.6),rnd(5,-1),d.z*v*.8+rnd(2.6,-2.6))}
  // дуга артериальной крови поперёк удара
  for(let i=0;i<30;i++){const u=i/29-.5;drop(c,sd.x*u*11+d.x*1.5,2.6+Math.cos(u*3)*2.4,sd.z*u*11+d.z*1.5,.045)}
- GORE.cloud(c,.75);shock(c,0x6a0008,2.6,.3);
+ GORE.cloud(c,.75);if(S.w==='shotgun')shock(c,0x6a0008,2.6,.3);
  if(gun)for(let i=0;i<14;i++){const r=1+i*.28;GORE.splat(c.x+d.x*r+rnd(.8,-.8),0,c.z+d.z*r+rnd(.8,-.8),rnd(.3,.08),rnd(.8,.2),Math.atan2(d.x,d.z))}
  const g=e.m.g.position;
  for(let i=0;i<13;i++){const an=i/13*6.283+rnd(.3,-.3),r=rnd(2.6,1);GORE.splat(g.x+Math.sin(an)*r,0,g.z+Math.cos(an)*r,rnd(.16,.06),rnd(1.1,.45),an)}
