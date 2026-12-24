@@ -144,7 +144,7 @@ const updPrev=update;update=function(dt){
  if(pend&&!(S.castT>0)){if(rit.hidden){rit.hidden=false;document.body.classList.add('signing')}pend.t-=dt;const bar=rit.querySelector('.time i');if(bar)bar.style.transform=`scaleX(${clamp(pend.t/TIME,0,1)})`;if(pend.t<=0||(!DOMAIN.active()&&!(S.castT>0)))finishSign()}
  const k=!(S.castT>0)&&!S.clash&&DOMAIN.active()?(S.domain>0?'stop':S.dom2?.k):null;
  if(K&&K!==k)finish();if(k&&!K)begin(k);
- if(small){small.t-=dt;small.hit-=dt;smallG.position.set(pos.x,0,pos.z);smallG.rotation.y+=dt;const r=RULES[small.k];
+ if(small){small.t-=dt;small.hit-=dt;smallG.position.set(pos.x,S.by||0,pos.z);smallG.rotation.y+=dt;const r=RULES[small.k];
   for(const e of foes)if(!e.k.fixed&&e.m.g.position.distanceTo(pos)<7){if(r.slow&&!e.k.big)e.stun=Math.max(e.stun||0,r.slow<.5?.12:.02)}
   if(small.hit<=0){small.hit=.6;burst(V(pos.x+rnd(5,-5),.3,pos.z+rnd(5,-5)),8,col(small.k),4,.1);for(const e of[...foes])if(!e.k.fixed&&e.m.g.position.distanceTo(pos)<7)damage(e,9+(r.dot||0),{})}
   if(small.t<=0){small=null;smallG.visible=false}}

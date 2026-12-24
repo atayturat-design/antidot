@@ -103,7 +103,7 @@ const Q={
  attic:{npc:'boris',t:'Кто топает сверху',rw:{coins:300,gren:2},offer:['Надо мной трое. Ходят всю ночь. Уложите их, и я наконец высплюсь.'],remind:'Этаж с топотом. Трое.',done:['Тишина. Забыл уже, как она звучит.'],st:[{t:'sweep',near:[50,-10],f:2,n:3,txt:'Очистите третий этаж'}]},
  bandage:{npc:'lida',t:'Обход по квартирам',req:['pills'],rw:{coins:260,med:2},offer:['Отнесите Клавдии Петровне перевязку. Третий этаж, вы у неё уже бывали.'],remind:'Клавдия ждёт.',done:['Спасибо. Вот вам из моих запасов.'],st:[{t:'talk',to:'klava',lines:['Это от Лидочки? Передайте, что суставы хуже, а характер прежний.']}]},
  antenna:{npc:'gena',t:'Голос в эфире',rw:{coins:380,ammo:40,med:1},offer:['Мне нужен блок питания. Он в высотке, на четвёртом этаже, и там не пусто.'],remind:'Сначала зачистить, потом забрать.',done:['Есть сигнал. Кто-то отвечает. Значит, мы не одни.'],st:[{t:'sweep',near:[60,40],f:3,n:3,txt:'Очистите четвёртый этаж высотки'},{t:'floor',near:[60,40],f:3,txt:'Заберите блок питания'}]},
- portrait:{npc:'sonya',t:'Незаконченный портрет',rw:{coins:240,gren:2},offer:['Краски остались в старой квартире, на верхнем этаже. Без красной мне его не закончить.'],remind:'Верхний этаж того дома.',done:['Красная на месте. Знаете, кого я рисую? Приходите потом, покажу.'],st:[{t:'floor',near:[20,70],f:2,txt:'Найдите краски на верхнем этаже'}]},
+ portrait:{npc:'sonya',t:'Незаконченный портрет',rw:{coins:240,gren:2},offer:['Краски остались в старой квартире, на третьем этаже. Без красной мне его не закончить.'],remind:'Третий этаж того дома.',done:['Красная на месте. Знаете, кого я рисую? Приходите потом, покажу.'],st:[{t:'floor',near:[20,70],f:2,txt:'Найдите краски на третьем этаже'}]},
  dvor:{npc:'matvey',t:'Двор номер семь',rw:{coins:120,ammo:16},
   offer:['Под окнами опять топчутся. Бывшие соседи. Здороваются зубами.','Разгони их по всему кварталу, а? Штук восемь — и я хоть ведро вынесу.'],
   remind:'Ещё шаркают. Я слышу.',done:['Тихо-то как… Держи. Копил на похороны, а они, видишь, подешевели.'],
@@ -230,7 +230,7 @@ const qs=id=>data().q[id];
 const reqOk=q=>(q.req||[]).every(r=>{const[id,c]=r.split(':'),s=qs(id);return s?.done&&(!c||s.choice===c)});
 const openAt=p=>unlocked(distAt(p[0],p[1]));
 const npcOpen=id=>openAt(NPC[id].at);
-const reachable=q=>q.st.every(s=>(s.t!=='kill'||unlocked(DIST[s.d]))&&(s.t!=='boss'||openAt(BOSSES[s.k].at))&&[s.at,s.from,s.to,s.area].every(v=>!v||openAt(Array.isArray(v[0])?v[0]:v)));
+const reachable=q=>q.st.every(s=>(s.t!=='kill'||unlocked(DIST[s.d]))&&(s.t!=='boss'||openAt(BOSSES[s.k].at))&&[s.at,s.from,s.to,s.area,s.room&&s.p].every(v=>!v||openAt(Array.isArray(v[0])?v[0]:v)));
 const avail=q=>!qs(q.id)&&reqOk(q)&&npcOpen(q.npc)&&reachable(q);
 const active=()=>Object.values(Q).filter(q=>qs(q.id)&&!qs(q.id).done);
 const stage=q=>q.st[qs(q.id).st];// undefined — пора сдавать
@@ -823,9 +823,9 @@ function worldTick(dt){const c=camera.position,t=performance.now()/1000;
  trader.visible=Math.hypot(trader.position.x-c.x,trader.position.z-c.z)<45;
  camera.updateMatrixWorld();
  for(const id in actors){const a_=actors[id],p=a_.g.position,d=Math.hypot(p.x-pos.x,p.z-pos.z),mine=esc?.a===a_,n=NPC[id];
-  if(id!=='pasha'){a_.g.visible=d<34&&!a_.gone;const icon_=icons[id],m=!a_.gone&&(a_.g.visible||d<60)?markOf(id):'';icon_.visible=!!m&&!mine;if(icon_.visible){icon_.material=ICON[m];icon_.position.set(p.x,(n.s?1.6:2.45)+Math.sin(t*3+d)*.07,p.z);icon_.scale.setScalar(clamp(d/22,.6,1.35))}}
+  if(id!=='pasha'){a_.g.visible=d<34&&!a_.gone;const icon_=icons[id],m=!a_.gone&&(a_.g.visible||d<60)?markOf(id):'';icon_.visible=!!m&&!mine;if(icon_.visible){icon_.material=ICON[m];icon_.position.set(p.x,p.y+(n.s?1.6:2.45)+Math.sin(t*3+d)*.07,p.z);icon_.scale.setScalar(clamp(d/22,.6,1.35))}}
   if(a_.g.visible&&d<30){if(!mine){a_.v=0;if(d<5&&S.mode==='play')a_.turn(Math.atan2(pos.x-p.x,pos.z-p.z))}a_.update(dt)}
-  if(n){if(d<13&&!mine&&a_.g.visible)tag(nameTags[id],p.x,n.s?1.3:2.05,p.z,n.n);else nameTags[id].style.display='none'}}
+  if(n){if(d<13&&!mine&&a_.g.visible&&(!n.room||Math.abs(p.y-pos.y)<1.5))tag(nameTags[id],p.x,p.y+(n.s?1.3:2.05),p.z,n.n);else nameTags[id].style.display='none'}}
  if(esc&&esc.a.g.visible)tag(nameTags._esc,esc.a.g.position.x,esc.a.gait<1?1.45:2.2,esc.a.g.position.z,esc.name,esc.hp);else nameTags._esc.style.display='none';
  if(def&&def.on)tag(nameTags._def,def.x,2.9,def.z,'Цель',def.hp);else nameTags._def.style.display='none';
  if(S.mode==='play'&&(miniT-=dt)<0){miniT=.1;drawMini();const d=distAt(pos.x,pos.z),g=goal?` · ${Math.round(Math.hypot(goal.p[0]-pos.x,goal.p[1]-pos.z))} м`:'';const s=d.n+g.replace(' · ','\n');if(distEl.textContent!==s)distEl.textContent=s}
@@ -834,8 +834,8 @@ const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);if(S.open)worldTick(Math.min(
 
 // в разговоре камера смотрит на собеседника
 const camPrev=cam;cam=function(dt){camPrev(dt);if(S.mode!=='owdlg'||!dlgNpc)return;const a_=actors[dlgNpc],p=a_.g.position;let ux=pos.x-p.x,uz=pos.z-p.z;const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;
- const h=NPC[dlgNpc].s?.95:1.6,tall=innerWidth<innerHeight,r=tall?2.9:2.3;a.set(p.x,h,p.z);b.set(ux-uz*.55,0,uz+ux*.55).normalize();const rr=Math.max(1.1,Math.min(r,ray(a,b,r+.3).t-.3));
- camera.position.set(p.x+b.x*rr,h+.15,p.z+b.z*rr);camera.lookAt(p.x,h-(tall?.7:.55),p.z);hero.g.visible=false};
+ const h=NPC[dlgNpc].s?.95:1.6,tall=innerWidth<innerHeight,r=tall?2.9:2.3;a.set(p.x,p.y+h,p.z);b.set(ux-uz*.55,0,uz+ux*.55).normalize();const rr=Math.max(1.1,Math.min(r,ray(a,b,r+.3).t-.3));
+ camera.position.set(p.x+b.x*rr,p.y+h+.15,p.z+b.z*rr);camera.lookAt(p.x,p.y+h-(tall?.7:.55),p.z);hero.g.visible=false};
 const modePrev2=setMode;setMode=function(m){modePrev2(m);if(S.open&&m!=='owdlg')hero.g.visible=true};
 
 Object.assign(OPENW,{start,sign,lampL,npcPos,travel,camps,campPos:()=>campPos,unlocked,DIST,distAt,openAt,leave,arrow,diamond,dot,icon,spawnKind,openMap,closeMap,talk,accept,advance,finishQ,Q,NPC,D,BOSSES,CACHE,data,spot,syncQuests,actors,goal:()=>goal,objective,stage,active,avail,boss:()=>boss,groups:()=>groups,esc:()=>esc,def:()=>def,marks:()=>marks});

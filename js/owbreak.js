@@ -101,7 +101,7 @@ const firePrev=fire;fire=function(t){const w=WPN[S.w],ready=S.reloadT<=0;firePre
  for(const o of props){if(o.dead||o.col.on===false)continue;const c=o.col,nx=clamp(pos.x,c.x-c.hx,c.x+c.hx),nz=clamp(pos.z,c.z-c.hz,c.z+c.hz),dx=nx-pos.x,dz=nz-pos.z,d=Math.hypot(dx,dz);
   if(d>w.range+.2||(d>.5&&(dx*fx+dz*fz)/d<.45))continue;hit=true;strike(o,wDmg()*1.4)}
  if(hit){S.stop=Math.max(S.stop,.04);SFX.crack?.()}};
-const explodePrev=explode;explode=function(p,rad,d,own){explodePrev(p,rad,d,own);for(const o of props)if(!o.dead&&o.col.on!==false&&Math.abs((o.y||0)-p.y)<2.5&&Math.hypot(o.x-p.x,o.z-p.z)<rad)setTimeout(()=>strike(o,d*1.5),140)};
+const explodePrev=explode;explode=function(p,rad,d,own){explodePrev(p,rad,d,own);if(S.open)for(const o of props)if(!o.dead&&o.col.on!==false&&Math.abs((o.y||0)-p.y)<2.5&&Math.hypot(o.x-p.x,o.z-p.z)<rad)setTimeout(()=>strike(o,d*1.5),140)};
 
 // ---------- ход ----------
 function tick(dt){if(!S.open)return;const t=S.t,cx=camera.position.x,cz=camera.position.z;

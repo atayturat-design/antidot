@@ -74,7 +74,7 @@ function spread(x,y,z,r,cell,dur,from=.18,delay=0,asp=1){const i=slot(),ry=rnd(6
 // направление полёта (dx,dz) → поворот полосы
 const along=(dx,dz)=>Math.atan2(-dx,-dz);
 const pools=[];
-const floorAt=y=>y>0&&y<.3?y:0;
+const floorAt=y=>y>0&&y<.3?y:S.open&&S.by>1&&y>1?S.by+.015:0;
 function pool(x,y,z,r){if(pools.some(p=>S.t-p.t<8&&Math.hypot(x-p.x,z-p.z)<p.r*.5))r*=.55;const cell=pick(CELL.pool);spread(x,y,z,r*1.15,cell,3.2+r,.14);
  for(let i=0;i<(lite()?1:3);i++){const a=rnd(6.3),d=r*rnd(.95,.55);spread(x+Math.sin(a)*d,y,z+Math.cos(a)*d,r*rnd(.55,.3),pick(CELL.pool),rnd(3,1.8),.05,rnd(2.2,.7))}
  // ручеёк уползает в сторону
@@ -176,7 +176,7 @@ GORE.splat=(x,y,z,sx,sz,ry)=>{const k=sz/sx,long=k>1.7;mark(x,floorAt(y),z,sx*(l
 GORE.cloud=(p,s)=>puff(p,s*1.25,.32,CELL.mist);
 // красные «камешки» из общих частиц заменяем на мелкие вытянутые капли
 const burstPrev=burst,RED=new Set([0x8a0a10,0x9a0a14,0x7a0a14,0x8a0410,0x5a0612]);
-burst=function(p,n,hex,sp=4,sz=.08){if(!RED.has(hex))return burstPrev(p,n,hex,sp,sz);for(let i=0,m=Math.ceil(n*(lite()?.3:.6));i<m;i++)fly(p,rnd(sp,-sp)*.6,rnd(sp,-sp*.2)*.6,rnd(sp,-sp)*.6,rnd(.034,.016),floorAt(0),i%5?0:1);if(n>=10)puff(p,.4,.28,CELL.mist)};
+burst=function(p,n,hex,sp=4,sz=.08){if(!RED.has(hex))return burstPrev(p,n,hex,sp,sz);for(let i=0,m=Math.ceil(n*(lite()?.3:.6));i<m;i++)fly(p,rnd(sp,-sp)*.6,rnd(sp,-sp*.2)*.6,rnd(sp,-sp)*.6,rnd(.034,.016),floorAt(S.by||0),i%5?0:1);if(n>=10)puff(p,.4,.28,CELL.mist)};
 const oldSever=rip;rip=function(e,name,dir){const bone=e.m.j?.[name],had=e.cut?.[name];const p=bone&&!had?bone.getWorldPosition(new V3):null;const r=oldSever(e,name,dir);
  if(r&&p){const d=dir||V.set(rnd(1,-1),0,rnd(1,-1)).normalize().clone();puff(p,.75,.34,CELL.burst,d);puff(p,.55,.4,CELL.mist);for(let i=0;i<(lite()?1:3);i++)rope(p,V.set(d.x+rnd(.8,-.8),0,d.z+rnd(.8,-.8)).normalize().clone(),rnd(4,1.5),rnd(4,1.5),10,0,.042)}return r};
 

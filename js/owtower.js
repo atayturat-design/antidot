@@ -107,8 +107,8 @@ const mine=()=>Object.entries(OPENW.NPC).filter(([,n])=>n.room);
 const near=(p,minTop,used)=>{let best=null,bd=1e9;for(const t of rooms){if(t.top<minTop||used?.has(t))continue;const d=Math.hypot(t.x-p[0],t.z-p[1]);if(d<bd){bd=d;best=t}}return best};
 const steps=()=>{const a=[];for(const q of Object.values(OPENW.Q))for(const s of q.st)if(s.t==='floor'||s.t==='sweep')a.push([q,s]);return a};
 function residents(){const used=new Set();
- for(const[id,n]of mine()){const t=near(n.room.near,n.room.f,used)||near(n.room.near,n.room.f);if(!t)continue;used.add(t);const p={id,t,f:n.room.f,u:0,v:.3};t.residents.push(p);n.at=[t.x,t.z];n.home=p}
- for(const[,s]of steps()){const t=near(s.near,s.f,used)||near(s.near,s.f)||near(s.near,0);if(!t)continue;used.add(t);s.room=t;s.lvl=Math.min(s.f,t.top);s.p=[t.x,t.z]}}
+ for(const[id,n]of mine()){const t=near(n.room.near,n.room.f,used)||near(n.room.near,n.room.f);if(!t)continue;used.add(t);const p={id,t,f:n.room.f,u:0,v:.3};t.residents.push(p);n.at0=n.at0||n.at;n.at=[t.x,t.z];n.home=p}
+ for(const[q,s]of steps()){const same=q.st.find(v=>v!==s&&v.room&&v.near+''===s.near+''),t=same?.room||near(s.near,s.f,used)||near(s.near,s.f)||near(s.near,0);if(!t)continue;used.add(t);s.room=t;s.lvl=Math.min(s.f,t.top);s.p=[t.x,t.z]}}
 
 // ---------- задания на этажах ----------
 let item=null,foesOf=null;
@@ -127,7 +127,9 @@ function heroFloor(t){const[u,v]=Lc(t,pos),{HW,ZS,top}=t,s=!top?0:u<-(HW-t.SW)?-
  if(s){const k=clamp((ZS-v)/(ZS*2),0,1);for(let i=0;i<top;i++){if(side(i)!==s||t.hy<i*FH-.1||t.hy>(i+1)*FH+.1)continue;const y=(i+(i%2?1-k:k))*FH;if(Math.abs(y-t.hy)<.9)t.hy=y}}
  else t.hy=Math.round(t.hy/FH)*FH;
  return t.hy}
+let lock=null;const arenaOn=()=>{const a=window.RITUAL?.arena;return a&&!a.open?a:null};
 const colPrev=collide;collide=function(p,rad,step){const res=colPrev(p,rad,step);if(!S.open)return res;
+ if(lock&&arenaOn()){res.floor=Math.max(res.floor,lock);return res}
  for(const t of rooms)if(Math.abs(p.x-t.x)<16&&Math.abs(p.z-t.z)<16&&inT(t,p)){res.floor=Math.max(res.floor,p===pos?heroFloor(t):t.hy);break}return res};
 
 function tick(dt){const cx=camera.position.x,cz=camera.position.z;let now=null;
@@ -136,6 +138,7 @@ function tick(dt){const cx=camera.position.x,cz=camera.position.z;let now=null;
   if(!inside&&t.hy)t.hy=0;const lvl=inside?clamp(Math.floor(t.hy/FH+.45),0,t.top):0;t.lvl=lvl;
   if(t.outDoor){t.outDoor.visible=shown&&!inside;const[dx,dz]=W(t,0,t.HD);t.leaf.visible=shown&&!inside&&Math.hypot(pos.x-dx,pos.z-dz)>2.4}
   if(t.out)t.out.visible=shown&&!inside;
+  if(inside&&S.ride){S.ride=false;const[x,z]=W(t,DOOR,t.HD+1.2);moto.position.set(x,0,z);say('Мотоцикл остался у входа',1400)}
   if(!inside&&!t.inside)continue;
   if(!t.built)interior(t);
   for(const c of t.cols)c.noCam=inside;for(const c of t.door)c.on=inside&&lvl>0;
@@ -158,12 +161,12 @@ function tick(dt){const cx=camera.position.x,cz=camera.position.z;let now=null;
  quests(dt,now)}
 const roomBox=t=>{const hx=(t.si?t.HD:t.HW)-.42,hz=(t.si?t.HW:t.HD)-.42,flatFloor=Math.abs(t.hy-t.lvl*FH)<.2,open=t.roof&&t.lvl===t.top;
  return{x:t.x,z:t.z,hx,hz,y0:t.hy,y1:open?t.hy+6:t.hy+(flatFloor?2.82:2.5)}};
-const updPrev=update;update=function(dt){updPrev(dt);if(S.open&&S.mode==='play')tick(dt);else if(!S.open){S.by=0;S.room=S.houseRoom=null;itemG.visible=false}};
+const updPrev=update;update=function(dt){updPrev(dt);const A=S.open&&arenaOn();if(A){if(lock===null){lock=S.by||0;A.g.position.y=lock;if(window.DOMAIN?.root)DOMAIN.root.position.y=lock}S.room=S.houseRoom=null;return}lock=null;if(S.open&&S.mode==='play')tick(dt);else if(!S.open){S.by=0;S.room=S.houseRoom=null;itemG.visible=false}};
 
 // ---------- камера в комнате: всегда внутри стен и под потолком ----------
 let fov0=0;const back=new V3,look=new V3;
 const camPrev=cam;cam=function(dt){camPrev(dt);const q=S.open&&(S.room||S.houseRoom);
- if(!q||S.mode!=='play'){if(fov0){camera.fov=fov0;camera.updateProjectionMatrix();fov0=0;hero.g.visible=true}return}
+ if(!q||!['play','pause','count'].includes(S.mode)){if(fov0){camera.fov=fov0;camera.updateProjectionMatrix();fov0=0;hero.g.visible=true}return}
  const fx=Math.sin(S.yaw),fz=Math.cos(S.yaw),cx=v=>clamp(v,q.x-q.hx,q.x+q.hx),cz=v=>clamp(v,q.z-q.hz,q.z+q.hz);
  const px=cx(pos.x-fz*.42),pz=cz(pos.z+fx*.42),py=Math.min(q.y1-.1,pos.y+1.85);back.copy(dir).negate();
  let far=q.hx>6?3.8:3.1;for(const[p,v,lo,hi]of[[px,back.x,q.x-q.hx,q.x+q.hx],[pz,back.z,q.z-q.hz,q.z+q.hz]])if(Math.abs(v)>1e-4)far=Math.min(far,((v>0?hi:lo)-p)/v);
@@ -176,5 +179,7 @@ const camPrev=cam;cam=function(dt){camPrev(dt);const q=S.open&&(S.room||S.houseR
 
 const insideAny=(x,z)=>rooms.some(t=>Math.abs(x-t.x)<16&&Math.abs(z-t.z)<16&&inT(t,{x,z},-.4));
 window.OWTOWER={place,get list(){return rooms.filter(t=>t.roof)},FH,N:5};
-window.OWROOMS={take,finish,inside:insideAny,reset(){rooms=[];blocks=[];foesOf=null},get list(){return rooms},W,kit:k=>K=k};
+window.OWROOMS={take,finish,inside:insideAny,reset(){rooms=[];blocks=[];foesOf=null;
+  // прошлая постройка не должна влиять на новую
+  if(OPENW.Q){for(const[,s]of steps()){delete s.room;delete s.lvl;delete s.p}for(const[,n]of mine()){if(n.at0)n.at=n.at0;delete n.home}}},get list(){return rooms},W,kit:k=>K=k};
 })();
