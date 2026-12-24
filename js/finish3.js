@@ -39,6 +39,7 @@ const stick=(t,bone,x,y,z,rx=0)=>[t,f=>{const b=f.e.m.j&&f.e.m.j[bone];if(!b||f.
 // болт добавляется к уже существующему удару, отдельного события не нужно
 const also=(i,extra)=>{const K=KINDS[KINDS.length-1],ev=K.ev[i],was=ev[1];ev[1]=f=>{was(f);extra[1](f)}};
 
+window.FIN3={tune,S_,arc};
 // ---- нож ----
 add('Швейная машинка','knife',1.45,[[0,H*.9,3.1,1.4,.98,48],[.5,-H*.8,2.9,1.7,.98,52],[1.0,H*.75,3.1,1,.98,54],[1.45,H,4,1.1,.98,46]],
  [...[0,1,2,3,4,5].map(i=>[.25+i*.13,f=>{const c=chest(f);c.y+=rnd(.35,-.35);bolt(new V3(pos.x,c.y,pos.z),c.clone().addScaledVector(fwd(f),.5),boltBlue,.025,.1,.02);hit(f,.6,fwd(f));SFX.slash()}]),slashEv(1.12,.2,1.2,1.6),kill(1.45,{cuts:[0],rip:['head'],melee:'knife'})],()=>[0,.78],

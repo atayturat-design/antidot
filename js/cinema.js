@@ -30,10 +30,17 @@ const V='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const sm=(u,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:V,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false});
 const bright=sm({t:{value:null},px:{value:new THREE.Vector2}},'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=(texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+vec2(px.x,-px.y)).rgb+texture2D(t,v+vec2(-px.x,px.y)).rgb)*.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.56,.95,l),1.);}');
 const blur=sm({t:{value:null},d:{value:new THREE.Vector2}},'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}');
-const comp=sm({t:{value:null},a:{value:null},b:{value:null},T:{value:0}},`uniform sampler2D t,a,b;uniform float T;
+const comp=sm({t:{value:null},a:{value:null},b:{value:null},T:{value:0},z:{value:null},px:{value:new THREE.Vector2},nf:{value:new THREE.Vector2(.1,400)},ink:{value:0},H:{value:0}},`uniform sampler2D t,a,b,z;uniform float T,ink,H;uniform vec2 px,nf;
+float lz(vec2 p){return nf.x*nf.y/(nf.y-texture2D(z,p).r*(nf.y-nf.x));}
 float n(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 q=v-.5;float r=dot(q,q);
  vec3 c;c.r=texture2D(t,v+q*r*.006).r;c.g=texture2D(t,v).g;c.b=texture2D(t,v-q*r*.006).b;
+ // резкость и чёрный контур по перепадам глубины — «нарисованный» вид
+ vec2 ox=vec2(px.x*1.25,0.),oy=vec2(0.,px.y*1.25);
+ c+=clamp(c-(texture2D(t,v+ox).rgb+texture2D(t,v-ox).rgb+texture2D(t,v+oy).rgb+texture2D(t,v-oy).rgb)*.25,-.08,.08)*.7;
+ if(ink>0.){float m=lz(v),l1=lz(v-ox),r1=lz(v+ox),u1=lz(v+oy),d1=lz(v-oy);
+  float e=max(abs(l1+r1-2.*m),abs(u1+d1-2.*m))/m;
+  c*=1.-smoothstep(.022,.075,e)*(1.-smoothstep(22.,45.,m))*.9*ink;}
  c+=texture2D(a,v).rgb*.55+texture2D(b,v).rgb*.8;
  c*=1.1;c+=.008;
  float l=dot(c,vec3(.299,.587,.114));
@@ -42,9 +49,10 @@ void main(){vec2 q=v-.5;float r=dot(q,q);
  c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.38);
  c*=1.-r*.7;
  c+=(n(v*vec2(1013.,761.)+fract(T))-.5)*.035;
+ if(H>0.){float g=dot(c,vec3(.299,.587,.114)),rr=c.r-max(c.g,c.b);vec3 two=rr>.08?vec3(.95,.02,.06):g>.2?vec3(.96,.93,.9):vec3(.02,0.,.01);c=mix(c,two,H);}
  gl_FragColor=vec4(c,1.);}`);
-let rt,ba,bb,ca,cb,W=0,H=0;const size=new THREE.Vector2;
-const target=(w,h_,depth)=>{const msaa=depth&&renderer.capabilities.isWebGL2&&(devicePixelRatio||1)<1.5,C=msaa?THREE.WebGLMultisampleRenderTarget:THREE.WebGLRenderTarget;return new C(w,h_,{depthBuffer:depth,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})};
+let rt,ba,bb,ca,cb,W=0,H=0,hitT=0;const H_=()=>H;const size=new THREE.Vector2;
+const target=(w,h_,depth)=>{const r=new THREE.WebGLRenderTarget(w,h_,{depthBuffer:depth,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});if(depth&&renderer.capabilities.isWebGL2)r.depthTexture=new THREE.DepthTexture(w,h_,THREE.UnsignedIntType);return r};
 function fit(){renderer.getDrawingBufferSize(size);if(size.x===W&&size.y===H)return;W=size.x;H=size.y;for(const r of[rt,ba,bb,ca,cb])r?.dispose();
  const q=(k)=>target(Math.max(2,W/k|0),Math.max(2,H/k|0),false);rt=target(W,H,true);ba=q(4);bb=q(4);ca=q(10);cb=q(10)}
 const draw=renderer.render.bind(renderer);
@@ -55,8 +63,8 @@ renderer.render=function(s,cam_){
  fit();renderer.setRenderTarget(rt);draw(s,cam_);
  bright.uniforms.t.value=rt.texture;bright.uniforms.px.value.set(1/W,1/H);pass(bright,ba);smear(ba,bb,ba.width,ba.height);
  bright.uniforms.t.value=ba.texture;bright.uniforms.px.value.set(1/ba.width,1/ba.height);pass(bright,ca);smear(ca,cb,ca.width,ca.height);smear(ca,cb,ca.width*.6,ca.height*.6);
- comp.uniforms.t.value=rt.texture;comp.uniforms.a.value=ba.texture;comp.uniforms.b.value=ca.texture;comp.uniforms.T.value=performance.now()/97;
+ comp.uniforms.t.value=rt.texture;comp.uniforms.z.value=rt.depthTexture||null;comp.uniforms.ink.value=rt.depthTexture?1:0;comp.uniforms.px.value.set(1/W,1/H_());comp.uniforms.nf.value.set(camera.near,camera.far);comp.uniforms.H.value=Math.min(1,Math.max(0,(hitT-performance.now())/90));comp.uniforms.a.value=ba.texture;comp.uniforms.b.value=ca.texture;comp.uniforms.T.value=performance.now()/97;
  pass(comp,null)};
 if(PLACE.test(theme))applyTheme(theme);
-window.CINEMA={cones,get on(){return !lite()&&!GFX3.tired}};
+window.CINEMA={cones,flash(ms){hitT=performance.now()+ms},get on(){return !lite()&&!GFX3.tired}};
 })();

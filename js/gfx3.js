@@ -126,16 +126,27 @@ const dressed=new WeakSet();
 function dressWorld(){for(const root of[levelG,sets]){root.traverse(o=>{if(!o.isMesh||dressed.has(o))return;dressed.add(o);if(!Array.isArray(o.material))o.material=worldOf(o.material)})}}
 
 // ---- подсветка краёв: враги — тревожным светом, герой — холодным ----
-function rimMat(src,uni,k,pow,fogK){const m=src.clone();m.color=src.color;
- m.onBeforeCompile=s=>{s.uniforms.rimC=uni;s.fragmentShader='uniform vec3 rimC;\n'+s.fragmentShader.replace('#include <fog_fragment>',
-  `float nv=1.-saturate(dot(normalize(vViewPosition),normal));
+// «рисовка»: объёмный свет ступенями, фактура ткани и кожи, пятна крови — на всех фигурах
+const DRAW=(lift,gore)=>`float nz=texture2D(uTex,vOp.xy*2.7+vOp.zz*1.9).r,nb=texture2D(uTex,vOp.zy*1.35+vOp.xx*.9+.37).g,nw=texture2D(uTex,vec2((vOp.x+vOp.z)*9.,vOp.y*1.1)).r;
+float kl=dot(normal,vec3(-.51,.66,.55)),band=smoothstep(.08,.16,kl)*.55+smoothstep(.56,.64,kl)*.45;
+vec3 dc=diffuseColor.rgb;
+gl_FragColor.rgb*=.62+.75*band;
+gl_FragColor.rgb+=(dc*${lift.toFixed(2)}+vec3(.018,.02,.024))*(.25+band);
+gl_FragColor.rgb*=(.72+.56*nz)*(.86+.28*nw);
+${gore?'':'gl_FragColor.rgb+=vec3(.035,.048,.075)*(band+.25)*nz;'}
+${gore?'gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.34,.012,.02)*(.5+band),smoothstep(.62,.68,nb)*.85);':''}
+`;
+function rimMat(src,uni,k,pow,fogK,lift,gore){const m=src.clone();m.color=src.color;
+ m.onBeforeCompile=s=>{s.uniforms.rimC=uni;s.uniforms.uTex=U.uTex;s.vertexShader='varying vec3 vOp;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvOp=position;');
+  s.fragmentShader='uniform vec3 rimC;uniform sampler2D uTex;varying vec3 vOp;\n'+s.fragmentShader.replace('#include <fog_fragment>',
+  DRAW(lift,gore)+`float nv=1.-saturate(dot(normalize(vViewPosition),normal));
 gl_FragColor.rgb+=rimC*(pow(nv,${pow.toFixed(1)})*${k.toFixed(2)}+.008);
 #ifdef USE_FOG
 gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,(1.-exp(-fogDensity*fogDensity*fogDepth*fogDepth))*${fogK.toFixed(2)});
 #endif`)};
- m.customProgramCacheKey=()=>'gr|'+k+'|'+pow+'|'+fogK;mine.add(m);return m}
-function rimSet(uni,k,pow,fogK){const cache=new Map();return m=>{if(!m||!m.isMeshToonMaterial||m.transparent||mine.has(m))return m;let v=cache.get(m);if(!v){v=rimMat(m,uni,k,pow,fogK);cache.set(m,v)}return v}}
-const foeMat=rimSet(enemyRim,.85,2.4,.74),heroMat=rimSet(heroRim,1.25,2.2,1);
+ m.customProgramCacheKey=()=>'gr|'+k+'|'+pow+'|'+fogK+'|'+lift+'|'+gore;mine.add(m);return m}
+function rimSet(uni,k,pow,fogK,lift,gore){const cache=new Map();return m=>{if(!m||!m.isMeshToonMaterial||m.transparent||mine.has(m))return m;let v=cache.get(m);if(!v){v=rimMat(m,uni,k,pow,fogK,lift,gore);cache.set(m,v)}return v}}
+const foeMat=rimSet(enemyRim,.62,3.3,.74,.55,true),heroMat=rimSet(heroRim,1.1,2.8,1,.3,false);
 function lightFoe(e){e.m.g.traverse(o=>{if(o.isMesh)o.material=foeMat(o.material)});for(const p of e.mats)p[1]=foeMat(p[1])}
 const seenFoe=new WeakSet();
 const lightHero=()=>hero.g.traverse(o=>{if(o.isMesh&&o.material!==hitMat)o.material=heroMat(o.material)});
