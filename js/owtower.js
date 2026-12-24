@@ -1,7 +1,7 @@
 // Открытый мир: во все здания можно зайти. Этажи, лестницы, стены и потолок, жильцы и их задания.
 // Мир плоский, поэтому этаж — это высота пола под героем, а вещи и двери включаются по этажам.
 (()=>{
-const FH=3,T=.2,DOOR=2.4;
+const FH=3,T=.2,DOOR=2.4,SIZES=[[7.5,6],[6.5,5.2],[5.8,4.6],[5,4]]; // полуширина и полуглубина высотки: сначала самая просторная
 let K=null,rooms=[],seed=77;const r=()=>(seed=seed*16807%2147483647)/2147483647,rr=(a,b)=>a+r()*(b-a);
 const flat=(c,e=.1)=>new THREE.MeshToonMaterial({color:c,emissive:c,emissiveIntensity:e});
 const M={wall:[0x6a7480,0x86705e,0x70806a].map(c=>flat(c,.05)),inner:[0x9a8e7c,0x8a7a80,0x7a8a86,0x9a826a].map(c=>flat(c)),slab:flat(0x5a4a3c),ceil:flat(0x7a746a),stair:flat(0x7a6650),rail:flat(0x252b33),dark:flat(0x1a2028),door:flat(0x5a3a20),glass:new THREE.MeshBasicMaterial({color:0x26445a}),night:new THREE.MeshBasicMaterial({color:0x3a5a80,fog:false}),lit:new THREE.MeshBasicMaterial({color:0xffd890,fog:false}),red:new THREE.MeshBasicMaterial({color:0xff4030,fog:false}),gold:new THREE.MeshBasicMaterial({color:0xffd040,fog:false})};
@@ -17,11 +17,11 @@ const sol=(t,u,v,hu,hv,list,top=40)=>{const[x,z]=W(t,u,v),c={x,z,hx:t.si?hv:hu,h
 const side=i=>i%2?1:-1; // пролёт с этажа i на i+1: чётные слева, нечётные справа
 
 function make(x,z,rot,HW,HD,top,roof,flats){const[a,co,si]=ROT[rot];
- const t={x,z,rot:a,co,si,HW,HD,top,roof,ZS:HD-1.6,hy:0,lvl:0,inside:false,built:false,cols:[],caps:[],door:[],floors:[],woke:{},looted:false,residents:[],col:(r()*4)|0,flats};
+ const t={x,z,rot:a,co,si,HW,HD,SW:roof&&HW>=6?2.3:1.85,top,roof,ZS:HD-1.6,hy:0,lvl:0,inside:false,built:false,cols:[],caps:[],door:[],floors:[],woke:{},looted:false,residents:[],col:(r()*4)|0,flats};
  // стены общие для всех этажей
  for(const s of[-1,1]){sol(t,s*(HW-T/2),0,T/2,HD);sol(t,s*(DOOR/2+(HW-DOOR/2)/2),HD-T/2,(HW-DOOR/2)/2,T/2)}
  sol(t,0,-(HD-T/2),HW,T/2);sol(t,0,HD-T/2,DOOR/2,T/2,t.door).on=false; // пока снаружи, проём открыт
- if(top>0)for(const s of[-1,1]){sol(t,s*(HW-1.85),0,.08,t.ZS+.25);for(const e of[-1,1]){const c=sol(t,s*(HW-1.02),e*(t.ZS+.25),.86,.08);c.on=e<0;t.caps.push({c,e})}}
+ if(top>0)for(const s of[-1,1]){sol(t,s*(HW-t.SW),0,.08,t.ZS+.25);for(const e of[-1,1]){const c=sol(t,s*(HW-(t.SW+.2)/2),e*(t.ZS+.25),(t.SW-.13)/2,.08);c.on=e<0;t.caps.push({c,e})}}
  rooms.push(t);return t}
 
 // ---------- обычные дома города (их рисует CITY) ----------
@@ -43,40 +43,41 @@ function finish(){seed=501;
  residents();blocks=[]}
 
 // ---------- высотки ----------
-function tower(cx,cz,f){const t=make(cx,cz,f>0?0:2,5,4,5,true,false),{HW,HD}=t,N=5,H=N*FH,wm=M.wall[(r()*3)|0];
+function tower(cx,cz,f,TW,TD){const t=make(cx,cz,f>0?0:2,TW,TD,5,true,false),{HW,HD}=t,N=5,H=N*FH,wm=M.wall[(r()*3)|0];
  const out=local(t);for(const s of[-1,1])box(out,wm,s*(HW-.12),H/2,0,.24,H,HD*2);box(out,wm,0,H/2,-(HD-.12),HW*2,H,.24);
  {const w=HW-DOOR/2;for(const s of[-1,1])box(out,wm,s*(DOOR/2+w/2),FH/2,HD-.12,w,FH,.24);box(out,wm,0,(FH+2.4+H-FH)/2,HD-.12,DOOR,H-2.4,.24)}
  for(let i=0;i<N;i++){box(out,M.dark,0,i*FH+.05,0,HW*2+.16,.16,HD*2+.16);
-  for(const u of[-3.4,-1.7,1.7,3.4])for(const s of[-1,1]){if(!i&&s>0&&Math.abs(u)<2)continue;box(out,r()<.16?M.lit:M.glass,u,i*FH+1.65,s*(HD+.01),1,1.25,.05);box(out,M.dark,u,i*FH+.98,s*(HD+.07),1.2,.1,.14)}
+  for(const u of[-5.6,-3.9,-2.2,2.2,3.9,5.6].filter(u=>Math.abs(u)<HW-.6))for(const s of[-1,1]){if(!i&&s>0&&Math.abs(u)<2)continue;box(out,r()<.16?M.lit:M.glass,u,i*FH+1.65,s*(HD+.01),1,1.25,.05);box(out,M.dark,u,i*FH+.98,s*(HD+.07),1.2,.1,.14)}
   if(i)box(out,M.glass,0,i*FH+1.65,HD+.01,1,1.25,.05);
-  for(const v of[-2,0,2])for(const s of[-1,1])box(out,r()<.12?M.lit:M.glass,s*(HW+.01),i*FH+1.65,v,.05,1.25,1)}
+  for(const v of[-4,-2,0,2,4].filter(v=>Math.abs(v)<HD-.6))for(const s of[-1,1])box(out,r()<.12?M.lit:M.glass,s*(HW+.01),i*FH+1.65,v,.05,1.25,1)}
  box(out,M.dark,0,2.6,HD+.5,DOOR+1,.14,1);box(out,M.lit,0,2.47,HD+.3,.5,.08,.2);K.pack(out);t.out=out;return t}
 
 function place(D,avoid,kit){K=kit;seed=77;
- const room=(x,z)=>{for(let a=-6;a<=6;a+=1.2)for(let b=-5;b<=5;b+=1.25)if(!free(x+a,z+b,.6))return false;return true};
- for(const d of D){if(d.id==='hub'||/forest|park|rangers|graves|private|stadium|dump/.test(d.id))continue;seed=911+Math.round((d.x0+200)*13+(d.z0+200)*7);
-  for(let i=0;i<350;i++){const x=rr(d.x0+7,d.x1-7),z=rr(d.z0+7,d.z1-7),way=f=>[4.8,5.5,6.3,7].every(b=>free(x,z+f*b,.7)),f=way(1)?1:way(-1)?-1:0;
-   if(!f||Math.abs(Math.abs(x)-24)<9.5||Math.abs(Math.abs(z)-27)<9||rooms.some(t=>t.roof&&Math.hypot(t.x-x,t.z-z)<22)||avoid.some(([a,b,q])=>Math.hypot(x-a,z-b)<q+6.5)||!room(x,z))continue;
-   tower(x,z,f);break}}
- for(const t of rooms)if(t.roof)avoid.push([t.x,t.z,8],[...W(t,0,6.5),2.5])}
+ const room=(x,z,TW,TD)=>{for(let a=-TW-.8;a<=TW+.8;a+=1.1)for(let b=-TD-.8;b<=TD+.8;b+=1.13)if(!free(x+a,z+b,.6))return false;return true};
+ const lots=D.filter(d=>d.id!=='hub'&&!/forest|park|rangers|graves|private|stadium|dump/.test(d.id)),done=new Set;
+ for(const[TW,TD]of SIZES)for(const d of lots){if(done.has(d))continue;seed=911+Math.round((d.x0+200)*13+(d.z0+200)*7+TW*31);
+  for(let i=0;i<1500;i++){const x=rr(d.x0+TW+.5,d.x1-TW-.5),z=rr(d.z0+TD+.5,d.z1-TD-.5),way=f=>[.8,1.5,2.3,3].every(b=>free(x,z+f*(TD+b),.7)),f=way(1)?1:way(-1)?-1:0;
+   if(!f||Math.abs(Math.abs(x)-24)<TW+3.4||Math.abs(Math.abs(z)-27)<TD+3.4||rooms.some(t=>t.roof&&Math.hypot(t.x-x,t.z-z)<28)||avoid.some(([a,b,q])=>Math.abs(x-a)<TW+q*.8&&Math.abs(z-b)<TD+q*.8)||!room(x,z,TW,TD))continue;
+   tower(x,z,f,TW,TD);done.add(d);break}}
+ for(const t of rooms)if(t.roof)avoid.push([t.x,t.z,t.HW+2],[...W(t,0,t.HD+2.5),2.5])}
 
 // ---------- внутренности: строятся, когда подходишь ----------
-function interior(t){t.built=true;const{HW,HD,ZS,top}=t,wm=M.inner[t.col],keep=seed;seed=1000+Math.round((t.x+200)*7+(t.z+200)*13);
+function interior(t){t.built=true;const{HW,HD,ZS,top,SW}=t,wm=M.inner[t.col],keep=seed;seed=1000+Math.round((t.x+200)*7+(t.z+200)*13);
  const winRow=(g,along,fix,len)=>{const n=Math.max(1,Math.floor(len/3.2)),step=len/n,P=(a,y,w,h,m=wm,dd=T)=>along?box(g,m,a,y,fix,w,h,dd):box(g,m,fix,y,a,dd,h,w);
   P(0,.5,len,1);P(0,2.65,len,.7);for(let i=0;i<n;i++){const c=-len/2+step*(i+.5),half=(step-1.3)/2;for(const s of[-1,1])P(c+s*(.65+half/2),1.65,half,1.3);
    const out=fix+Math.sign(fix)*.03;along?box(g,M.night,c,1.65,out,1.3,1.3,.02):box(g,M.night,out,1.65,c,.02,1.3,1.3);
    const inn=fix-Math.sign(fix)*.02;P(c,1.65,.07,1.3,M.door,T+.02);P(c,1.02,1.45,.08,M.door,T+.12);P(c,2.3,1.45,.07,M.door,T+.06)}};
  for(let i=0;i<=top;i++){const g=local(t),roof=t.roof&&i===top,F={g,items:[]};g.position.y=i*FH+(i?0:.08);t.floors.push(F); // первый пол чуть выше уличного мусора
   const base=sub(g),hole=i?side(i-1):0;F.base=base;
-  if(top){for(const s of[-1,1]){if(s===hole){for(const e of[-1,1])box(base,M.slab,s*(HW-.92),-.08,e*(ZS+HD)/2,1.85,.16,HD-ZS)}else box(base,M.slab,s*(HW-.92),-.08,0,1.85,.16,HD*2)}
-   box(base,roof?M.dark:M.slab,0,-.08,0,(HW-1.85)*2,.16,HD*2)}else box(base,M.slab,0,-.08,0,HW*2,.16,HD*2);
-  for(let u=-HW+1;u<HW-1;u+=1.25)if(!hole||Math.abs(u)<HW-1.9)box(base,M.dark,u,.012,0,.03,.01,HD*2);
-  if(i<top){const s=side(i),n=10;for(let k=0;k<n;k++){const v=(i%2?-1:1)*(ZS-(k+.5)*2*ZS/n);box(base,M.stair,s*(HW-1.05),(k+1)*FH/n/2,v,1.55,(k+1)*FH/n,2*ZS/n)}}
-  if(top)for(const s of[-1,1]){box(base,M.rail,s*(HW-1.85),1,0,.07,.07,ZS*2+.5);for(let v=-ZS;v<=ZS+.01;v+=ZS/3)box(base,M.rail,s*(HW-1.85),.5,v,.05,1,.05)}
+  if(top){for(const s of[-1,1]){if(s===hole){for(const e of[-1,1])box(base,M.slab,s*(HW-SW/2),-.08,e*(ZS+HD)/2,SW,.16,HD-ZS)}else box(base,M.slab,s*(HW-SW/2),-.08,0,SW,.16,HD*2)}
+   box(base,roof?M.dark:M.slab,0,-.08,0,(HW-SW)*2,.16,HD*2)}else box(base,M.slab,0,-.08,0,HW*2,.16,HD*2);
+  for(let u=-HW+1;u<HW-1;u+=1.25)if(!hole||Math.abs(u)<HW-SW-.05)box(base,M.dark,u,.012,0,.03,.01,HD*2);
+  if(i<top){const s=side(i),n=10;for(let k=0;k<n;k++){const v=(i%2?-1:1)*(ZS-(k+.5)*2*ZS/n);box(base,M.stair,s*(HW-(SW+.25)/2),(k+1)*FH/n/2,v,SW-.3,(k+1)*FH/n,2*ZS/n)}}
+  if(top)for(const s of[-1,1]){box(base,M.rail,s*(HW-SW),1,0,.07,.07,ZS*2+.5);for(let v=-ZS;v<=ZS+.01;v+=ZS/3)box(base,M.rail,s*(HW-SW),.5,v,.05,1,.05)}
   K.pack(base);
   const walls=sub(g);F.walls=walls;
   if(roof){for(const s of[-1,1]){box(walls,M.wall[1],s*(HW-.12),.55,0,.24,1.1,HD*2);box(walls,M.wall[1],0,.55,s*(HD-.12),HW*2,1.1,.24)}
-   box(walls,M.rail,-2,2.2,-3,.09,4.4,.09);box(walls,M.rail,-2,3.6,-3,1.4,.05,.05);box(walls,M.red,-2,4.45,-3,.16,.16,.16);box(walls,M.wall[0],1.8,.7,-2.8,1.4,1.4,1.2)}
+   const au=-HW*.45,av=-HD*.72;box(walls,M.rail,au,2.2,av,.09,4.4,.09);box(walls,M.rail,au,3.6,av,1.4,.05,.05);box(walls,M.red,au,4.45,av,.16,.16,.16);box(walls,M.wall[0],HW*.4,.7,av,1.8,1.4,1.4)}
   else{for(const s of[-1,1])winRow(walls,false,s*(HW-T/2),HD*2);winRow(walls,true,-(HD-T/2),HW*2);
    if(i)winRow(walls,true,HD-T/2,HW*2);else{const w=HW-DOOR/2,z=HD-T/2;for(const s of[-1,1]){box(walls,wm,s*(DOOR/2+w/2),1.5,z,w,3,T);box(walls,M.door,s*(DOOR/2+.06),1.2,z,.14,2.4,T+.08)}box(walls,wm,0,2.7,z,DOOR,.6,T)}
    // плинтус, ковёр, лампа под потолком
@@ -84,17 +85,19 @@ function interior(t){t.built=true;const{HW,HD,ZS,top}=t,wm=M.inner[t.col],keep=s
    box(walls,i%2?M.wall[1]:M.wall[2],0,.02,0,Math.min(3,HW),.012,2.2);box(walls,M.lit,0,2.93,0,.55,.08,.55)}
   K.pack(walls);
   // мебель посередине и у задней стены, площадки у лестниц свободны
-  const mid=top?HW-2.2:HW-.8,deep=top?Math.min(ZS-.5,HD-2.4):HD-1.3;
+  const mid=top?HW-SW-.35:HW-.8,deep=top?Math.min(ZS-.5,HD-2.4):HD-1.3;
   const furn=(u,v,hu,hv,h,hp,build,ch=.35)=>{const q=sub(g),[x,z]=W(t,u,v);build(q,u,v);K.pack(q);const o=K.breakable({x,z,y:i*FH,h,hp,chip:0x8a5a30,g:q,col:{x,z,hx:t.si?hv:hu,hz:t.si?hu:hv,top:i*FH+h},break(o){o.g.visible=false;o.col.on=false;K.debris(o.x,o.y+h*.7,o.z,K.C.wood,10,.4);SFX.crack?.();K.loot(o.x,o.z,ch)}});F.items.push(o)};
   const P=(q,m,x,y,z,w,h,d)=>K.box_(q,m,x,y,z,w,h,d),C=K.C;
   const table=(u,v)=>furn(u,v,.6,.4,.82,50,(q,a,b)=>{P(q,C.wood,a,.78,b,1.2,.09,.8);for(const s of[-.5,.5])for(const e of[-.3,.3])P(q,C.wood2,a+s,.37,b+e,.09,.74,.09);P(q,M.lit,a+.3,.95,b,.14,.24,.14);P(q,C.metal,a-.25,.93,b,.4,.24,.05)});
   const shelf=(u,v)=>furn(u,v,.7,.28,2,80,(q,a,b)=>{for(const y of[.1,.7,1.3,1.95])P(q,C.wood,a,y,b,1.4,.08,.5);for(const s of[-.7,.7])P(q,C.wood2,a+s,1,b,.08,2,.52);for(let k=0;k<6;k++)P(q,[C.red,C.white,C.metal][k%3],a-.5+k*.19,[.28,.88,1.48][k%3],b,.1,.28,.3)},.6);
   const bed=(u,v)=>furn(u,v,.6,.85,.65,70,(q,a,b)=>{P(q,C.wood2,a,.28,b,1.2,.28,1.7);P(q,C.cloth,a,.5,b+.12,1.14,.18,1.35);P(q,C.white,a,.52,b-.62,.85,.18,.38);P(q,C.wood2,a,.66,b-.85,1.24,.75,.09)});
+  const sofa=(u,v)=>furn(u,v,.95,.45,.8,70,(q,a,b)=>{P(q,C.cloth,a,.28,b,1.9,.4,.9);P(q,C.cloth,a,.65,b-.35,1.9,.55,.22);for(const s of[-.9,.9])P(q,C.wood2,a+s,.45,b,.18,.5,.9)});
   const fridge=(u,v)=>furn(u,v,.4,.38,1.7,90,(q,a,b)=>{P(q,C.white,a,.85,b,.8,1.7,.75);P(q,C.chrome,a+.28,1.1,b+.39,.06,.5,.04);P(q,C.tyre,a,1.15,b+.385,.76,.03,.02)},.7);
   if(!roof&&mid>.55){const back=-(t.HD-T-.45),lr=mid>1.5?mid*.55:0;
    const set=[[shelf,table],[bed,fridge],[fridge,shelf],[table,bed],[shelf,bed]][(i+t.col)%5];
    if(!top){set[0](-lr,back+(set[0]===bed?.5:0));if(lr>1)set[1](lr,back+(set[1]===bed?.5:0))}
-   else{set[0](-lr,Math.max(-deep,back+.6));if(lr>.8&&!t.residents.some(p=>p.f===i))set[1](lr,Math.min(deep,.9))}}
+   else{set[0](-lr,Math.max(-deep,back+.6));if(lr>.8&&!t.residents.some(p=>p.f===i))set[1](lr,Math.min(deep,.9))}
+   if(top&&mid>2.8){const far=Math.min(deep,HD-2.4),other=[[bed,sofa],[fridge,table],[sofa,shelf],[shelf,bed],[table,fridge]][(i+t.col)%5];other[0](-lr,far);if(!t.residents.some(p=>p.f===i))other[1](lr,-far);table(-lr,0);if(lr>2.6)shelf(lr,0)}}
   if(roof){const chest=sub(g);P(chest,C.wood2,1,.3,1,1.1,.6,.7);P(chest,C.gold,1,.62,1,1.14,.06,.74);P(chest,M.lit,1,.4,1.37,.2,.2,.02);K.pack(chest);t.chestG=chest}}
  if(!t.roof){const lid=local(t);lid.position.y=(top+1)*FH;box(lid,M.ceil,0,.06,0,HW*2,.12,HD*2);K.pack(lid);t.lid=lid}
  seed=keep}
@@ -120,12 +123,12 @@ function quests(dt,t){const od=OPENW.data();itemG.visible=false;
 
 // ---------- ход ----------
 const inT=(t,p,m=0)=>{const[u,v]=Lc(t,p);return Math.abs(u)<t.HW-m&&Math.abs(v)<t.HD-m};
-function heroFloor(t){const[u,v]=Lc(t,pos),{HW,ZS,top}=t,s=!top?0:u<-(HW-1.85)?-1:u>HW-1.85?1:0;
+function heroFloor(t){const[u,v]=Lc(t,pos),{HW,ZS,top}=t,s=!top?0:u<-(HW-t.SW)?-1:u>HW-t.SW?1:0;
  if(s){const k=clamp((ZS-v)/(ZS*2),0,1);for(let i=0;i<top;i++){if(side(i)!==s||t.hy<i*FH-.1||t.hy>(i+1)*FH+.1)continue;const y=(i+(i%2?1-k:k))*FH;if(Math.abs(y-t.hy)<.9)t.hy=y}}
  else t.hy=Math.round(t.hy/FH)*FH;
  return t.hy}
 const colPrev=collide;collide=function(p,rad,step){const res=colPrev(p,rad,step);if(!S.open)return res;
- for(const t of rooms)if(Math.abs(p.x-t.x)<14&&Math.abs(p.z-t.z)<14&&inT(t,p)){res.floor=Math.max(res.floor,p===pos?heroFloor(t):t.hy);break}return res};
+ for(const t of rooms)if(Math.abs(p.x-t.x)<16&&Math.abs(p.z-t.z)<16&&inT(t,p)){res.floor=Math.max(res.floor,p===pos?heroFloor(t):t.hy);break}return res};
 
 function tick(dt){const cx=camera.position.x,cz=camera.position.z;let now=null;
  for(const t of rooms){const dist=Math.hypot(t.x-pos.x,t.z-pos.z),reach=Math.max(t.HW,t.HD);
@@ -163,7 +166,7 @@ const camPrev=cam;cam=function(dt){camPrev(dt);const q=S.open&&(S.room||S.houseR
  if(!q||S.mode!=='play'){if(fov0){camera.fov=fov0;camera.updateProjectionMatrix();fov0=0;hero.g.visible=true}return}
  const fx=Math.sin(S.yaw),fz=Math.cos(S.yaw),cx=v=>clamp(v,q.x-q.hx,q.x+q.hx),cz=v=>clamp(v,q.z-q.hz,q.z+q.hz);
  const px=cx(pos.x-fz*.42),pz=cz(pos.z+fx*.42),py=Math.min(q.y1-.1,pos.y+1.85);back.copy(dir).negate();
- let far=3.1;for(const[p,v,lo,hi]of[[px,back.x,q.x-q.hx,q.x+q.hx],[pz,back.z,q.z-q.hz,q.z+q.hz]])if(Math.abs(v)>1e-4)far=Math.min(far,((v>0?hi:lo)-p)/v);
+ let far=q.hx>6?3.8:3.1;for(const[p,v,lo,hi]of[[px,back.x,q.x-q.hx,q.x+q.hx],[pz,back.z,q.z-q.hz,q.z+q.hz]])if(Math.abs(v)>1e-4)far=Math.min(far,((v>0?hi:lo)-p)/v);
  far=Math.max(0,far);const lift=Math.max(0,1.7-far)*.55;
  camera.position.set(px+back.x*far,clamp(py+back.y*far+lift,q.y0+.5,q.y1),pz+back.z*far);
  look.copy(camera.position).add(dir);camera.lookAt(look);
@@ -171,7 +174,7 @@ const camPrev=cam;cam=function(dt){camPrev(dt);const q=S.open&&(S.room||S.houseR
  hero.g.visible=far>.5||lift>.6;
  dome.position.copy(camera.position);skyG.position.set(camera.position.x,0,camera.position.z)};
 
-const insideAny=(x,z)=>rooms.some(t=>Math.abs(x-t.x)<14&&Math.abs(z-t.z)<14&&inT(t,{x,z},-.4));
+const insideAny=(x,z)=>rooms.some(t=>Math.abs(x-t.x)<16&&Math.abs(z-t.z)<16&&inT(t,{x,z},-.4));
 window.OWTOWER={place,get list(){return rooms.filter(t=>t.roof)},FH,N:5};
 window.OWROOMS={take,finish,inside:insideAny,reset(){rooms=[];blocks=[];foesOf=null},get list(){return rooms},W,kit:k=>K=k};
 })();
