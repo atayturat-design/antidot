@@ -39,8 +39,8 @@ function cape(dt){const t=hero?.t;if(!t)return;if(dressed!==t){for(const q of ta
  tails.forEach((q,i)=>{q.g.visible=true;q.seg.forEach((s,k)=>{s.rotation.x=(k?.04:.1)+v*(k?.055:.075)+Math.sin(T*1.7-k*1.1+i*1.9)*(.025+v*.022);s.rotation.z=k?0:-q.x*.35})})}
 
 const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);
- const on=!lite()&&PLACE.test(theme)&&!(S.domain>0)&&!S.bossDom&&S.mode!=='menu';
- for(const q of SETS)q.o.visible=on;
+ const half=document.body.classList.contains('mid'),on=!lite()&&PLACE.test(theme)&&!(S.domain>0)&&!S.bossDom&&S.mode!=='menu';
+ SETS.forEach((q,k)=>q.o.visible=on&&!(half&&(k===1||k===3))); // в средней — без камней и травы
  if(on){const i=Math.round(pos.x/CELL),j=Math.round(pos.z/CELL);if(i!==ci||j!==cj||th!==theme){ci=i;cj=j;th=theme;fill()}}
  cape(dt)};
 window.DRAWN={SETS,tails};

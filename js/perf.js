@@ -1,11 +1,12 @@
 // Графика: «красивая» по умолчанию и уборка форм, которых уже нет на сцене.
 (()=>{
-const fast=()=>store.gfx==='fast';
+const fast=()=>store.gfx==='fast',mid=()=>store.gfx==='mid';
+const NEXT={high:'mid',mid:'fast',fast:'high'},NAME={high:'красивая',mid:'средняя',fast:'быстрая'};
 const lights=scene.children.filter(o=>o.isPointLight),ash=scene.getObjectByName('ash');
-function apply(){document.body.classList.toggle('lite',fast());for(const l of lights)l.visible=!fast();if(ash)ash.visible=!fast();resize();$('o-gfx').textContent='Графика: '+(fast()?'быстрая':'красивая')}
-const resizePrev=resize;resize=function(){resizePrev();renderer.setPixelRatio(Math.min(devicePixelRatio||1,fast()?1.25:1.6)*quality);renderer.setSize(innerWidth,innerHeight,false)};
+function apply(){document.body.classList.toggle('lite',fast());document.body.classList.toggle('mid',mid());for(const l of lights)l.visible=!fast();if(ash)ash.visible=!fast();resize();$('o-gfx').textContent='Графика: '+(NAME[store.gfx]||NAME.high)}
+const resizePrev=resize;resize=function(){resizePrev();renderer.setPixelRatio(Math.min(devicePixelRatio||1,fast()?1.25:mid()?1.35:1.6)*quality);renderer.setSize(innerWidth,innerHeight,false)};
 addEventListener('resize',()=>resize());
-$('o-gfx').onclick=()=>{store.gfx=fast()?'high':'fast';quality=1;save();apply()};
+$('o-gfx').onclick=()=>{store.gfx=NEXT[store.gfx]||'mid';quality=1;save();apply()};
 apply();
 // всё, что пропало со сцены, освобождаем из памяти видеокарты (понадобится снова — загрузится само)
 let seen=new Set(),t=0;const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);if((t+=dt)<1.5)return;t=0;const now=new Set();scene.traverse(o=>{if(o.geometry)now.add(o.geometry)});for(const g of seen)if(!now.has(g))g.dispose();seen=now};
@@ -18,3 +19,10 @@ const updPrev=update;update=function(dt){updPrev(dt);if((t+=dt)<3)return;t=0;for
 // полосы добивания не должны висеть поверх паузы и магазина
 const modePrev=setMode;setMode=function(m){modePrev(m);const b_=document.getElementById('finbars');if(b_)b_.style.display=m==='play'?'':'none'};
 })();
+
+// счётчик кадров в приложении (в админке есть свой, подробный)
+(()=>{if(document.querySelector('script[src="js/admin.js"]'))return;
+const el=document.createElement('div');el.id='fpsapp';el.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);z-index:40;pointer-events:none;font:800 12px Rubik,sans-serif;color:#9dffb0;text-shadow:0 1px 3px #000';document.body.appendChild(el);
+const b=document.createElement('button');b.className='opt';b.id='o-fps';const name=()=>b.textContent='Счётчик кадров: '+(store.fps?'да':'нет');$('o-gfx').before(b);
+let n=0,t0=performance.now();(function tick(now){requestAnimationFrame(tick);n++;if(now-t0>=1000){if(store.fps)el.textContent=Math.round(n*1000/(now-t0))+' к/с';n=0;t0=now}})(t0);
+b.onclick=ev=>{ev.stopPropagation();store.fps=!store.fps;save();name();el.textContent='';};name()})();
