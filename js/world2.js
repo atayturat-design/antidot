@@ -45,7 +45,10 @@ const SIGNS=[
  ['АРХИВ №17','#22343a','#cfd8d4'],['ОЗЕРО 2 км','#eef4ff','#16406a'],['ЗДЕСЬ ЖИВЫЕ','#d8d0c0',0],['ПРИВИВКИ — ТУТ','#16303a','#c8d8d0']];
 const signTex=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');seed_(11);x.textAlign='center';x.textBaseline='middle';
  SIGNS.forEach(([t,fg,bg],i)=>{const u=(i%2)*512,v=(i/2|0)*128;x.save();x.beginPath();x.rect(u,v,512,128);x.clip();
-  if(bg){x.fillStyle=bg;x.fillRect(u+4,v+4,504,120);x.strokeStyle=fg;x.lineWidth=5;x.strokeRect(u+14,v+14,484,100);x.fillStyle='rgba(0,0,0,.35)';for(let k=0;k<50;k++){x.beginPath();x.arc(u+r()*512,v+r()*128,rr(1,9),0,TAU);x.fill()}}
+  if(bg){x.fillStyle=bg;x.fillRect(u+4,v+4,504,120);x.strokeStyle=fg;x.lineWidth=5;x.strokeRect(u+14,v+14,484,100);x.fillStyle='rgba(0,0,0,.35)';for(let k=0;k<50;k++){x.beginPath();x.arc(u+r()*512,v+r()*128,rr(1,9),0,TAU);x.fill()}
+   // потёки ржавчины, болты, отбитый угол
+   for(let k=0;k<12;k++){x.fillStyle='rgba(96,44,12,.34)';x.fillRect(u+rr(10,500),v+rr(4,60),rr(2,7),rr(16,64))}x.fillStyle='#15110d';for(const a of[30,482])for(const b of[28,100]){x.beginPath();x.arc(u+a,v+b,6,0,TAU);x.fill()}
+   x.clearRect(u,v,4,128);const cu=r()<.5?4:508,k_=cu<200?1:-1;x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(u+cu,v+4);x.lineTo(u+cu+k_*rr(24,50),v+4);x.lineTo(u+cu,v+rr(26,48));x.fill();x.restore()}
   let s=78;x.font=`800 ${s}px Rubik,sans-serif`;const w=x.measureText(t).width;if(w>450)x.font=`800 ${s*450/w|0}px Rubik,sans-serif`;x.fillStyle=fg;x.fillText(t,u+256,v+66);
   if(!bg){for(let k=0;k<9;k++){const a=u+rr(60,450);x.fillRect(a,v+rr(70,96),rr(2,5),rr(10,34))}}x.restore()});
  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})();
@@ -75,14 +78,15 @@ class Build{constructor(){this.c={};this.parent=null}
 // ---- предметы ----
 const BLOOD=[0x2e0206,0x3d040a,0x22010a,0x4a060c],DARK=[0x0b0c0e,0x121214,0x16110e,0x0e1214],CLOTH=[0x17131c,0x10161a,0x1c1410,0x201012,0x141a14];
 const blood=(B,x,y,z,s,cell=r()<.5?0:1)=>B.decal(cell,x,y+r()*.006,z,s,s*rr(.7,1.15),r()*6,pick(BLOOD));
-function litter(B,x,y,z){const t=r()*8|0,a=r()*6;
- if(t<=1){const c=pick([0x9a968a,0x7c786c,0xb2ae9e]);B.add('box',c,x,y+.015+r()*.02,z,rr(.16,.34),.008,rr(.2,.4),rr(-.12,.12),a,rr(-.12,.12))}
- else if(t===2){B.add('cyl',pick([0x1c3a2a,0x3a2a10,0x22323c]),x,y+.05,z,.045,.24,.045,HP,a);B.add('cyl',0x8a8a80,x+Math.sin(a)*.14,y+.05,z+Math.cos(a)*.14,.018,.06,.018,HP,a)}
- else if(t===3)B.add('cyl',pick([0x6a1c18,0x50565a,0x7a6a20]),x,y+.045,z,.045,.12,.045,HP,a);
- else if(t===4)for(let i=0;i<4;i++)B.add('ball',pick([0x14171a,0x1f2224,0x0c0e10]),x+rr(-.3,.3),y+.03,z+rr(-.3,.3),rr(.03,.11),rr(.02,.07),rr(.03,.1),r(),r()*6);
- else if(t===5)B.add('box',pick([0x1a120c,0x22170e]),x,y+.04,z,.09,.05,rr(.5,1.3),rr(-.04,.04),a);
- else if(t===6)B.add('box',pick(CLOTH),x,y+.02,z,rr(.3,.55),.04,rr(.2,.5),0,a);
- else for(let i=0;i<5;i++)B.add('cone',0x6a8088,x+rr(-.35,.35),y+.008,z+rr(-.35,.35),rr(.02,.06),.012,rr(.04,.1),0,r()*6,0,true)}
+function litter(B,x,y,z){const t=r()*9|0,a=r()*6,si=Math.sin(a),co=Math.cos(a),P=(u,v)=>[x+u*co+v*si,z-u*si+v*co];
+ if(t<=1){const c=pick([0xaaa696,0x8a867a,0xbcb8a8]),w=rr(.18,.32),d=rr(.24,.4),h=y+.015+r()*.02;B.add('box',c,x,h,z,w,.008,d,rr(-.1,.1),a,rr(-.1,.1));for(let i=0;i<3;i++){const[u,v]=P(-.01,-d*.24+i*d*.2);B.add('box',0x3a3a36,u,h+.007,v,w*(i?.7:.45),.004,d*.05,0,a)}}
+ else if(t===2){const c=pick([0x2a5a40,0x6a4a18,0x3a5868]),[nx,nz]=P(0,.15),[cx,cz]=P(0,.205);B.add('cyl',c,x,y+.05,z,.048,.2,.048,HP,a);B.add('cyl',c,nx,y+.05,nz,.02,.09,.02,HP,a);B.add('cyl',0xb0aa98,cx,y+.05,cz,.023,.025,.023,HP,a);B.add('cyl',0xc8c0a0,x,y+.05,z,.05,.07,.05,HP,a)}
+ else if(t===3){const c=pick([0x8a2a22,0x6a747c,0x9a8a28]);B.add('cyl',c,x,y+.045,z,.045,.12,.045,HP,a);for(const s of[-.062,.062]){const[u,v]=P(0,s);B.add('cyl',0xa8aeb2,u,y+.045,v,.04,.012,.04,HP,a)}}
+ else if(t===4)for(let i=0;i<4;i++){const br=r()<.5;B.add('box',br?pick([0x7a3e2c,0x8a4a36]):pick([0x605c56,0x76726a]),x+rr(-.3,.3),y+.03,z+rr(-.3,.3),br?.16:rr(.06,.14),rr(.04,.08),br?.08:rr(.05,.12),rr(-.3,.3),r()*6,rr(-.3,.3))}
+ else if(t===5){const l=rr(.5,1.3);B.add('box',pick([0x6a4a2a,0x54381e]),x,y+.035,z,.1,.04,l,rr(-.04,.04),a);for(const s of[-.38,.38]){const[u,v]=P(0,s*l);B.add('cyl',0x8a9096,u,y+.08,v,.008,.05,.008)}const[u,v]=P(.09,l*.2);B.add('box',0x5a3c22,u,y+.02,v,.05,.02,l*.5,0,a+.3)}
+ else if(t===6){const c=pick([0x3a2a44,0x24404c,0x4a3420,0x501c22,0x34442a]);B.add('box',c,x,y+.02,z,rr(.26,.46),.035,rr(.2,.4),0,a);for(let i=0;i<3;i++){const[u,v]=P(rr(-.22,.22),rr(-.2,.2));B.add('ball',c,u,y+.02,v,rr(.06,.13),.035,rr(.05,.11),0,r()*6)}}
+ else if(t===7){const c=pick([0x8a6e46,0x6a7a80]),w=rr(.18,.3),[u,v]=P(w*.62,0);B.add('box',c,x,y+.05,z,w,.1,w*.7,0,a);B.add('box',0x4a3a24,x,y+.103,z,w*.16,.006,w*.72,0,a);B.add('box',c,u,y+.03,v,w*.4,.012,w*.7,0,a,.4)}
+ else for(let i=0;i<5;i++)B.add('cone',0x8ab0b8,x+rr(-.35,.35),y+.008,z+rr(-.35,.35),rr(.02,.06),.012,rr(.04,.1),0,r()*6,0,true)}
 // лежащее тело: низкий силуэт
 function corpse(B,x,y,z,ry=r()*6,sheet=false){const c=pick(CLOTH),sk=pick([0x241c1a,0x1c1a1c,0x2a1a18]);blood(B,x+rr(-.3,.3),y+.004,z+rr(-.3,.3),rr(1.5,2.4),1);
  B.group(x,y,z,ry,()=>{

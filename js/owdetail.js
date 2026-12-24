@@ -2,8 +2,9 @@
 (()=>{
 const TAU=6.283,NATURE=/forest|park|rangers|graves|private|stadium|dump/;
 let seed=911;const r=()=>(seed=seed*16807%2147483647)/2147483647,rr=(a,b)=>a+r()*(b-a);
-const B=(k,x,y,z,w,h,d,ry=0,rx=0,rz=0)=>box(k,x,y,z,w,h,d,ry,rx,rz);
-const P=(k,g,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>put(k,place(g,x,y,z,rx,ry,rz,sx,sy,sz));
+let mute=false; // x_maps2 рисует вещь сам: здесь только случайные числа и коллизии
+const B=(k,x,y,z,w,h,d,ry=0,rx=0,rz=0)=>{if(!mute)box(k,x,y,z,w,h,d,ry,rx,rz)};
+const P=(k,g,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{if(!mute)put(k,place(g,x,y,z,rx,ry,rz,sx,sy,sz))};
 // простые формы: мелочь не должна тяжелить телефон
 const lump=new THREE.IcosahedronGeometry(1,0),spike=new THREE.ConeGeometry(1,1,3,1,true),stick=new THREE.CylinderGeometry(.25,1,1,3,1,true),disc=new THREE.CylinderGeometry(1,1,1,7,1),mush=new THREE.SphereGeometry(1,7,4,0,TAU,0,1.6);
 // ---- отдельные вещи ----
@@ -23,12 +24,12 @@ const puddle=(x,z)=>{P('glass',disc,x,.012,z,rr(.6,1.5),.004,rr(.4,1.1),0,r()*6)
 const post=(x,z)=>{P('wood',disc,x,3,z,.11,6,.11);B('wood',x,5.6,z,1.6,.09,.09);for(const s of[-.7,0,.7]){P('glass',disc,x+s,5.72,z,.05,.14,.05);B('gun',x+s,5.55,z+4,.015,.015,8,0,.03)}SOL.push({x,z,r:.16,top:99})};
 
 // ---- что где встречается: [вещь, сколько на район, радиус места, только проходимое] ----
-const WILD=[[(x,z)=>bush(x,z,rr(.8,1.4)),38,.9],[(x,z)=>tuft(x,z,'leaf'),80,.3],[shrooms,16,.4],[log,7,2],[stump,9,.8],[dead,8,1],[(x,z)=>rock(x,z,rr(.4,.8)),12,1],[rubble,6,1]];
-const TOWN=[[rubble,16,1],[bags,8,1],[cones_,7,1.4],[tires,7,.8],[sheet,6,1],[dumpster,5,1.6],[puddle,18,.8],[(x,z)=>tuft(x,z,'wood'),28,.3],[dead,3,1],[post,6,.6],[(x,z)=>bush(x,z,.7),9,.7]];
+const WILD=[[(x,z)=>bush(x,z,rr(.8,1.4)),38,.9,'bush'],[(x,z)=>tuft(x,z,'leaf'),80,.3,'tuft'],[shrooms,16,.4,'shrooms'],[log,7,2,'log'],[stump,9,.8,'stump'],[dead,8,1,'dead'],[(x,z)=>rock(x,z,rr(.4,.8)),12,1],[rubble,6,1,'rubble']];
+const TOWN=[[rubble,16,1,'rubble'],[bags,8,1,'bags'],[cones_,7,1.4,'cones'],[tires,7,.8,'tires'],[sheet,6,1,'sheet'],[dumpster,5,1.6,'dumpster'],[puddle,18,.8],[(x,z)=>tuft(x,z,'wood'),28,.3,'tuft'],[dead,3,1,'dead'],[post,6,.6,'post'],[(x,z)=>bush(x,z,.7),9,.7,'bush']];
 window.OWDETAIL=(d,avoid)=>{seed=911+Math.round((d.x0+200)*31+(d.z0+200)*7);const list=NATURE.test(d.id)?WILD:TOWN;
  const ok=(x,z,rad)=>Math.abs(Math.abs(x)-24)>4.2+rad&&Math.abs(Math.abs(z)-27)>4.2+rad&&free(x,z,rad+.5)&&!avoid.some(([a,b,q])=>Math.hypot(x-a,z-b)<q+rad);
  const k0=store.gfx==='fast'?.35:store.gfx==='mid'?.65:1;
- let n=0;for(const[make,count0,rad]of list){const count=Math.round(count0*k0);for(let i=0,k=0;i<count*6&&k<count;i++){const x=rr(d.x0+1.5,d.x1-1.5),z=rr(d.z0+1.5,d.z1-1.5);if(!ok(x,z,rad))continue;make(x,z);k++;n++}}return n};
+ let n=0;for(const[make,count0,rad,name]of list){const own=name&&window.MAPS?.junk;const count=Math.round(count0*k0);for(let i=0,k=0;i<count*6&&k<count;i++){const x=rr(d.x0+1.5,d.x1-1.5),z=rr(d.z0+1.5,d.z1-1.5);if(!ok(x,z,rad))continue;const had=SOL.length;mute=!!own;make(x,z);mute=false;if(own)MAPS.junk(name,x,z,SOL.slice(had));k++;n++}}return n};
 
 // ================= СБРОС С НЕБА =================
 const beamM=new THREE.MeshBasicMaterial({color:0xff5030,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide});
@@ -58,7 +59,7 @@ const clearPrev=resetCombat;resetCombat=function(){clearPrev();if(D_.on)end()};
 window.OWDROP={launch,state:D_,drop};
 
 // ================= ВЕРСИЯ И ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ =================
-const VER='24.12-24';window.VER=VER;
+const VER='24.12-25';window.VER=VER;
 const tag=document.createElement('div');tag.id='ver';tag.textContent='версия '+VER;tag.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 3px);transform:translateX(-50%);z-index:41;pointer-events:none;font:700 11px Rubik,sans-serif;color:#8fa0b0;display:none';document.body.appendChild(tag);
 setInterval(()=>tag.style.display=S.mode==='menu'||S.mode==='pause'?'block':'none',300);
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let had=false;

@@ -173,7 +173,7 @@ function update(dt){if(S.castT>0){S.castT-=dt;hero.g.rotation.y=S.cast0;heroAnim
  if((S.navT=(S.navT||0)-dt)<0){S.navT=.35;NAV.flow(pos.x,pos.z)}
  if(S.bossDom>0){S.bossDom-=dt;if(S.bossDom<=0)applyTheme(levelTheme())}
  for(const e of[...foes]){const p=e.m.g.position,q=e.k,dx=pos.x-p.x,dz=pos.z-p.z,d=Math.hypot(dx,dz)||.01;let ux=dx/d,uz=dz/d,v=e.sp;e.cd-=dt;e.bite-=dt;e.aim-=dt;
-  if(e.flash>0&&(e.flash-=dt)<=0)setFlash(e,false);if(e.haste>0){e.haste-=dt;v*=1.55}if(e.stun>0||S.domain>0){e.atk=0;e.leap=null;if(e.stun>0)p.y=S.by||0}if(e.m.ghost){e.seen=(e.seen||0)-dt;reveal(e,e.seen>0||d<4.5)}if(q.big)bossTick(e,dt);if(S.domain>0){e.m.anim(e,0,0);continue}if(e.stun>0){e.stun-=dt;e.m.anim(e,dt,0);continue}if(q.fixed){e.m.anim(e,dt);continue}if(d>36&&!q.big){scene.remove(e.m.g);foes.splice(foes.indexOf(e),1);continue}
+  if(e.flash>0&&(e.flash-=dt)<=0)setFlash(e,false);if(e.haste>0){e.haste-=dt;v*=1.55}if(e.stun>0||S.domain>0){e.atk=0;e.leap=null;if(e.stun>0)p.y=p.sh??p.fy??(window.RITUAL?.arena?S.by||0:0)}if(e.m.ghost){e.seen=(e.seen||0)-dt;reveal(e,e.seen>0||d<4.5)}if(q.big)bossTick(e,dt);if(S.domain>0){e.m.anim(e,0,0);continue}if(e.stun>0){e.stun-=dt;e.m.anim(e,dt,0);continue}if(q.fixed){e.m.anim(e,dt);continue}if(d>36&&!q.big){scene.remove(e.m.g);foes.splice(foes.indexOf(e),1);continue}
   if(special(e,dt,d,ux,uz)){e.m.g.rotation.y+=angDiff(Math.atan2(dx,dz),e.m.g.rotation.y)*Math.min(1,dt*7);e.m.anim(e,dt,e.leap?3:0);continue}
   if(e.kind==='soldier'&&d<q.range&&d>3&&!e.blind){v=0;if(e.cd<=0){e.cd=rnd(3,2);center(e,b);shootBall(b,12,q.dmg,.6)}}
   if(q.fly){if(d<q.range-2){ux=-ux;uz=-uz}else if(d<q.range){const s=e.ph%8<4?1:-1;[ux,uz]=[uz*s,-ux*s]}if(e.cd<=0&&d<18){e.cd=rnd(3.4,2.2);center(e,b);shootBall(b,9,q.dmg)}}

@@ -18,7 +18,7 @@ const CODE=`if(phK>0.){
 }
 `;
 const done=new WeakSet();
-function patch(m){if(!m||done.has(m)||!m.customProgramCacheKey?.().endsWith('|gx'))return;done.add(m);
+function patch(m){if(!m||done.has(m)||m.userData.noPhoto||!m.customProgramCacheKey?.().endsWith('|gx'))return;done.add(m);
  const prev=m.onBeforeCompile,key=m.customProgramCacheKey;
  m.onBeforeCompile=(s,r)=>{prev.call(m,s,r);if(!s.fragmentShader.includes(AT))return;Object.assign(s.uniforms,U);s.fragmentShader=HEAD+s.fragmentShader.replace(AT,CODE+AT)};
  m.customProgramCacheKey=()=>key.call(m)+'|ph';m.needsUpdate=true}

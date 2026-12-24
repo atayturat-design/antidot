@@ -34,15 +34,15 @@ function carProp(x,z,ry,big=1){const g=group(x,z,ry),body=group(0,0,0,g),glass=g
  B(C.tyre,0,.48,2.02,1.96,.22,.12);B(C.tyre,0,.48,-2.02,1.96,.22,.12);for(const s of[-1,1]){B(C.head,s*.62,.74,2.02,.38,.16,.04);B(C.tail,s*.66,.76,-2.02,.3,.14,.04)}B(C.chrome,0,.72,2.03,.62,.2,.03);
  const G=(x_,y,z_,w,h,d,rx=0)=>box_(glass,C.glass,x_*big,y*big,z_*big,w*big,h*big,d*big,0,rx);
  G(0,1.34,.68,1.6,.66,.05,-.55);G(0,1.35,-1.18,1.6,.6,.05,.45);for(const s of[-1,1]){G(s*.85,1.35,.1,.04,.5,.82);G(s*.85,1.35,-.75,.04,.5,.72)}
- pack(body);pack(glass);const n=Math.abs(Math.sin(ry))>.7;
+ if(window.MAPS){body.clear();glass.clear();MAPS.brk.car(body,glass,x,z,big)}else{pack(body);pack(glass)}const n=Math.abs(Math.sin(ry))>.7;
  return breakable({x,z,h:1.6,hp:420,chip:0xffd890,g,body,glass,fireT:0,col:{x,z,hx:(n?2.05:1)*big,hz:(n?1:2.05)*big,top:1.5*big},
   hit(o){const k=o.hp/o.max;if(k<.66&&o.glass.visible){o.glass.visible=false;SFX.glass();debris_(o.x,1.3,o.z,C.glass,10,.18);say('Стёкла вдребезги!',800)}if(k<.33&&!o.fire){o.fire=true;say('Горит — отойдите!',1000)}o.body.rotation.z=(Math.random()-.5)*.06},
   break(o){o.glass.visible=false;o.fire=true;o.fireT=14;o.body.traverse(m=>{if(m.isMesh)m.material=C.burnt});o.body.rotation.z=.08;o.body.position.y=-.14;debris_(o.x,1,o.z,o.body.children[0]?.material||C.burnt,16,.55);
    explode(V(o.x,.9,o.z),6,170);loot(o.x,o.z,.8,1.5)}})}
-function crateProp(x,z,s=1){const g=group(x,z,rr(-.3,.3));box_(g,C.wood,0,s/2,0,s,s,s);for(const k of[-1,1]){box_(g,C.wood2,0,s/2+k*s*.44,0,s*1.07,s*.13,s*1.07);box_(g,C.wood2,k*s*.5,s/2,0,s*.06,s*1.2,s*.12,0,0,.75)}pack(g);
+function crateProp(x,z,s=1){const g=group(x,z,rr(-.3,.3));if(window.MAPS)MAPS.brk.crate(g,s,x,z);else{box_(g,C.wood,0,s/2,0,s,s,s);for(const k of[-1,1]){box_(g,C.wood2,0,s/2+k*s*.44,0,s*1.07,s*.13,s*1.07);box_(g,C.wood2,k*s*.5,s/2,0,s*.06,s*1.2,s*.12,0,0,.75)}pack(g)}
  return breakable({x,z,h:s,hp:60,chip:0x9a6a38,g,col:{x,z,hx:s/2,hz:s/2,top:s},break(o){o.g.visible=false;o.col.on=false;debris_(o.x,s*.6,o.z,C.wood,12,.45);SFX.crack?.();loot(o.x,o.z,.55)}})}
-function vendProp(x,z,ry){const g=group(x,z,ry);box_(g,C.red,0,1,0,1,2,.75);box_(g,C.screen,-.14,1.25,.39,.55,1,.02);box_(g,C.tyre,0,.35,.39,.7,.28,.03);box_(g,C.chrome,.34,1.2,.39,.14,.5,.03);pack(g);const n=Math.abs(Math.sin(ry))>.7;
- return breakable({x,z,h:2,hp:130,chip:0x60d8ff,g,col:{x,z,hx:n?.4:.52,hz:n?.52:.4,top:2},break(o){o.g.rotation.x=-.18;o.g.traverse(m=>{if(m.isMesh&&m.material===C.screen)m.material=C.tyre});o.col.on=false;debris_(o.x,1.2,o.z,C.glass,10,.2);SFX.glass();SFX.zap();loot(o.x,o.z,1,1.6)}})}
+function vendProp(x,z,ry){const g=group(x,z,ry);if(window.MAPS)MAPS.brk.vend(g,x,z);else{box_(g,C.red,0,1,0,1,2,.75);box_(g,C.screen,-.14,1.25,.39,.55,1,.02);box_(g,C.tyre,0,.35,.39,.7,.28,.03);box_(g,C.chrome,.34,1.2,.39,.14,.5,.03);pack(g)}const n=Math.abs(Math.sin(ry))>.7;
+ return breakable({x,z,h:2,hp:130,chip:0x60d8ff,g,col:{x,z,hx:n?.4:.52,hz:n?.52:.4,top:2},break(o){o.g.rotation.x=-.18;o.g.traverse(m=>{if(m.isMesh&&(m.material===C.screen||m.material===window.MAPS?.GL))m.material=C.tyre});o.col.on=false;debris_(o.x,1.2,o.z,C.glass,10,.2);SFX.glass();SFX.zap();loot(o.x,o.z,1,1.6)}})}
 
 // ---------- дом ----------
 const HW=4,HD=3.5,H=3,T=.26,DOOR=2.4;
@@ -51,7 +51,7 @@ function house(cx,cz,front){ // front: +1 — дверь смотрит в +z, -
  const solidW=(x,z,hx,hz)=>{const c={x:cx+x,z:cz+z,hx,hz,top:H};SOL.push(c);cols.push(c)};
  box_(g,C.floor,0,.02,0,HW*2,.04,HD*2);for(let x=-HW+.5;x<HW;x+=1)box_(g,C.wood2,x,.045,0,.03,.01,HD*2);
  // стена = своя группа: прячется, когда закрывает героя
- const side=(nx,nz,build)=>{const q=group(0,0,0,g);build(q);pack(q);walls.push({q,nx,nz});const st_=box_(g,C.wood2,nx*(HW-T/2),.18,nz*(HD-T/2),nx?T*1.2:HW*2,.36,nz?T*1.2:HD*2);if(nz===front){st_.visible=false;for(const s of[-1,1])box_(g,C.wood2,s*(DOOR/2+(HW-DOOR/2)/2),.18,nz*(HD-T/2),HW-DOOR/2,.36,T*1.2)}};
+ const side=(nx,nz,build)=>{const q=group(0,0,0,g);build(q);if(window.MAPS){MAPS.house(q,nx,nz,front,HW,HD,H,wm.color.getHex());MAPS.bake(q)}else pack(q);walls.push({q,nx,nz});const st_=box_(g,C.wood2,nx*(HW-T/2),.18,nz*(HD-T/2),nx?T*1.2:HW*2,.36,nz?T*1.2:HD*2);if(nz===front){st_.visible=false;for(const s of[-1,1])box_(g,C.wood2,s*(DOOR/2+(HW-DOOR/2)/2),.18,nz*(HD-T/2),HW-DOOR/2,.36,T*1.2)}};
  const winRow=(q,len,fixed,alongX)=>{const P=(a,y,w,h,m=wm,dd=T)=>alongX?box_(q,m,a,y,fixed,w,h,dd):box_(q,m,fixed,y,a,dd,h,w);
   P(0,.55,len,1.1);P(0,2.55,len,.9);const ws=1.3;const xs=[-len/4,len/4];let from=-len/2;for(const c of xs){P((from+c-ws/2)/2,1.6,c-ws/2-from,1);from=c+ws/2;P(c,1.6,.06,1,C.wood2,T+.04);P(c,1.12,ws+.14,.08,C.wood2,T+.12);P(c,2.09,ws+.14,.08,C.wood2,T+.06)}P((from+len/2)/2,1.6,len/2-from,1);return xs};
  const glassAt=[];
@@ -60,23 +60,23 @@ function house(cx,cz,front){ // front: +1 — дверь смотрит в +z, -
   else for(const x of winRow(q,HW*2,z,true))glassAt.push([x,z,true,nz])});
  for(const nx of[-1,1])side(nx,0,q=>{const x=nx*(HW-T/2);for(const z of winRow(q,HD*2,x,false))glassAt.push([x,z,false,nx])});
  // крыша
- const roof=group(0,0,0,g);box_(roof,C.roof,0,H+.1,0,HW*2+.5,.2,HD*2+.5);for(const s of[-1,1])box_(roof,C.roof,0,H+.72,s*HD*.5,HW*2+.3,.14,HD*1.22,0,s*.42);box_(roof,wm,HW*.5,H+1.1,-HD*.3,.6,1.2,.6);pack(roof);
+ const roof=group(0,0,0,g);box_(roof,C.roof,0,H+.1,0,HW*2+.5,.2,HD*2+.5);for(const s of[-1,1])box_(roof,C.roof,0,H+.72,s*HD*.5,HW*2+.3,.14,HD*1.22,0,s*.42);box_(roof,wm,HW*.5,H+1.1,-HD*.3,.6,1.2,.6);if(window.MAPS){MAPS.houseRoof(roof,HW,HD,H,wm.color.getHex());MAPS.bake(roof)}else pack(roof);
  solidW(-HW+T/2,0,T/2,HD);solidW(HW-T/2,0,T/2,HD);solidW(0,-front*(HD-T/2),HW,T/2);for(const s of[-1,1])solidW(s*(DOOR/2+(HW-DOOR/2)/2),front*(HD-T/2),(HW-DOOR/2)/2,T/2);
  // окна: стекло бьётся, стена остаётся
- const panes=glassAt.map(([x,z,along,n])=>{const q=group(cx+x+(along?0:n*.05),cz+z+(along?n*.05:0),along?0:Math.PI/2);box_(q,C.glass,0,1.6,0,1.28,.96,.05);box_(q,C.wood2,0,1.6,0,.06,.96,.07);pack(q);
+ const panes=glassAt.map(([x,z,along,n])=>{const q=group(cx+x+(along?0:n*.05),cz+z+(along?n*.05:0),along?0:Math.PI/2);if(window.MAPS?.brk.pane)MAPS.brk.pane(q);else{box_(q,C.glass,0,1.6,0,1.28,.96,.05);box_(q,C.wood2,0,1.6,0,.06,.96,.07);pack(q)}
   const wx=cx+x+(along?0:n*.2),wz=cz+z+(along?n*.2:0);
   return breakable({x:wx,z:wz,h:2,hp:10,chip:0xbfefff,g:q,col:{x:wx,z:wz,hx:along?.65:.1,hz:along?.1:.65,top:2.1,glassOnly:true},break(o){o.g.visible=false;o.col.on=false;SFX.glass();debris_(o.x,1.5,o.z,C.glass,9,.2)}})});
  // дверь
- const door=group(cx-DOOR/2+.1,cz+front*(HD-T/2));box_(door,C.wood,(DOOR-.2)/2,1.18,0,DOOR-.2,2.34,.1);box_(door,C.wood2,(DOOR-.2)/2,1.7,0,DOOR-.6,.08,.14);box_(door,C.wood2,(DOOR-.2)/2,.7,0,DOOR-.6,.08,.14);box_(door,C.gold,DOOR-.45,1.1,0,.09,.09,.18);pack(door);
+ const door=group(cx-DOOR/2+.1,cz+front*(HD-T/2));if(window.MAPS?.brk.door)MAPS.brk.door(door,DOOR-.2);else{box_(door,C.wood,(DOOR-.2)/2,1.18,0,DOOR-.2,2.34,.1);box_(door,C.wood2,(DOOR-.2)/2,1.7,0,DOOR-.6,.08,.14);box_(door,C.wood2,(DOOR-.2)/2,.7,0,DOOR-.6,.08,.14);box_(door,C.gold,DOOR-.45,1.1,0,.09,.09,.18);pack(door)}
  // мебель: вся ломается
  const back=-front,furn=(x,z,hx,hz,h,hp,build,ch=.35)=>{const q=group(cx+x,cz+z);build(q);pack(q);breakable({x:cx+x,z:cz+z,h,hp,chip:0x8a5a30,g:q,col:{x:cx+x,z:cz+z,hx,hz,top:h},break(o){o.g.visible=false;o.col.on=false;debris_(o.x,h*.7,o.z,C.wood,10,.4);SFX.crack?.();loot(o.x,o.z,ch)}})};
  const bx=r()<.5?-1:1;
- furn(bx*2.7,back*2.3,.75,.95,.7,90,q=>{box_(q,C.wood2,0,.3,0,1.5,.3,1.9);box_(q,C.cloth,0,.55,.12,1.4,.2,1.5);box_(q,C.white,0,.58,back*.72,1.1,.2,.4);box_(q,C.wood2,0,.7,back*.95,1.55,.8,.1)});
- furn(-bx*3.3,back*1.2,.35,.9,2.1,80,q=>{for(const y of[.1,.75,1.4,2.05])box_(q,C.wood,0,y,0,.6,.08,1.7);for(const z of[-.85,.85])box_(q,C.wood2,0,1.05,z,.62,2.1,.08);for(let i=0;i<9;i++)box_(q,[C.red,C.white,C.metal][i%3],rr(-.1,.1),[.28,.93,1.58][i%3]+rr(0,.05),-.7+i*.17,.3,.3,.1)},.6);
- furn(-bx*1.3,back*-.4,.8,.5,.82,50,q=>{box_(q,C.wood,0,.78,0,1.6,.09,1);for(const a of[-.7,.7])for(const b of[-.4,.4])box_(q,C.wood2,a,.37,b,.09,.74,.09);box_(q,C.lamp,.4,.95,0,.14,.24,.14);box_(q,C.metal,-.3,.87,.15,.25,.09,.25)});
- for(const s of[-1,1])furn(-bx*1.3+s*1.15,back*-.4,.26,.26,.9,20,q=>{box_(q,C.wood,0,.46,0,.5,.07,.5);box_(q,C.wood2,s*.22,.78,0,.07,.62,.5);for(const a of[-.2,.2])for(const b of[-.2,.2])box_(q,C.wood2,a,.22,b,.06,.44,.06)},.15);
+ furn(bx*2.7,back*2.3,.75,.95,.7,90,q=>{if(window.MAPS)return MAPS.brk.bed(q,back);box_(q,C.wood2,0,.3,0,1.5,.3,1.9);box_(q,C.cloth,0,.55,.12,1.4,.2,1.5);box_(q,C.white,0,.58,back*.72,1.1,.2,.4);box_(q,C.wood2,0,.7,back*.95,1.55,.8,.1)});
+ furn(-bx*3.3,back*1.2,.35,.9,2.1,80,q=>{if(window.MAPS){for(let i=0;i<9;i++){r();r()}return MAPS.brk.shelf(q)}for(const y of[.1,.75,1.4,2.05])box_(q,C.wood,0,y,0,.6,.08,1.7);for(const z of[-.85,.85])box_(q,C.wood2,0,1.05,z,.62,2.1,.08);for(let i=0;i<9;i++)box_(q,[C.red,C.white,C.metal][i%3],rr(-.1,.1),[.28,.93,1.58][i%3]+rr(0,.05),-.7+i*.17,.3,.3,.1)},.6);
+ furn(-bx*1.3,back*-.4,.8,.5,.82,50,q=>{if(window.MAPS)return MAPS.brk.table(q);box_(q,C.wood,0,.78,0,1.6,.09,1);for(const a of[-.7,.7])for(const b of[-.4,.4])box_(q,C.wood2,a,.37,b,.09,.74,.09);box_(q,C.lamp,.4,.95,0,.14,.24,.14);box_(q,C.metal,-.3,.87,.15,.25,.09,.25)});
+ for(const s of[-1,1])furn(-bx*1.3+s*1.15,back*-.4,.26,.26,.9,20,q=>{if(window.MAPS)return MAPS.brk.chair(q,s);box_(q,C.wood,0,.46,0,.5,.07,.5);box_(q,C.wood2,s*.22,.78,0,.07,.62,.5);for(const a of[-.2,.2])for(const b of[-.2,.2])box_(q,C.wood2,a,.22,b,.06,.44,.06)},.15);
  // тайник
- const chest=group(cx+bx*.6,cz+back*2.8);box_(chest,C.wood2,0,.28,0,1,.55,.6);const lid=group(0,0,0,chest);lid.position.set(0,.56,-.3);box_(lid,C.wood,0,.08,.3,1.04,.16,.64);box_(chest,C.gold,0,.4,.31,.16,.2,.04);box_(chest,C.gold,0,.57,0,1.02,.04,.62);
+ const chest=group(cx+bx*.6,cz+back*2.8);box_(chest,C.wood2,0,.28,0,1,.55,.6);const lid=group(0,0,0,chest);lid.position.set(0,.56,-.3);box_(lid,C.wood,0,.08,.3,1.04,.16,.64);box_(chest,C.gold,0,.4,.31,.16,.2,.04);box_(chest,C.gold,0,.57,0,1.02,.04,.62);window.MAPS?.chest(chest,lid);
  box_(g,C.lamp,0,H-.04,0,.55,.08,.55);const rug=box_(g,C.cloth,bx*.2,.055,back*.4,2.6,.012,1.8);rug.userData.noflash=true;
  const h={x:cx,z:cz,front,g,walls,roof,cols,door,panes,chest,lid,open:0,looted:false,woke:false,inside:false};houses.push(h);return h}
 
@@ -115,7 +115,7 @@ function tick(dt){if(!S.open)return;const t=S.t,cx=camera.position.x,cz=camera.p
   const inside=Math.abs(dx)<HW-.1&&Math.abs(dz)<HD-.1,atDoor=Math.hypot(dx,pos.z-(h.z+h.front*HD))<2.6;
   h.open+=((atDoor?1:0)-h.open)*Math.min(1,dt*6);h.door.rotation.y=h.front*h.open*1.9;
   h.roof.visible=true;if(inside)S.houseRoom={x:h.x,z:h.z,hx:HW-.45,hz:HD-.45,y0:0,y1:2.82};for(const c of h.cols)c.noCam=inside;
-  for(const w of h.walls){w.q.visible=true}
+  for(const w of h.walls){w.q.visible=true;for(const m of w.q.children)if(m.userData.lining)m.visible=dx*dx+dz*dz<90}
   if(inside&&!h.inside&&!h.woke){h.woke=true;say('Дом. Осмотритесь: тут может быть тайник',2200);if(Math.random()<.3&&foes.length<9){const e=spawn(Math.random()<.5?'zombie':'crawler',[h.x-dx*.6,h.z-h.front*1.6]);e.cd=Math.max(e.cd,1.2);e.bite=1;SFX.growl()}}
   h.inside=inside;
   if(!h.looted&&Math.hypot(pos.x-h.chest.position.x,pos.z-h.chest.position.z)<1.3){h.looted=true;const c=Math.round(rnd(140,70));meta.coins+=c;meta.res.pistol=(meta.res.pistol||0)+8;say(`Тайник: ${c} монет и патроны`,2000);SFX.coin();burst(V(h.chest.position.x,.9,h.chest.position.z),24,0xffd040,4,.09);save()}
