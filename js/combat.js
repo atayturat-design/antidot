@@ -134,3 +134,16 @@ const BTN=['dash','pulse','chain','heal','shadow','domain','rage','gren'];
 for(const id of BTN){const e=document.createElement('button');e.id='ab-'+id;e.className='ab';e.innerHTML='<i></i><span></span><em></em>';e.children[1].textContent=AB[id].n;$('hud').append(e);e.addEventListener('pointerdown',v=>{v.preventDefault();if(!editing)useAb(id)})}
 function hudCombat(){for(const id of BTN){const e=$('ab-'+id),on=id==='gren'||!!meta.ab[id];e.hidden=!on&&!editing;if(!on)continue;const left=Math.max(0,S.cds[id]||0),k=left/cdOf(id);e.children[0].style.setProperty('--k',k.toFixed(3));const t=id==='gren'?String(meta.gren):left>0?String(Math.ceil(left)):'';const em=e.querySelector('em');if(em.textContent!==t)em.textContent=t;e.classList.toggle('wait',left>0||(id==='gren'&&!meta.gren))}
  const w=WPN[S.w];txt('swap',w.melee?w.n:`${w.n} ${S.reloadT>0?'…':(meta.mag[S.w]||0)}/${meta.res[S.w]||0}`);$('swap').hidden=false;txt('coins',String(meta.coins));$('hud').classList.toggle('zone',S.zone>0||S.rage>0)}
+
+// перезапуск CSS-анимации без принудительного пересчёта всей страницы (offsetWidth давал рывки)
+function restart(el,c){el.classList.remove(c);requestAnimationFrame(()=>el.classList.add(c))}
+// прогрев: при входе в уровень один раз рисуем всё скрытое (оружие, кровь, вспышки, модели),
+// чтобы телефон готовил шейдеры не посреди первого выстрела или добивания
+(()=>{let was='';
+function warm(){const tmp=new THREE.Group(),made=[];tmp.add(glow(1,{color:0xffffff,opacity:.01}),glow(1,{color:0xffffff,opacity:.01,fog:true}));
+ for(const k of['zombie','runner','brute']){try{const m=KIND[k]?.make();if(m){tmp.add(m.g);made.push(m.g)}}catch(e){}}
+ scene.add(tmp);const undo=[],lit=o=>{let l=false;o.traverse(q=>{if(q.isLight)l=true});return l};
+ scene.traverse(o=>{if(o.isLight)return;const u=[o,o.visible,o.frustumCulled,o.count,o.geometry?.instanceCount];undo.push(u);if(!o.visible&&!lit(o))o.visible=true;o.frustumCulled=false;
+  if(o.isInstancedMesh&&!o.count)o.count=1;if(o.geometry?.instanceCount===0)o.geometry.instanceCount=1});
+ try{renderer.render(scene,camera)}finally{for(const[o,v,c,n,i]of undo){o.visible=v;o.frustumCulled=c;if(o.isInstancedMesh)o.count=n;if(i!==undefined)o.geometry.instanceCount=i}scene.remove(tmp)}}
+const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);if(S.mode!=='play'||S.fin)return;const k=[S.open?'o':S.ch,S.surv?1:0,store.gfx].join();if(k!==was){was=k;warm()}}})();

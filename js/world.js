@@ -67,7 +67,13 @@ function tree(x,z,s,solid=true){const h=(9+sr()*6)*s,r=.38*s,a=sr()*6;put('trunk
 function rock(x,z,s){put('rock',place(blob,x,s*.18,z,sr()*.4,sr()*6,sr()*.4,s,s*.55,s*.9));SOL.push({x,z,r:s*.85,top:s*.7})}
 function wall(x,z,w,d,h){put('wall',place(cube,x,h/2,z,0,0,0,w,h,d));SOL.push({x,z,hx:w/2,hz:d/2,top:h});const n=w>d;for(let i=0;i<3;i++)put('wall',place(cube,x+(n?(i-1)*w*.3:0),h+.15+i*.08,z+(n?0:(i-1)*d*.3),0,0,0,n?w*.22:d&&w,.4+i*.2,n?d:d*.22))}
 function crate(x,z,s=1.1){put('wood',place(cube,x,s/2,z,0,0,0,s,s,s));for(const k of[-1,1])put('wood',place(cube,x,s/2+k*s*.44,z,0,0,0,s*1.07,s*.12,s*1.07));SOL.push({x,z,hx:s/2,hz:s/2,top:s})}
-const free=(x,z,r)=>SOL.every(o=>o.hx?Math.abs(x-o.x)>o.hx+r||Math.abs(z-o.z)>o.hz+r:Math.hypot(x-o.x,z-o.z)>o.r+r);
+// препятствия разложены по клеткам: при постройке города free() зовётся сотни тысяч раз
+const FG={c:new Map,n:0,last:null};
+const clear1=(o,x,z,r)=>o.hx?Math.abs(x-o.x)>o.hx+r||Math.abs(z-o.z)>o.hz+r:(x-o.x)*(x-o.x)+(z-o.z)*(z-o.z)>(o.r+r)*(o.r+r);
+function free(x,z,r){if(FG.n>SOL.length||FG.n&&SOL[FG.n-1]!==FG.last){FG.c.clear();FG.n=0}
+ for(;FG.n<SOL.length;FG.n++){const o=FG.last=SOL[FG.n],hx=o.hx||o.r,hz=o.hx?o.hz:o.r;for(let i=Math.floor((o.x-hx)/8);i<=Math.floor((o.x+hx)/8);i++)for(let j=Math.floor((o.z-hz)/8);j<=Math.floor((o.z+hz)/8);j++){const k=i*4096+j;let l=FG.c.get(k);if(!l)FG.c.set(k,l=[]);l.push(o)}}
+ for(let i=Math.floor((x-r)/8);i<=Math.floor((x+r)/8);i++)for(let j=Math.floor((z-r)/8);j<=Math.floor((z+r)/8);j++){const l=FG.c.get(i*4096+j);if(l)for(let q=0;q<l.length;q++)if(!clear1(l[q],x,z,r))return false}
+ return true}
 const box=(k,x,y,z,w,h,d,ry=0,rx=0,rz=0)=>put(k,place(cube,x,y,z,rx,ry,rz,w,h,d));
 const cyl=new THREE.CylinderGeometry(1,1,1,14,1),sph=new THREE.SphereGeometry(1,14,9),roof=new THREE.CylinderGeometry(.001,1,1,4,1).rotateY(Math.PI/4);
 const solid=(x,z,hx,hz,top=99)=>SOL.push({x,z,hx,hz,top});

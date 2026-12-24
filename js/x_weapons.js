@@ -3,9 +3,9 @@
 WPN.hammer={n:'Молот',melee:1,dmg:72,rate:.92,range:2.5,arc:2,cost:380};
 WPN.flamer={n:'Огнемёт',dmg:6,rate:.07,mag:60,re:2.1,pack:60,price:40,cost:520};
 WPN.scythe={n:'Коса жнеца',melee:1,dmg:50,rate:.56,range:3.5,arc:2.7};
-window.FORGE={scythe:{d:'Огромный взмах по кругу, убийства лечат. Только из редких материалов',cost:{core:8,soul:10,steel:8},t:900},
- hammer:{d:'Тяжёлый: сбивает с ног и бьёт волной',cost:{scrap:10,part:4,steel:3},t:600},
- flamer:{d:'Жжёт всех перед собой, враги горят',cost:{scrap:8,chem:10,part:3,core:2},t:720}};
+window.FORGE={scythe:{d:'Огромный взмах по кругу, убийства лечат. Только из редких материалов',cost:{core:6,soul:8,steel:6,heart:2},t:900},
+ hammer:{d:'Тяжёлый: сбивает с ног и бьёт волной',cost:{scrap:12,bone:6,steel:3},t:600},
+ flamer:{d:'Жжёт всех перед собой, враги горят',cost:{scrap:8,chem:8,wire:3,venom:4,core:2},t:720}};
 window.FINW={hammer:'axe',scythe:'katana'};
 TIP.hammer=.75;TIP.scythe=1.2;TIP.flamer=.8;
 const c_=a_=>a_.slice();

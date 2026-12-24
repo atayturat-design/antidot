@@ -10,7 +10,7 @@ const tag=document.createElement('div');tag.id='combo';tag.hidden=true;document.
 const dmgPrev=damage;damage=function(e,d,o={}){const was=e.hp;dmgPrev(e,d,o);if(e.hp>=was||e.k.fixed&&e.kind!=='core')return;const p=center(e,new V3);p.x+=rnd(.25,-.25);p.y+=rnd(.3,-.2);p.addScaledVector(camera.position.clone().sub(p).normalize(),.45);
  spark(p,o.crit||o.black?.95:o.melee?.65:.4,o.black?0xff1830:o.crit?0xffd040:0xfff0c0);
  if(was>0&&e.hp<=0){const q=e.m.g.position;for(let i=0;i<(window.BLOOD3?1:6);i++)puff(q.x+rnd(.5,-.5),rnd(.6,.1),q.z+rnd(.5,-.5),rnd(.22,.12),rnd(2.2,.9),rnd(.9,.5));shock(new V3(q.x,.12,q.z),0x6a0410,e.k.big?9:2.6,.4,true);
-  combo=ct>0?combo+1:1;ct=2.6;if(combo>1){tag.hidden=false;tag.innerHTML=`<b>×${combo}</b><small>серия</small>`;tag.classList.remove('pop');tag.offsetWidth;tag.classList.add('pop')}}};
+  combo=ct>0?combo+1:1;ct=2.6;if(combo>1){tag.hidden=false;tag.innerHTML=`<b>×${combo}</b><small>серия</small>`;restart(tag,'pop')}}};
 const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);
  for(const q of sparks)if(q.m.visible){q.t+=dt;const k=q.t/q.d;q.m.scale.setScalar(q.s*(.35+k));q.m.material.opacity=1-k*k;if(k>=1)q.m.visible=false}
  for(const q of smoke)if(q.m.visible){q.t+=dt;const k=q.t/q.d;q.m.position.y+=q.v*dt;q.m.scale.setScalar(q.s*(1+k*.9));q.m.material.opacity=.45*(1-k);q.m.rotation.y+=dt*2;if(k>=1)q.m.visible=false}

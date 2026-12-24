@@ -75,7 +75,7 @@ function castCamera(){const t=DCAST-S.castT,f=Math.sin(S.cast0),g=Math.cos(S.cas
 // ================= ЧЁРНАЯ МОЛНИЯ =================
 const bfBase=blackFlash;blackFlash=function(p){bfBase(p);const c=p.c.clone();S.stop=.14;S.slow=.7;
  const d=new V3(Math.sin(S.face),0,Math.cos(S.face));for(const e of[...foes,...dying]){const q=e.m.g.position.distanceTo(c);if(q<4.5&&!e.k.big&&!e.k.fixed){const v=e===p.e?17:8;const away=e===p.e?d:e.m.g.position.clone().sub(c).setY(0).normalize();e.kb={x:away.x*v,z:away.z*v}}}
- const x=$('bfx');x.querySelector('small').textContent=S.chainBF>1?'×'+S.chainBF:'';x.classList.remove('go');x.offsetWidth;x.classList.add('go');$('msg').style.opacity=0};
+ const x=$('bfx');x.querySelector('small').textContent=S.chainBF>1?'×'+S.chainBF:'';restart(x,'go');$('msg').style.opacity=0};
 // ================= ОТРЫВ КОНЕЧНОСТЕЙ =================
 const limbsOff=[];
 function stump(par,x,y,z,len){mk(par,ball,M.gore,x,y,z,.075);mk(par,limb,M.bone,x,y-len,z,.024,.11,.024)}

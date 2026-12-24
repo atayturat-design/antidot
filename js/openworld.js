@@ -427,7 +427,9 @@ function edge(side,g,lo,hi){const X_=BOUNDS.x+6,Zb=BOUNDS.z1+6;
 
 function buildWorld(){seed=137;begin({...BOUNDS});groups=[];window.OWBREAK?.begin();
  W={k:'city',cfg:{sky:'city',part:'ash',fogp:.05,birds:8,crows:5,rats:6,stars:.5,clouds:.45},y:.02,lamps:[],fire:[],smoke:[],spark:[],eyes:[],drip:[],steam:[]};
- const chunk=(x0,x1,z0,z1,fn,always)=>{const g=new THREE.Group();levelG.add(g);fn(g);finish(g);mergeQuads(g);groups.push({g,x0,x1,z0,z1,always})};
+ const chunk=(x0,x1,z0,z1,fn,always)=>{const g=new THREE.Group();levelG.add(g);fn(g);finish(g);mergeQuads(g);
+  // спрятанный район не пересчитываем каждый кадр
+  if(!always)g.updateMatrixWorld=function(f){if(this.visible)THREE.Object3D.prototype.updateMatrixWorld.call(this,f)};groups.push({g,x0,x1,z0,z1,always})};
  chunk(0,0,0,0,streets,true);
  for(const d of D)chunk(d.x0,d.x1,d.z0,d.z1,g=>{BUILD[d.id](g);litterField(g,d,70);if(!unlocked(d))cordon(g,d);else if(d.id!=='hub')campfire(g,CAMPS.find(c=>c.id===d.id))});
  campfire(levelG,CAMPS.find(c=>c.id==='hub'));finish(levelG);
@@ -625,7 +627,10 @@ function goalTarget(){const o=data();if(o.way)return{p:o.way,way:1};
  let best=null,bd=1e9;for(const id in NPC)if(markOf(id)==='!'){const p=npcPos(id),v=Math.hypot(p[0]-pos.x,p[1]-pos.z);if(v<bd){bd=v;best=p}}return best&&{p:best,free:1}}
 
 function arrow(x,px,py,yaw,s){const an=Math.atan2(Math.cos(yaw),Math.sin(yaw));x.save();x.translate(px,py);x.rotate(an);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(s,0);x.lineTo(-s*.7,s*.65);x.lineTo(-s*.3,0);x.lineTo(-s*.7,-s*.65);x.closePath();x.stroke();x.fill();x.restore()}
-function icon(x,px,py,ch,col,s){x.font=`900 ${s}px Rubik,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=s*.22;x.strokeStyle='#000';x.strokeText(ch,px,py);x.fillStyle=col;x.fillText(ch,px,py)}
+// значки карты рисуем один раз и дальше копируем: обводка текста каждый раз дорогая
+const ICONS=new Map;
+function icon(x,px,py,ch,col,s){const k=ch+col+s;let c=ICONS.get(k);if(!c){c=document.createElement('canvas');c.width=c.height=Math.ceil(s*2);const q=c.getContext('2d');q.font=`900 ${s}px Rubik,sans-serif`;q.textAlign='center';q.textBaseline='middle';q.lineWidth=s*.22;q.strokeStyle='#000';q.strokeText(ch,c.width/2,c.height/2);q.fillStyle=col;q.fillText(ch,c.width/2,c.height/2);if(document.fonts?.check(`900 12px Rubik`)!==false)ICONS.set(k,c)}
+ x.drawImage(c,px-c.width/2,py-c.height/2)}
 function diamond(x,px,py,s,col='#ffd21f'){x.save();x.translate(px,py);x.rotate(Math.PI/4);x.fillStyle=col;x.strokeStyle='#000';x.lineWidth=2;x.fillRect(-s/2,-s/2,s,s);x.strokeRect(-s/2,-s/2,s,s);x.restore()}
 const dot=(x,px,py,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,TAU);x.fill()};
 // общие значки для обеих карт; P переводит мир в холст, k — масштаб значков
@@ -720,7 +725,9 @@ function start(at){audio();SFX.jump();if(Cine.on){Cine.done=null;Cine.stop()}
  drawStatic();placeCaches();syncQuests();campTick();NAV.flow(pos.x,pos.z);
  if(!meta.own.pistol)meta.own.pistol=1;if(!(meta.res.pistol>0)&&!(meta.mag.pistol>0)){meta.mag.pistol=8;meta.res.pistol=16}else if((meta.res.pistol||0)+(meta.mag.pistol||0)<8)meta.res.pistol=16;
  chatQ.length=0;chatT=0;$('chat').hidden=true;resize();setMode('play');Music.play('tense');say('Открытый мир',2000);
- const o=data();if(!o.intro&&!hc){o.intro=1;chat([['H','Город большой. Если кто-то ещё жив — они наверху, на карте их не пропустить.'],['V','Жёлтый знак — человек с просьбой. Нажмите на мини-карту, чтобы открыть всю.']])}save();X.started?.()}
+ const o=data();if(!o.intro&&!hc){o.intro=1;chat([['H','Город большой. Если кто-то ещё жив — они наверху, на карте их не пропустить.'],['V','Жёлтый знак — человек с просьбой. Нажмите на мини-карту, чтобы открыть всю.']])}save();X.started?.();
+ // шейдеры готовим сразу, под экраном загрузки, чтобы не было рывков в пути
+ renderer.compile(scene,camera)}
 openBtn.onclick=()=>start();
 function cleanup(){S.open=false;S.ow=null;document.body.classList.remove('owmode');for(const id in actors)actors[id].g.visible=false;for(const id in icons)icons[id].visible=false;
  for(const m of marks)removeObj(m.g);marks=[];for(const c of caches)removeObj(c.g);caches=[];if(def)removeObj(def.g);def=null;esc=null;boss={};groups=[];goal=null;dlg.hidden=bigm.hidden=true;

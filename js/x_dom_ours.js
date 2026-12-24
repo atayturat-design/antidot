@@ -187,3 +187,22 @@ const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);tick(Math.min(.05,S.stop>0?dt
 const clearPrev=resetCombat;resetCombat=function(){stopFx();stopDec();if(swapped){sig(base);swapped=false}clearPrev()};
 window.DOMOURS={K,get cur(){return cur},get dec(){return dk}};
 })();
+
+// Прогрев шейдеров: без него первое раскрытие территории замирает на доли секунды (а то и дольше).
+// Материалы не удаляются — иначе движок выбросил бы готовые программы вместе с территорией.
+(()=>{
+const geo=new THREE.BoxGeometry(.001,.001,.001);geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*3).fill(1),3));
+const tex=new THREE.CanvasTexture(Object.assign(document.createElement('canvas'),{width:2,height:2}));
+const B=o=>new THREE.MeshBasicMaterial(o),T=o=>new THREE.MeshToonMaterial(o),g=new THREE.Group();
+const add=(m,inst,col)=>{const q=inst?new THREE.InstancedMesh(geo,m,1):new THREE.Mesh(geo,m);if(inst){q.setMatrixAt(0,new THREE.Matrix4);if(col)q.setColorAt(0,new THREE.Color)}q.frustumCulled=false;g.add(q)};
+add(B({vertexColors:true,side:THREE.DoubleSide,fog:false}),1);
+add(T({vertexColors:true,side:THREE.DoubleSide}),1);
+add(B({map:tex,side:THREE.BackSide,transparent:true,fog:false}));
+add(B({side:THREE.DoubleSide,transparent:true,fog:false}),1,1);
+add(B({}));add(T({}));add(mat(0x808080,.45,{vertexColors:true}));
+const pts=new THREE.Points(geo,new THREE.PointsMaterial({transparent:true,fog:false}));pts.frustumCulled=false;g.add(pts);
+let done=false;
+function warm(){if(done)return;done=true;camera.getWorldDirection(g.position).multiplyScalar(3).add(camera.position);scene.add(g);renderer.compile(scene,camera);renderer.render(scene,camera);scene.remove(g)}
+const chPrev=chapter;chapter=function(...a){const r=chPrev(...a);warm();return r};
+const updPrev=update;update=function(dt){updPrev(dt);if(!done&&S.mode==='play')warm()};
+})();
