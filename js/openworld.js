@@ -1,6 +1,6 @@
 // Открытый мир: город из двадцати пяти районов, мини-карта и большая карта, жители с заданиями, боссы, припасы.
 // Всё живёт под флагом S.open, прогресс лежит в meta.ow. Сюжет внутри мира подключает openstory.js через OPENW.x.
-const OPENW={x:{}};
+const OPENW={x:{}};window.OPENW=OPENW;
 (()=>{
 const HP_=Math.PI/2,TAU=Math.PI*2;
 const HUB=[0,-3],SPAWN=[0,9],SAFE=17;
