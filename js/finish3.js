@@ -10,7 +10,7 @@ const S_=(t,o={})=>({t,u:0,h:0,d:[0,0,1],s:null,L:.45,in:.07,hold:.03,out:.11,..
 function aim(f,h,t,q){let w=0,m=null;for(const k of q){const v=t<k.t-k.in?0:t<k.t?sm01((t-k.t+k.in)/k.in):t<k.t+k.hold?1:1-sm01((t-k.t-k.hold)/k.out);if(v>w){w=v;m=k}}
  const e=f.e,j=e.m.j;if(!m||!j)return;hero.g.updateMatrixWorld(true);e.m.g.updateMatrixWorld(true);
  HX.set(Math.cos(S.face),0,-Math.sin(S.face));const hz=Z.set(Math.sin(S.face),0,Math.cos(S.face));
- (j.chest||j.hips).getWorldPosition(TG);TG.y+=.26+m.h;TG.addScaledVector(HX,m.u);
+ if(m.p)m.p(f,TG);else{(j.chest||j.hips).getWorldPosition(TG);TG.y+=.26+m.h}TG.addScaledVector(HX,m.u);
  const s=m.s||[0,-1];SW_.copy(HX).multiplyScalar(s[0]);SW_.y+=s[1];if(m.s)TG.addScaledVector(SW_,clamp((t-m.t)*3.5,-.22,.22));
  if(m.L){GR.copy(TG).addScaledVector(HX,-m.d[0]*m.L).addScaledVector(hz,-m.d[2]*m.L);GR.y-=m.d[1]*m.L;h.t.worldToLocal(GR);h.wp.position.lerp(GR,w);ik(h.arm[0],h.wp.position.x,h.wp.position.y,h.wp.position.z,-1);h.wp.position.copy(h.arm[0].h.position)}
  h.t.worldToLocal(TG);h.t.getWorldQuaternion(QT).invert();SW_.applyQuaternion(QT);
@@ -44,11 +44,11 @@ window.FIN3={tune,S_,arc,aim,plant};
 add('Швейная машинка','knife',1.45,[[0,H*.9,3.1,1.4,.98,48],[.5,-H*.8,2.9,1.7,.98,52],[1.0,H*.75,3.1,1,.98,54],[1.45,H,4,1.1,.98,46]],
  [...[0,1,2,3,4,5].map(i=>[.25+i*.13,f=>{const c=chest(f);c.y+=rnd(.35,-.35);bolt(new V3(pos.x,c.y,pos.z),c.clone().addScaledVector(fwd(f),.5),boltBlue,.025,.1,.02);hit(f,.6,fwd(f));SFX.slash()}]),slashEv(1.12,.2,1.2,1.6),kill(1.45,{cuts:[0],rip:['head'],melee:'knife'})],()=>[0,.78],
  [P(0),...[0,1,2,3,4,5].flatMap(i=>[P(.19+i*.13,{w:[-.28,.3+i%2*.15,.12],r:[0,0,0],o:[.12,.45,.5],t:[.1,-.4,0],y:-.1,l:[-.7,.8,.5,.4]}),P(.25+i*.13,{w:[-.04,.32+i%2*.15,.64],r:[0,0,0],o:[.12,.45,.45],t:[.2,.35,0],y:-.12,l:[-.7,.8,.5,.4]})]),P(1.02,{w:[-.5,.55,.2],r:[0,-1.6,-1.4],o:[.15,.45,.45],t:[0,-.8,0]}),P(1.16,{w:[.3,.5,.45],r:[0,1.5,-1.4],o:[.3,.2,.1],t:[.1,.9,0]}),P(1.4,{w:[.15,.6,.3],r:[1.5,0,0],t:[-.1,.3,0]}),P(1.5,{w:[-.04,.45,.62],r:[0,0,0],t:[.3,.2,0],y:-.2}),P(1.9,{w:[-.35,.05,.1],r:[.6,0,0],t:[0,-.3,0]})]);
-tune({hits:[...[-.08,.1,-.16,.06,-.1,.14].map((h,i)=>S_(.25+i*.13,{h,u:i%2?.05:-.05,in:.05,hold:.02,out:.05,L:.42})),S_(1.12,{h:.24,d:[.5,0,.85],s:[1,0],L:.36}),S_(1.45,{h:-.04,d:[0,.25,.97],L:.4,in:.1,hold:.1,out:.2})]});
+tune({hits:[...[-.08,.1,-.16,.06,-.1,.14].map((h,i)=>S_(.25+i*.13,{h,u:i%2?.05:-.05,in:.05,hold:.02,out:.05,L:.50})),S_(1.12,{h:.24,d:[.5,0,.85],s:[1,0],L:.44}),S_(1.45,{h:-.04,d:[0,.25,.97],L:.48,in:.1,hold:.1,out:.2})]});
 add('Со спины','knife',1.35,[[0,H,4,1.5,.9,48],[.45,H*1.2,3.2,1.6,.98,50],[.95,H*.8,3,2.1,.85,54],[1.35,H,4.4,.9,.8,46]],
  [[.22,f=>{const smoke_=()=>{for(let i=0;i<4;i++)burst(a.set(pos.x,.4+i*.4,pos.z),10,0x08040c,3,.14)};smoke_();pos.set(f.base.x+f.ux*.74,pos.y,f.base.z+f.uz*.74);collide(pos,.38);hero.g.position.copy(pos);smoke_();SFX.zap();speed(1)}],blow(.6,1,f=>new V3(0,-1,0)),[.62,f=>{rip(f.e,'s1',side(f,-1))}],slashEv(.95,1.5,1.1,1.8),kill(1.35,{cuts:[1.55],rip:['head','s0'],melee:'knife',pw:2})],t=>t<.22?[0,1.2]:[PI_,.74],
  [P(0),P(.2,{t:[.6,0,0],y:-.45,l:[-1,1.7,.4,1.4],w:[-.3,.15,.2]}),P(.42,{t:[.2,-.3,0],w:[-.3,.3,.15],o:[.15,.4,.4],l:[-.4,.5,.2,.3]}),P(.6,{t:[.35,0,0],y:-.25,w:[-.2,.1,.5],r:[.6,0,0],o:[.15,.55,.45],l:[-1.3,1,.4,.6]}),P(.82,{t:[-.4,0,0],y:.1,w:[-.1,.95,.15],r:[1.6,0,0],o:[.1,.55,.5]}),P(.96,{t:[.6,0,0],y:-.3,w:[-.05,.35,.55],r:[1.9,0,0],o:[.15,.5,.45],l:[-.9,1.3,.5,.9]}),P(1.2,{t:[.2,0,0],y:-.25,w:[-.05,.5,.5],r:[1.9,0,0],o:[.15,.55,.45]}),P(1.36,{t:[.15,.6,0],w:[-.45,.55,.25],r:[0,-1.5,-1.4],o:[.2,.5,.4]}),P(1.9,{t:[0,-.2,0],w:[-.3,.05,.1],r:[.5,0,0]})],(f,t)=>kneel(f,sm01((t-.6)/.18)));
-tune({hits:[S_(.6,{h:-.55,u:-.08,d:[0,-.35,.94],L:.4}),S_(.95,{h:.3,d:[0,-.8,.6],L:.36,in:.1,hold:.14}),S_(1.35,{h:.34,d:[-.5,0,.86],s:[-1,0],L:.34})]});
+tune({hits:[S_(.6,{h:-.55,u:-.08,d:[0,-.35,.94],L:.48}),S_(.95,{h:.3,d:[0,-.8,.6],L:.44,in:.1,hold:.14}),S_(1.35,{h:.34,d:[-.5,0,.86],s:[-1,0],L:.42})]});
 
 // ---- катана ----
 add('Восходящий дракон','katana',1.55,[[0,H*.9,3.4,.7,1.3,54],[.55,H*.55,5,1,2,56],[1.15,-H*.95,4.4,2.4,1.5,54],[1.55,H*.9,5.4,.8,.8,58]],
