@@ -418,6 +418,8 @@ function buildWorld(){seed=137;begin({...BOUNDS});groups=[];
  campfire(levelG,CAMPS.find(c=>c.id==='hub'));finish(levelG);
  campPos=CAMPS.filter(c=>unlocked(DIST[c.id]));
  X.build?.(chunk);
+ if(window.OWDETAIL){const avoid=[[HUB[0],HUB[1],SAFE],[SPAWN[0],SPAWN[1],6],...CAMPS.map(c=>[c.at[0],c.at[1],7]),...Object.values(NPC).map(n=>[n.at[0],n.at[1],4]),...Object.values(BOSSES).map(b=>[b.at[0],b.at[1],11])];
+  for(const d of D)chunk(d.x0,d.x1,d.z0,d.z1,()=>OWDETAIL(d,avoid));for(let i=groups.length-D.length;i<groups.length;i++)groups[i].far=32}
  const X_=BOUNDS.x,Zb=BOUNDS.z1,dx=X_*2/5,dz=(Zb*2+16)/5;
  for(let i=0;i<5;i++){const z=-Zb-8+i*dz,x=-X_+i*dx;chunk(-X_-12,-X_-2,z,z+dz,g=>edge(0,g,z,z+dz));chunk(X_+2,X_+12,z,z+dz,g=>edge(1,g,z,z+dz));chunk(x,x+dx,-Zb-10,-Zb-2,g=>edge(2,g,x,x+dx));chunk(x,x+dx,Zb+2,Zb+60,g=>edge(3,g,x,x+dx))}
  levelG.userData.w2=W;
@@ -795,7 +797,7 @@ const v=new V3;
 function tag(el,x,y,z,name,hp){v.set(x,y,z).project(camera);const on=S.mode==='play'&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1;el.style.display=on?'block':'none';if(!on)return;
  el.style.transform=`translate(${(v.x*.5+.5)*innerWidth|0}px,${(.5-v.y*.5)*innerHeight|0}px)`;if(el.firstChild.textContent!==name)el.firstChild.textContent=name;if(hp!==undefined)el.querySelector('u').style.width=Math.max(0,hp)+'%'}
 function worldTick(dt){const c=camera.position,t=performance.now()/1000;
- for(const q of groups){if(q.always)continue;const dx=Math.max(q.x0-c.x,0,c.x-q.x1),dz=Math.max(q.z0-c.z,0,c.z-q.z1);q.g.visible=dx*dx+dz*dz<52*52}
+ for(const q of groups){if(q.always)continue;const dx=Math.max(q.x0-c.x,0,c.x-q.x1),dz=Math.max(q.z0-c.z,0,c.z-q.z1);q.g.visible=dx*dx+dz*dz<(q.far||52)**2}
  for(const b of barrels)b.g.visible=b.on&&Math.abs(b.x-c.x)<55&&Math.abs(b.z-c.z)<55;
  for(const x of caches)x.g.visible=Math.abs(x.x-c.x)<45&&Math.abs(x.z-c.z)<45;
  trader.visible=Math.hypot(trader.position.x-c.x,trader.position.z-c.z)<45;

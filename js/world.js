@@ -64,7 +64,7 @@ function tree(x,z,s,solid=true){const h=(9+sr()*6)*s,r=.38*s,a=sr()*6;put('trunk
  for(let i=0;i<5;i++){const y=h*(.4+i*.13),b=a+i*2.4,l=(2.6-i*.25)*s,t=.95;put('trunk',place(limb,x+Math.sin(b)*Math.sin(t)*l/2,y+Math.cos(t)*l/2,z+Math.cos(b)*Math.sin(t)*l/2,t,b,0,.12*s,l,.12*s));
   if(i>1)put('leaf',place(blob,x+Math.sin(b)*l*.8,y+l*.65,z+Math.cos(b)*l*.8,sr(),sr(),0,1.5*s,.9*s,1.5*s))}
  if(solid)SOL.push({x,z,r:r*1.05,top:99})}
-function rock(x,z,s){put('rock',place(blob,x,s*.3,z,sr(),sr()*6,sr(),s,s*.8,s*.9));SOL.push({x,z,r:s*.85,top:s*.95})}
+function rock(x,z,s){put('rock',place(blob,x,s*.18,z,sr()*.4,sr()*6,sr()*.4,s,s*.55,s*.9));SOL.push({x,z,r:s*.85,top:s*.7})}
 function wall(x,z,w,d,h){put('wall',place(cube,x,h/2,z,0,0,0,w,h,d));SOL.push({x,z,hx:w/2,hz:d/2,top:h});const n=w>d;for(let i=0;i<3;i++)put('wall',place(cube,x+(n?(i-1)*w*.3:0),h+.15+i*.08,z+(n?0:(i-1)*d*.3),0,0,0,n?w*.22:d&&w,.4+i*.2,n?d:d*.22))}
 function crate(x,z,s=1.1){put('wood',place(cube,x,s/2,z,0,0,0,s,s,s));for(const k of[-1,1])put('wood',place(cube,x,s/2+k*s*.44,z,0,0,0,s*1.07,s*.12,s*1.07));SOL.push({x,z,hx:s/2,hz:s/2,top:s})}
 const free=(x,z,r)=>SOL.every(o=>o.hx?Math.abs(x-o.x)>o.hx+r||Math.abs(z-o.z)>o.hz+r:Math.hypot(x-o.x,z-o.z)>o.r+r);
