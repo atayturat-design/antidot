@@ -133,7 +133,7 @@ body.lite #goods>button{box-shadow:none}
 const style=document.createElement('style');style.id='ui2css';style.textContent=css;document.head.append(style);
 const E=(tag,id,html,par=document.body)=>{const e=document.createElement(tag);if(id)e.id=id;if(html)e.innerHTML=html;par.append(e);return e};
 const play=()=>S.mode==='play';
-const anim=(e,k,o)=>{e.getAnimations?.().forEach(a_=>a_.cancel());return e.animate(k,o)};
+const anim=(e,k,o)=>{e._a?.cancel();return e._a=e.animate?.(k,o)};
 
 // ================= ЭЛЕМЕНТЫ =================
 const hud_=$('hud');

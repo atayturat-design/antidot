@@ -40,7 +40,7 @@ const inB=(x,z,m=4)=>Math.abs(x)<L.x-m&&z>L.z0+m&&z<L.z1-m;
 const calm=(x,z)=>inB(x,z)&&OPENW.unlocked(OPENW.distAt(x,z))&&Math.hypot(x,z+3)>27&&OPENW.campPos().every(c=>Math.hypot(c.x-x,c.z-z)>13)&&!window.OWROOMS?.inside(x,z);
 function spotAround(min,max,rad){for(let i=0;i<60;i++){const a=rnd(TAU),r=rnd(max,min),x=pos.x+Math.sin(a)*r,z=pos.z+Math.cos(a)*r;if(calm(x,z)&&free(x,z,rad))return[x,z]}return null}
 // заражённые события: общий потолок тот же, дальние уступают место
-function send(ev,cx,cz,n,max=3){const far=foes.filter(e=>ordinary(e)&&!ev.foes.includes(e)&&e.m.g.position.distanceTo(pos)>20);
+function send(ev,cx,cz,n,max=3){const quest=window.MYSTERY?.state.q?.foes;const far=foes.filter(e=>ordinary(e)&&!ev.foes.includes(e)&&!e.wanted&&!e.golden&&!quest?.includes(e)&&e.m.g.position.distanceTo(pos)>20);
  while(far.length&&foes.filter(ordinary).length+n>max){const e=far.pop();foes.splice(foes.indexOf(e),1);scene.remove(e.m.g)}
  const room_=Math.min(n,max-foes.filter(ordinary).length);let k=0;const dn=OPENW.distAt(cx,cz),lvl=Math.max(1,dn.dg);
  for(let i=0;i<40&&k<room_;i++){const a=rnd(TAU),r=rnd(10,6),x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;
@@ -118,7 +118,7 @@ function finish(){const ev=E.ev;if(!ev)return;E.ev=null;E.wait=rnd(220,150);
  beam.visible=panel.visible=truck.visible=false;if(hero_)hero_.g.visible=false;if(ev.id==='dark'||ev.id==='siren')dark(false);bar.style.display='none'}
 function start(id){if(E.ev||!S.open)return false;const ev={id,foes:[],x:0,z:0};if(!EV[id].start(ev))return false;E.ev=ev;if(ev.id==='cry'){const a=survivor();if(a.g.parent!==scene)scene.add(a.g)}return true}
 // идёт задание на ходу, сброс, территория или герой в доме — не мешаем
-const busy=()=>OPENW.def()?.on||OPENW.esc()||window.OWDROP?.state.on||S.domain>0||S.clash||S.dom2||S.fin||room()||(S.by||0)>.5||foes.some(e=>!ordinary(e)&&!e.k.fixed);
+const busy=()=>window.MYSTERY?.state.q||window.MYSTERY?.state.gold||window.MYSTERY?.state.star||OPENW.def()?.on||OPENW.esc()||window.OWDROP?.state.on||S.domain>0||S.clash||S.dom2||S.fin||room()||(S.by||0)>.5||foes.some(e=>!ordinary(e)&&!e.k.fixed);
 function quietSpot(){const g=OPENW.goal(),d=OPENW.def();return Math.hypot(pos.x,pos.z+3)>24&&!(g&&dist(g.p[0],g.p[1])<22)&&!(d&&dist(d.x,d.z)<40)}
 function tick(dt){const ev=E.ev;
  if(!ev){if(busy()||!quietSpot()||(E.wait-=dt)>0)return;
@@ -135,7 +135,11 @@ function tick(dt){const ev=E.ev;
   arrow.style.transform=`rotate(${Math.round(Math.atan2(dz*fx-dx*fz,dx*fx+dz*fz)*57.3)}deg)`;if(label.textContent!==text)label.textContent=text}
  beamM.opacity=.2+Math.sin(S.t*5)*.08}
 
-const updPrev=update;update=function(dt){updPrev(dt);if(S.open&&S.mode==='play')tick(dt)};
+// новый район на своих ногах — маленькая находка разведчика, один раз на район
+let seenT=4;
+function explore(dt){if((seenT-=dt)>0)return;seenT=1.5;if(E.ev||busy()||S.horde||window.XNET?.N.on)return;const d=OPENW.distAt(pos.x,pos.z),o=OPENW.data(),v=o.visited||(o.visited={});if(!d?.id||v[d.id])return;
+ v[d.id]=1;if(Object.keys(v).length<2){save();return}const part=Math.random()<.5?'scrap':'chem';coins(40);window.CRAFT?.give(part,2);seenT=6;say(`Разведан район: ${d.n}. +40 монет и припасы`,2600);SFX.pick();save()}
+const updPrev=update;update=function(dt){updPrev(dt);if(S.open&&S.mode==='play'){tick(dt);explore(dt)}};
 const clearPrev=resetCombat;resetCombat=function(){clearPrev();finish();E.wait=rnd(110,80)};
 // в меню, на карте и в разговоре слой и строка спрятаны
 let hidden=false;

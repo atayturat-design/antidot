@@ -54,8 +54,8 @@ const stains=Array.from({length:6},()=>{const c=document.createElement('canvas')
 const spots=Array.from({length:14},()=>{const e=document.createElement('i');box.appendChild(e);return e});let spi=0;
 function lens(n,big=1){for(let i=0;i<n;i++){const e=spots[spi++%spots.length],s=rnd(34,14)*big,edge=Math.random();e.style.width=e.style.height=s+'vmin';
  e.style.left=(edge<.4?rnd(16,-10):edge<.8?rnd(92,68):rnd(80,10))+'%';e.style.top=(edge<.8?rnd(76,-6):Math.random()<.5?rnd(8,-8):rnd(80,62))+'%';e.style.backgroundImage=stains[rnd(6)|0];
- const r=rnd(50,-50);e.getAnimations().forEach(a_=>a_.cancel());e.animate([{opacity:0,transform:`scale(.55) rotate(${r}deg)`},{opacity:.93,transform:`scale(1) rotate(${r}deg)`,offset:.04},{opacity:.82,transform:`translateY(2vh) scale(1) rotate(${r}deg)`,offset:.6},{opacity:0,transform:`translateY(9vh) scale(1,1.14) rotate(${r}deg)`}],{duration:rnd(3000,1900),easing:'ease-out'})}}
-function flashRed(k=1){red.getAnimations().forEach(a_=>a_.cancel());red.animate([{opacity:.6*k},{opacity:0}],{duration:300,easing:'cubic-bezier(.3,0,.8,1)'})}
+ const r=rnd(50,-50);e._a?.cancel();e._a=e.animate([{opacity:0,transform:`scale(.55) rotate(${r}deg)`},{opacity:.93,transform:`scale(1) rotate(${r}deg)`,offset:.04},{opacity:.82,transform:`translateY(2vh) scale(1) rotate(${r}deg)`,offset:.6},{opacity:0,transform:`translateY(9vh) scale(1,1.14) rotate(${r}deg)`}],{duration:rnd(3000,1900),easing:'ease-out'})}}
+function flashRed(k=1){red._a?.cancel();red._a=red.animate([{opacity:.6*k},{opacity:0}],{duration:300,easing:'cubic-bezier(.3,0,.8,1)'})}
 function punch(k=1){const c=$('c');c.animate([{transform:`scale(${1+.09*k}) rotate(${rnd(1.6,-1.6)*k}deg)`},{transform:`scale(${1-.012*k}) translate(${rnd(10,-10)*k}px,${rnd(8,-8)*k}px)`,offset:.3},{transform:'none'}],{duration:260})}
 
 // ================= ЗВУК =================

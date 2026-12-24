@@ -34,14 +34,14 @@ const comp=sm({t:{value:null},a:{value:null},b:{value:null},T:{value:0},z:{value
 float lz(vec2 p){return nf.x*nf.y/(nf.y-texture2D(z,p).r*(nf.y-nf.x));}
 float n(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 q=v-.5;float r=dot(q,q);
- vec3 c;c.r=texture2D(t,v+q*r*.006).r;c.g=texture2D(t,v).g;c.b=texture2D(t,v-q*r*.006).b;
+ vec3 c;c.r=texture2D(t,v+q*r*.002).r;c.g=texture2D(t,v).g;c.b=texture2D(t,v-q*r*.002).b;
  // резкость и чёрный контур по перепадам глубины — «нарисованный» вид
  vec2 ox=vec2(px.x*1.25,0.),oy=vec2(0.,px.y*1.25);
  c+=clamp(c-(texture2D(t,v+ox).rgb+texture2D(t,v-ox).rgb+texture2D(t,v+oy).rgb+texture2D(t,v-oy).rgb)*.25,-.08,.08)*.7;
  if(ink>0.){float m=lz(v),l1=lz(v-ox),r1=lz(v+ox),u1=lz(v+oy),d1=lz(v-oy);
   float e=max(abs(l1+r1-2.*m),abs(u1+d1-2.*m))/m;
   c*=1.-smoothstep(.022,.075,e)*(1.-smoothstep(22.,45.,m))*.9*ink;}
- c+=(texture2D(a,v).rgb*.55+texture2D(b,v).rgb*.8)*bl;
+ c+=(texture2D(a,v).rgb*.55+texture2D(b,v).rgb*.55)*bl;
  c*=1.1;c+=.008;
  float l=dot(c,vec3(.299,.587,.114));
  c+=vec3(-.018,.004,.03)*(1.-smoothstep(0.,.45,l))+vec3(.045,.012,-.03)*smoothstep(.45,1.,l); // холодные тени, тёплый свет

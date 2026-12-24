@@ -155,6 +155,7 @@ const dmgPrev=damage;damage=function(e,d,o={}){
 const hurtPrev=hurt;hurt=function(d){hurtPrev(d)};
 const firePrev=fire;fire=function(t){const c0=S.cool,w=S.w;firePrev(t);if(off()||!(S.cool>c0))return;
  if(!WPN[w].melee)noise(pos.x,pos.z,w==='shotgun'?30:w==='rifle'?24:21);else noise(pos.x,pos.z,3)};
+window.NOISE=noise;
 const explodePrev=explode;explode=function(p,r,d,own){noise(p.x,p.z,34);explodePrev(p,r,d,own)};
 
 // ---------- обход с боков ----------

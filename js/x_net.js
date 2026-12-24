@@ -3,7 +3,7 @@
 (()=>{
 if(!window.Peer||!window.OPENW)return;
 const PRE='antidot-onl1-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LEN=5,WIN=5,HPD=100;
-const HURT={pistol:14,rifle:9,shotgun:40,knife:18,katana:30,axe:40,gren:55,pulse:22,flash:35,chain:18,clone:5,beast:6};
+const HURT={pistol:14,rifle:9,shotgun:40,knife:18,katana:30,axe:40,hammer:46,scythe:40,flamer:3,gren:55,pulse:22,flash:35,chain:18,clone:5,beast:6};
 // что чужая территория делает с тем, кто внутри: урон в секунду, замедление, заморозка (с), перевёрнутый джойстик, лечение хозяина
 const DOM={stop:{freeze:2.5},blood:{dps:5,heal:1,t:'Кровь пьёт вас'},puppet:{dps:3,flip:1,t:'Управление перевёрнуто'},mirror:{dps:4,slow:.55,t:'Вы замедлены'},
  shrine:{dps:6,t:'Вас режет'},future:{dps:4,slow:.7,t:'Вас видят наперёд'},shadows:{dps:4,slow:.5,t:'Тени держат за ноги'},grave:{dps:3,slow:.35,t:'Ноги вязнут'}};
@@ -20,15 +20,23 @@ const tag=document.createElement('div');tag.id='xn-tag';tag.hidden=true;document
 function avatarOn(){if(!avatar){avatar=makeHero();avatar.fl.visible=false;const l=glow(.9,{color:0x60c8ff,opacity:.7});l.position.y=2.15;l.userData.noflash=true;avatar.g.add(l)}if(avatar.g.parent!==scene)scene.add(avatar.g);return avatar}
 function avatarOff(){if(avatar)scene.remove(avatar.g);tag.hidden=true}
 const va=new V3,vb=new V3;
+// у напарника облик тоже шевелится: крутится, парит, мерцает
+function skinMove(h){const t=performance.now()*.001;for(const q of h.skinfx||[]){const l=q.userData.live;if(!l)continue;
+  if(l.orbit!==undefined){const k=l.k+t*l.v;if(l.wheel){q.position.set(Math.cos(k)*l.orbit,l.cy+Math.sin(k)*l.orbit,l.z);q.rotation.z=k-1.57}else{q.position.x=Math.cos(k)*l.orbit;q.position.z=Math.sin(k)*l.orbit;if(l.cy!==undefined)q.position.y=l.cy+Math.sin(t*3+l.ph)*.05}}
+  else if(l.float)q.position.y=l.y+((t*l.v+l.ph)%1)*l.float;
+  else if(l.blink)q.scale.copy(l.s).multiplyScalar(.75+.35*Math.abs(Math.sin(t*l.blink+l.ph)));
+  else if(l.flap)q.rotation.x=(l.rx??(l.rx=q.rotation.x))+Math.sin(t*3+l.ph)*l.flap}}
 function avatarTick(dt){if(!other.has)return;const h=avatarOn(),p=h.g.position;va.set(other.x+other.vx*.07,other.y,other.z+other.vz*.07);
  if(p.distanceTo(va)>6)p.copy(va);else p.lerp(va,Math.min(1,dt*12));
  h.g.rotation.y+=angDiff(other.f,h.g.rotation.y)*Math.min(1,dt*14);
  if(window.SKINS&&h.skin!==(other.wr||'base'))SKINS.apply(h,SKINS.list.hasOwnProperty(other.wr)?other.wr:'base');
+ skinMove(h);
  const s=st_;s.w=other.w;s.ground=!!other.g;s.face=h.g.rotation.y;s.vx=other.vx;s.vz=other.vz;s.swing-=dt;
  if(other.sw!==swSeen){swSeen=other.sw;s.swing=s.swingD=clamp(other.sd,.2,1);s.comboN=other.c}
  heroAnim(h,dt,Math.min(9,Math.hypot(other.vx,other.vz)),!!other.aim,s);
  h.g.rotation.x=other.down?-1.35:0;
  if(h.g.userData.sh)h.g.userData.sh.visible=!other.down;
+ if(other.shots!==shotsSeen&&other.w==='flamer'){shotsSeen=other.shots;const fx=Math.sin(other.f),fz=Math.cos(other.f);for(let i=1;i<5;i++)burst(va.set(p.x+fx*i*1.3,p.y+1.25,p.z+fz*i*1.3),2,i<3?0xffc020:0xff4a08,2.5,.09+i*.02)}
  if(other.shots!==shotsSeen){shotsSeen=other.shots;const d=p.distanceTo(pos);va.set(p.x+Math.sin(other.f)*.6,p.y+1.35,p.z+Math.cos(other.f)*.6);
   const r=ray(va,vb.set(Math.sin(other.f),0,Math.cos(other.f)),40);vb.multiplyScalar(r.t).add(va);tracer(va,vb);burst(va,3,0xffc060,2,.06);if(d<40)snd('noise',1600,90,.13,Math.max(.02,.25-d*.006))}}
 
@@ -128,10 +136,12 @@ const dmgPrev=damage;damage=function(e,d,o={}){
  if(duel()&&e.peer){if(!(d>0)||N.wait>0)return;let w,k=1;
   if(SRC)w=SRC;else if(o.summon){w='beast';k=clamp(d/30,.3,1.5)}
   else if(!o.dir&&!o.melee&&!o.crit){if(d<=15)w='clone';else{w='gren';k=clamp(d/95,.3,1.3)}}
-  else{w=o.melee||S.w;k=clamp(d/((w==='shotgun'?wDmg()*4.6:wDmg())||1),0,2);if(S.domain>0)k*=.6}
+  else{w=o.melee||S.w;if(o.melee&&window.FINW?.[S.w]===o.melee)w=S.w; // молот и коса приходят под видом топора и катаны
+   if(w==='flamer'&&Math.hypot(e.m.g.position.x-pos.x,e.m.g.position.z-pos.z)>7.5)return; // струя не достаёт дальше
+   k=clamp(d/((w==='shotgun'?wDmg()*4.6:wDmg())||1),0,2);if(S.domain>0)k*=.6}
   if(S.rage>0)k*=1.3;
   send({t:'hit',w,k,c:o.crit?1:0});if(!DOMAIN.active())S.meter=Math.min(100,(S.meter||0)+3);const c=center(e,new V3);bleed(c,!!(o.crit||o.melee));num(c.setY(c.y+.5),Math.round((HURT[w]||12)*k),o.crit?'crit':'');return}
- if(guest()&&e.nid!==undefined&&puppets.get(e.nid)===e){if(!(d>0))return;d=Math.min(9999,Math.round(d));send({t:'dmg',id:e.nid,d,m:o.melee||'',c:o.crit?1:0});const c=center(e,new V3);bleed(c,!!(o.crit||o.melee));setFlash(e,true);e.flash=.06;setTimeout(()=>{if(foes.includes(e))setFlash(e,false)},70);num(c.setY(c.y+.5),d,o.crit?'crit':'');return}
+ if(guest()&&e.nid!==undefined&&puppets.get(e.nid)===e){if(!(d>0))return;d=Math.min(9999,Math.round(d));send({t:'dmg',id:e.nid,d,m:(S.w==='hammer'&&o.melee==='axe'?'hammer':o.melee)||'',c:o.crit?1:0});const c=center(e,new V3);bleed(c,!!(o.crit||o.melee));setFlash(e,true);e.flash=.06;setTimeout(()=>{if(foes.includes(e))setFlash(e,false)},70);num(c.setY(c.y+.5),d,o.crit?'crit':'');return}
  dmgPrev(e,d,o)};
 
 // ---------- приём ----------
@@ -141,7 +151,7 @@ function got(m){if(!N.on||!m||typeof m!=='object')return;other.at=performance.no
  else if(Object.prototype.hasOwnProperty.call(ext,m.t))ext[m.t](m);
  else if(m.t==='z')zombiesIn(m.l);
  else if(m.t==='die'){if(guest())puppetDie(m.id)}
- else if(m.t==='dmg'){if(!host())return;const e=foes.find(e=>e.nid===m.id);if(e)damage(e,num_(m.d,0,9999),{melee:WPN.hasOwnProperty(m.m)?m.m:undefined,crit:!!m.c,dir:new V3(Math.sin(other.f),0,Math.cos(other.f))})}
+ else if(m.t==='dmg'){if(!host())return;const e=foes.find(e=>e.nid===m.id);if(e){e.swingT=-1;e.swingD=0;}if(e)damage(e,num_(m.d,0,9999),{melee:WPN.hasOwnProperty(m.m)?m.m:undefined,crit:!!m.c,dir:new V3(Math.sin(other.f),0,Math.cos(other.f))})}
  else if(m.t==='bite'){const e=puppets.get(m.id),p=e?.m.g.position;if(guest()&&!N.down&&p&&foes.includes(e)&&Math.hypot(p.x-pos.x,p.z-pos.z)<e.k.r+1.9&&Math.abs(p.y-pos.y)<1.6)hurtFrom(p,num_(m.d,0,40))}
  else if(m.t==='hit')duelHit(m);
  else if(m.t==='dom'){if(duel()&&N.wait<=0){if(myDom){send({t:'clash'});clashDom()}else foeDomOn(String(m.k),num_(m.x),num_(m.z))}}
@@ -155,6 +165,8 @@ function got(m){if(!N.on||!m||typeof m!=='object')return;other.at=performance.no
 // ---------- отправка ----------
 let tick=0,shots=0,swings=0,lastSwingD=0;
 setInterval(()=>{if(!N.on||!N.conn?.open||!S.open)return;tick++;
+ // огнемёт идёт мимо обычной стрельбы: струю напарника отмечаем по отдаче
+ if(S.w==='flamer'&&!duel()&&S.recoil>.05&&S.mode==='play'){shots++;if(guest()&&tick%4===0)send({t:'shot'})}
  send({t:'s',x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2),f:+S.face.toFixed(2),vx:+vel.x.toFixed(1),vz:+vel.z.toFixed(1),w:S.w,sw:swings,sd:lastSwingD,c:S.comboN||0,g:S.ground!==false?1:0,a:S.recoil>0||input.fire?1:0,n:shots,hp:Math.round(S.hp),d:N.down>0?1:0,p:S.mode==='play'?0:1,wr:meta.wear});
  if(host()&&tick%2===0)zombiesOut();
  if(other.has&&performance.now()-other.at>8000&&S.mode==='play')say('Нет связи с напарником…',900)},66);
@@ -203,7 +215,7 @@ function wire(c){N.conn=c;
  c.on('close',()=>lost(c));c.on('error',()=>lost(c))}
 function lost(c){if(N.conn!==c)return;if(!N.on){quit('Напарник отключился');return}
  N.conn=null;const p=N.peer,until=Date.now()+30000;other.at=performance.now();say('Связь оборвалась. Переподключаемся…',3000);
- const again=()=>{if(!N.on||N.peer!==p||N.conn?.open)return;if(Date.now()>until){quit('Напарник отключился');return}
+ const again=()=>{if(!N.on||N.peer!==p||N.conn?.open)return;if(!p||Date.now()>until){quit('Напарник отключился');return}
   if(p.disconnected&&!p.destroyed)try{p.reconnect()}catch(e){}
   else if(N.role==='guest'){const n=p.connect(PRE+N.code,{reliable:true,serialization:'json'});n.on('open',()=>{if(N.peer===p&&!N.conn?.open){wire(n);say('Связь восстановлена',1500)}else n.close()})}
   else say('Ждём напарника…',1500);setTimeout(again,3000)};setTimeout(again,800)}

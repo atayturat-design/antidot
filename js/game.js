@@ -4,7 +4,7 @@ const store={hero:'Макс',girl:'Аня',open:0,ch:0,step:0,up:{},auto:true,ca
 if(!(store.v>=2)){if(store.ch>=2)store.ch++;if(store.open>=2)store.open++;store.v=2}
 const save=()=>{try{localStorage.antidot=JSON.stringify(store)}catch{}};
 const syncOpt=()=>{opt.hero=store.hero||'Макс';opt.girl=store.girl||'Аня';opt.snd=store.snd;opt.mus=store.mus;if(musG)musG.gain.value=opt.mus?.8:0};syncOpt();
-let quality=1,VW=innerWidth,VH=innerHeight;addEventListener('resize',()=>{VW=innerWidth;VH=innerHeight});
+let quality=1,VW=innerWidth,VH=innerHeight;addEventListener('resize',()=>{VW=innerWidth;VH=innerHeight});addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),350));
 const gameFov=()=>VW<VH?72:58;
 function resize(){camera.clearViewOffset();renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)*quality);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=gameFov();camera.updateProjectionMatrix()}
 addEventListener('resize',resize);
@@ -92,13 +92,13 @@ function loadLevel(i){S.surv=false;clearAll();clearBlood();const c=CH[i];S.ch=i;
 function place0(p,z=1){S.dead=0;S.flinch=S.land=S.bfCam=0;S.act=null;hero.v=null;hero.w=null;hero.b.rotation.set(0,0,0);hero.b.position.set(0,0,0);hero.wp.visible=true;pos.set(p[0],0,p[1]);vel.set(0,0,0);S.yaw=S.face=Math.PI;S.pitch=-.12;S.cy=undefined;S.lookT=0;SET.lamp.visible=true}
 // глава: катсцена, затем игра
 function chapter(i,{step=0,cut=true,up}={}){audio();SFX.jump();st=STAT();S.has2=true;S.fails=0;S.waved=S.mini=false;S.chT=0;if(i>1&&!meta.own.shotgun){meta.own.shotgun=1;meta.mag.shotgun=4;meta.res.shotgun=8}loadLevel(i);place0(CH[i].start);
- const go=()=>{hero.g.visible=true;applyTheme(CH[i].th);clearBlood();rain.visible=CH[i].level==='city';place0(stepStart(i,step));S.hp=st.max;S.cp=[pos.x,pos.z];resize();setMode('play');say(`Глава ${i+1}. ${CH[i].name}`,2800);chatQ.length=0;chatT=0;$('chat').hidden=true;startStep(step);placeTrader();placeSecrets();if(!(meta.res.pistol>0)&&!(meta.mag.pistol>0))meta.mag.pistol=4};
+ const go=()=>{Cine.clearProps();Hero.hide();Girl.hide();hero.g.visible=true;applyTheme(CH[i].th);clearBlood();rain.visible=CH[i].level==='city';place0(stepStart(i,step));S.hp=st.max;S.cp=[pos.x,pos.z];resize();setMode('play');say(`Глава ${i+1}. ${CH[i].name}`,2800);chatQ.length=0;chatT=0;$('chat').hidden=true;startStep(step);placeTrader();placeSecrets();if(!(meta.res.pistol>0)&&!(meta.mag.pistol>0))meta.mag.pistol=4};
  if(cut&&!step){if(CH[i].intro==='hospital')LEVELS.city();if(CH[i].intro==='gate')LEVELS.hospital();Cine.start(SCENES[CH[i].intro](),()=>{if(CH[i].intro==='hospital'||CH[i].intro==='gate')loadLevel(i);SET.drive=0;go()})}else go()}
 function stepStart(i,s){for(let k=s-1;k>=0;k--){const q=CH[i].steps[k];if(q.p)return[q.p[0],q.p[1]];if(q.at)return[q.at[0],q.at[1]+6]}return CH[i].start}
 function retry(){audio();if(S.surv)return startSurvival();clearBlood();const s=S.step,cp=S.cp;clearAll();for(const b of barrels){b.on=true;b.g.visible=true}place0(cur().time?CH[S.ch].start:cp);S.hp=st.max;S.cp=cp;applyTheme(CH[S.ch].th);setMode('play');startStep(s,true);if(!(meta.mag[S.w]>0)&&!WPN[S.w].melee)reload()}
 function chapterDone(){clearAll();goalMark.visible=false;coins(100);if(S.ch+1<CH.length){const i=S.ch;store.open=Math.max(store.open,i+1);store.ch=i+1;store.step=0;save();chapterChoice(i,()=>chapter(i+1))}else{save();Cine.start(SCENES.finale(),credits)}}
 function credits(){const id=Cine.ending;store.ends[id]=true;meta.flags={};store.open=CH.length-1;store.ch=0;store.step=0;save();setMode('credits');Music.play('hope');const n=Object.keys(store.ends).length;$('crt').textContent=n>3?'Вы видели все четыре концовки. Спасибо за игру!':`Концовок увидено: ${n} из 4. Другие решения и диктофоны ведут к другому финалу.`}
-function clearAll(){resetCombat();trader.visible=moto.visible=false;S.ride=false;for(const s of secrets)scene.remove(s.g);secrets.length=0;for(const e of[...foes,...dying])scene.remove(e.m.g);for(const i of items)scene.remove(i.g);items.length=0;for(const b of balls)scene.remove(b.m);for(const p of packs)scene.remove(p.g);foes.length=dying.length=balls.length=packs.length=0}
+function clearAll(){resetCombat();Hero.hide();Girl.hide();trader.visible=moto.visible=false;S.ride=false;for(const s of secrets)scene.remove(s.g);secrets.length=0;for(const e of[...foes,...dying])scene.remove(e.m.g);for(const i of items)scene.remove(i.g);items.length=0;for(const b of balls)scene.remove(b.m);for(const p of packs)scene.remove(p.g);foes.length=dying.length=balls.length=packs.length=0}
 function end(why){S.dead=0;const lost=Math.round(meta.coins*.1);coins(-lost);if(lost)why+=` Потеряно монет: ${lost}.`;if(S.surv){why+=` Волна ${S.wave}.`;track('wave',S.wave)}save();endDomain(true);S.fails=(S.fails||0)+1;S.bossHp=foes.find(e=>e.k.big)?.hp||0;setMode('over');Music.play('sad');$('res').textContent=why}
 const SCR=['menu','pick','over','credits','chapters','shop','records','map'];
 function setMode(m){S.mode=m;$('hud').hidden=m!=='play';for(const i of SCR)$(i).hidden=m!==i;$('stop').hidden=m!=='pause';$('count').hidden=true;clearTimeout(S.cdT);if(m!=='play'){input.x=input.y=0;input.fire=false;touches.clear();stickHome();if(document.pointerLockElement)document.exitPointerLock();$('hurt').style.opacity=0;$('msg').style.opacity=0}else{camera.fov=gameFov();camera.updateProjectionMatrix();applyLayout()}}
@@ -218,7 +218,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-prev)/1000;let dt=
  if(S.mode==='play')update(dt);else if(S.mode==='cine')Cine.frame(dt);else if(S.mode==='menu'||S.mode==='chapters'||S.mode==='credits'){Cine.T+=dt;Hero.update(dt);Girl.update(dt);for(const p of Cine.props)p.m.anim(p.e,dt,.12)}
  if(SET.drive){for(const m of[SET.mover,SET.mover2]){m.position.z+=SET.drive*dt;if(m.position.z>SET.road[1]+184)m.position.z-=368}SET.car.position.y=Math.sin(now/90)*.012}
  const held=['pause','pick','shop','map','records','count'].includes(S.mode);if(!held)effects(dt);if(!held)weather(dt);skyTick(dt);cam(dt);renderer.render(scene,camera);
- if(S.mode==='play'&&raw<.5){slow+=raw;if(++frames===90){if(slow/90>.026&&quality>.5){quality*=.75;resize()}slow=frames=0}}}
+ if(S.mode==='play'&&raw<.5){slow+=raw;if(++frames===90){const avg=slow/90,q=avg>.03?Math.max(.82,quality*.9):avg<.022?Math.min(1,quality/.9):quality;if(Math.abs(q-quality)>.001){quality=q;resize()}slow=frames=0}}}
 opts();resize();menuScene();if(fine)$('how').textContent='WASD — бежать, мышь — камера, левая кнопка — огонь, пробел — прыжок, Q — сменить оружие.';
 $('play').disabled=false;
 // при обновлении страницы игра продолжается с того же задания

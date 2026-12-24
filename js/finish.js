@@ -127,9 +127,10 @@ const lethalPrev=damage;damage=function(e,d,o={}){const f=S.fin;if(f&&f.e===e&&!
  if(!f&&store.fin!==false&&S.mode==='play'&&S.ground!==false&&!(S.domain>0)&&!S.dom2&&!S.clash&&!(S.castT>0)&&!S.punch&&!S.dash&&!S.ride&&!o.black&&!o.summon&&(o.melee||o.dir)&&e.m.j&&!e.k.big&&!e.k.fixed&&!e.k.fly&&e.kind!=='riot'&&e.kind!=='bloater'&&e.m.style!=='crawl'&&e.hp>0&&Math.round(d)>=e.hp&&e.m.g.position.distanceTo(pos)<3.6){if(o.melee&&FIN.isBehind?.(e)&&back(e,o))return;if(S.t>=next&&Math.random()<.35){start(e,o);return}}
  lethalPrev(e,d,o)};
 function back(e,o){if(store.fin===false||S.fin||S.mode!=='play'||S.domain>0||S.dom2||S.clash||S.castT>0||S.ride||S.ground===false||!e.m.j||e.k.big||e.k.fixed||e.k.fly||e.kind==='riot'||e.kind==='bloater'||e.m.style==='crawl')return false;
- const k=KINDS.findIndex(q=>q.back&&q.wp===(S.w==='katana'||S.w==='axe'?S.w:'knife'));if(k<0)return false;start(e,o,k);return true}
+ const fw=window.FINW?.[S.w]||S.w,w=fw==='katana'||fw==='axe'?fw:'knife',list=KINDS.map((q,i)=>i).filter(i=>KINDS[i].back&&KINDS[i].wp===w&&i!==lastBack);if(!list.length)return false;lastBack=list[Math.floor(Math.random()*list.length)];start(e,o,lastBack);return true}
+let lastBack=-1;
 function start(e,o,fixed){next=S.t+18;// у топора, катаны и дробовика почти всегда свой приём
- const own=KINDS.map((q,i)=>i).filter(i=>KINDS[i].wp===S.w&&!KINDS[i].back&&i!==last),gen=KINDS.map((q,i)=>i).filter(i=>!KINDS[i].wp&&!KINDS[i].back&&i!==last),l_=own.length&&Math.random()<.88?own:gen;let k=fixed??l_[Math.floor(Math.random()*l_.length)];last=k;const K=KINDS[k];
+ const fw=window.FINW?.[S.w]||S.w,own=KINDS.map((q,i)=>i).filter(i=>KINDS[i].wp===fw&&!KINDS[i].back&&i!==last),gen=KINDS.map((q,i)=>i).filter(i=>!KINDS[i].wp&&!KINDS[i].back&&i!==last),l_=own.length&&(fw!==S.w||Math.random()<.88)?own:gen;let k=fixed??l_[Math.floor(Math.random()*l_.length)];last=k;const K=KINDS[k];
  const p=e.m.g.position,dx=p.x-pos.x,dz=p.z-pos.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
  const mid=new V3(p.x,pos.y,p.z),room=s=>{const q=new V3(mid.x+uz*s*3.4,pos.y,mid.z-ux*s*3.4),x=q.x,z=q.z;collide(q,.4);return Math.hypot(q.x-x,q.z-z)};
  S.fin={k,K,e,o,t:0,hit:false,i:0,from:pos.clone(),base:p.clone(),an:0,rad:-1,cam:-1,co:0,coT:0,cr:0,look:new V3(p.x,0,p.z),ux,uz,mid,side:room(1)<=room(-1)?1:-1,w:S.w,jerk:0,freeze:0,react:{x:0,z:0,k:0,weak:0},gt:0,done:false};
@@ -154,14 +155,14 @@ const updPrev=update;update=function(dt){const f=S.fin;if(!f){updPrev(dt);return
  {const h=hero.arm[0].h.position;if(hero.wp.position.distanceToSquared(h)>.0009)hero.wp.position.copy(h)}floorFeet(hero);
  if(K.flick&&!f.done&&t>K.T+.66){f.done=true;const d=a.set(f.uz,0,-f.ux).clone();GORE.spray(a.set(pos.x+d.x*.5,pos.y+1,pos.z+d.z*.5),d,14,4)}
  if(foes.includes(e)){e.m.g.rotation.y=Math.atan2(-f.ux,-f.uz);e.m.anim(e,dt*slow,0);react(f,e,dt*slow);f.jerk=Math.max(0,f.jerk-dt*7);e.m.g.position.x=f.base.x+f.ux*f.jerk*.16+rnd(f.jerk,-f.jerk)*.06;e.m.g.position.z=f.base.z+f.uz*f.jerk*.16+rnd(f.jerk,-f.jerk)*.06;e.m.g.rotation.x=-f.jerk*.2;if(e.flash>0&&(e.flash-=dt)<=0)setFlash(e,false);K.lift?.(f,t);kneel(e)}
- while(f.i<K.ev.length&&t>=K.ev[f.i][0]){burst(a.set(pos.x,.1,pos.z),7,0x6a5a4a,3,.09);if(f.i===K.ev.length-1&&foes.includes(e))e.m.g.rotation.x=0;K.ev[f.i++][1](f)}
+ while(f.i<K.ev.length&&t>=K.ev[f.i][0]){burst(a.set(pos.x,.1,pos.z),7,0x6a5a4a,3,.09);if(f.i===K.ev.length-1&&!K.lie&&foes.includes(e))e.m.g.rotation.x=0;K.ev[f.i++][1](f)}
  if(f.fly&&!e.rag){const q=t-K.T,far=Math.min(2.1,(e.kb?Math.hypot(e.kb.x,e.kb.z):8)*.17),k=1-(1-clamp(q/.65,0,1))**2,w=a.set(f.base.x+f.ux*far*k,0,f.base.z+f.uz*far*k);collide(w,.3);e.m.g.position.set(w.x,Math.max(0,q*6-q*q*9),w.z);e.m.g.rotation.x=-Math.sin(clamp(q/.65,0,1)*Math.PI)*.7; // заваливает тело сама анимация смерти
   if(Math.random()<.8)GORE.spray(chest(f),fwd(f),2,2)}
  for(const q of ghostM)if(q.g.visible){q.t+=dt*3.2;q.m.opacity=.45*(1-q.t);if(q.t>=1)q.g.visible=false}
  animFx(dt);if(f.t>=K.T+1.25){e.m.g.rotation.x=0;end()}};
 // заслоняет ли герой жертву с этой точки
 const blocked=(cx,cz,vx,vz)=>{const dx=vx-cx,dz=vz-cz,hx=pos.x-cx,hz=pos.z-cz,t=(hx*dx+hz*dz)/(dx*dx+dz*dz||1);return t>0&&t<.92&&Math.hypot(hx-dx*t,hz-dz*t)<.5};
-const cv=new V3,OFF=[0,.25,-.25,.5,-.5,.75,-.75,1,-1,1.3,-1.3];
+const cv=new V3,wd=new V3,OFF=[0,.25,-.25,.5,-.5,.75,-.75,1,-1,1.3,-1.3,1.8,-1.8,2.3,-2.3,2.8,-2.8];
 const camPrev=cam;cam=function(dt){const f=S.fin;if(!f||S.mode!=='play'){camPrev(dt);return}
  let n=0;const C=f.K.cams;for(let i=1;i<C.length;i++)if(f.t>=C[i][0])n=i;const[at,an,r0,y,ly,fov]=C[n],p=camera.aspect<1,age=f.t-at,cutNow=n!==f.cam;f.cam=n;
  const g=f.e.m.g.position,vy=Math.max(0,g.y),base=Math.atan2(f.ux,f.uz)+Math.PI-an*f.side+age*.22*f.side;
@@ -171,9 +172,11 @@ const camPrev=cam;cam=function(dt){const f=S.fin;if(!f||S.mode!=='play'){camPrev
  // в кадр должны влезать оба
  const vd=base+(cutNow?0:f.co),sep=Math.abs((pos.x-vx)*Math.cos(vd)-(pos.z-vz)*Math.sin(vd)),th=Math.tan(fov*Math.PI/360)*camera.aspect;
  const want_=Math.min(p?10.5:8.5,Math.max(r0*(p?1.55:1)*(1-Math.min(.14,age*.16)),(sep*(f.hit?.56:.66)+(p?.75:.62))/th))+vy*(p?.6:1);f.cr+=(want_-f.cr)*k;const r=f.cr;
- const clear=o=>!blocked(f.look.x+Math.sin(base+o)*r,f.look.z+Math.cos(base+o)*r,vx,vz);
- if(cutNow||!clear(f.coT))f.coT=OFF.find(clear)??0;f.co+=(f.coT-f.co)*(cutNow?1:Math.min(1,dt*9));
- const dir=base+f.co;camera.position.set(f.look.x+Math.sin(dir)*r,pos.y+y,f.look.z+Math.cos(dir)*r);
+ const rise=y-f.look.y,len=Math.hypot(r,rise),eye=cv.set(f.look.x,pos.y+f.look.y,f.look.z),reach=o=>ray(eye,wd.set(Math.sin(base+o)*r/len,rise/len,Math.cos(base+o)*r/len),len+.35,'cam').t-.3;
+ const open_=o=>!blocked(f.look.x+Math.sin(base+o)*r,f.look.z+Math.cos(base+o)*r,vx,vz),clear=o=>open_(o)&&reach(o)>=len*.82;
+ // нет свободного ракурса — берём тот, где дальше всего до стены
+ if(cutNow||!clear(f.coT))f.coT=OFF.find(clear)??OFF.reduce((b,o)=>Math.min(len,reach(o))+(open_(o)?len*.7:0)>Math.min(len,reach(b))+(open_(b)?len*.7:0)?o:b,0);f.co+=(f.coT-f.co)*(cutNow?1:Math.min(1,dt*9));
+ const dir=base+f.co,k_=clamp(reach(f.co)/len,1.1/len,1);camera.position.set(f.look.x+Math.sin(dir)*r*k_,pos.y+f.look.y+rise*k_,f.look.z+Math.cos(dir)*r*k_);
  if(S.shake>0){S.shake=Math.max(0,S.shake-dt*3);camera.position.x+=rnd(S.shake,-S.shake)*.13;camera.position.y+=rnd(S.shake,-S.shake)*.13}
  camera.lookAt(f.look.x,pos.y+f.look.y,f.look.z);const want=fov+(spd>.8?6:0);if(Math.abs(camera.fov-want)>.1){camera.fov=want;camera.updateProjectionMatrix()}};
 const clearPrev=resetCombat;resetCombat=function(){end();next=0;clearPrev()};
