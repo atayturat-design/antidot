@@ -589,11 +589,13 @@ function menu(id){const n=NPC[id],bye=['До встречи',leave];
 // ================= КАРТА =================
 const MS=3,PAD=18;// пикселей на метр; поле вокруг города под берег
 // карта нарисована «от руки»: мир плавно изогнут, поэтому улицы вьются, а районы не квадратные
-const wx=(x,z)=>x+7*Math.sin(z/31+1)+3.5*Math.sin(z/13+x/47),wz=(x,z)=>z+7*Math.sin(x/37)+3*Math.sin(x/17+2+z/53);
-const unwarp=(u,v)=>{let x=u,z=v;for(let i=0;i<12;i++){x+=u-wx(x,z);z+=v-wz(x,z)}return[x,z]};
+// облик большой карты может заменить x_citymap.js (OPENW.skin)
+let paint=null,wx=(x,z)=>x+7*Math.sin(z/31+1)+3.5*Math.sin(z/13+x/47),wz=(x,z)=>z+7*Math.sin(x/37)+3*Math.sin(x/17+2+z/53);
+let unwarp=(u,v)=>{let x=u,z=v;for(let i=0;i<12;i++){x+=u-wx(x,z);z+=v-wz(x,z)}return[x,z]};
 const MX=()=>-BOUNDS.x-PAD,MZ=()=>BOUNDS.z0-PAD;
 const toMap=(x,z)=>[(wx(x,z)-MX())*MS,(wz(x,z)-MZ())*MS];
-function drawStatic(){const X_=BOUNDS.x,z0=BOUNDS.z0,z1=BOUNDS.z1,c=document.createElement('canvas');c.width=(X_+PAD)*2*MS;c.height=(z1-z0+PAD*2)*MS;const x=c.getContext('2d');let q=7;const R=()=>(q=q*48271%2147483647)/2147483647;
+function drawStatic(){if(paint){mapImg=paint({D,unlocked,HUB,SAFE,BOUNDS,PAD,MS});return}
+ const X_=BOUNDS.x,z0=BOUNDS.z0,z1=BOUNDS.z1,c=document.createElement('canvas');c.width=(X_+PAD)*2*MS;c.height=(z1-z0+PAD*2)*MS;const x=c.getContext('2d');let q=7;const R=()=>(q=q*48271%2147483647)/2147483647;
  x.lineJoin=x.lineCap='round';
  const line=(pts,close)=>{x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](...toMap(...p)));if(close)x.closePath()};
  const seg=(a,b)=>{const n=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4));return Array.from({length:n+1},(_,i)=>[lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)])};
@@ -652,7 +654,7 @@ function overlay(x,P,k){const o=data();
  if(def){const[a,b]=P(def.x,def.z);diamond(x,a,b,9*k,'#60d0ff')}}
 let miniT=0,goal=null;
 function drawMini(){const x=mini.getContext('2d'),S_=216,R=36,k=S_/(R*2),px=wx(pos.x,pos.z),pz=wz(pos.x,pos.z),P=(a,b)=>[S_/2+(wx(a,b)-px)*k,S_/2+(wz(a,b)-pz)*k];
- x.fillStyle='#08090b';x.fillRect(0,0,S_,S_);const ix=(px-R-MX())*MS,iz=(pz-R-MZ())*MS;x.drawImage(mapImg,ix,iz,R*2*MS,R*2*MS,0,0,S_,S_);
+ x.fillStyle='#08090b';x.fillRect(0,0,S_,S_);const q=mapImg.width/((BOUNDS.x+PAD)*2),ix=(px-R-MX())*q,iz=(pz-R-MZ())*q;x.drawImage(mapImg,ix,iz,R*2*q,R*2*q,0,0,S_,S_);
  overlay(x,P,1.35);
  if(goal){let[a,b]=P(...goal.p);const m=14;if(a<m||a>S_-m||b<m||b>S_-m){const dx=a-S_/2,dy=b-S_/2,q=(S_/2-m)/Math.max(Math.abs(dx),Math.abs(dy));a=S_/2+dx*q;b=S_/2+dy*q;x.save();x.translate(a,b);x.rotate(Math.atan2(dy,dx));x.fillStyle='#ffd21f';x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.moveTo(13,0);x.lineTo(-7,10);x.lineTo(-7,-10);x.closePath();x.stroke();x.fill();x.restore()}else diamond(x,a,b,13)}
  arrow(x,S_/2,S_/2,S.yaw,13);
@@ -662,10 +664,10 @@ let tab=0,mapBack='play';
 function openMap(back='play'){if(!S.open)return;audio();mapBack=back;tab=0;view=null;setMode('owmap');bigm.hidden=false;drawBig();drawList()}
 function closeMap(){bigm.hidden=true;if(mapBack==='pause')setMode('pause');else{S.mode='shop';setMode('play')}}
 let zoom=false,view=null;
-function drawBig(){const cv=$('owbig'),W_=mapImg.width,H_=mapImg.height;cv.width=W_;cv.height=H_;const x=cv.getContext('2d');
+function drawBig(){const cv=$('owbig'),q=mapImg.width/((BOUNDS.x+PAD)*2),W_=Math.round(mapImg.width/q*MS),H_=Math.round(mapImg.height/q*MS);cv.width=W_;cv.height=H_;const x=cv.getContext('2d');
  // view — какой кусок карты (в метрах) сейчас на холсте
  const s=zoom?2.6:1,fw=(BOUNDS.x+PAD)*2,fh=BOUNDS.z1-BOUNDS.z0+PAD*2,vw=fw/s,vh=fh/s,c=view||{x:wx(pos.x,pos.z),z:wz(pos.x,pos.z)},mid=MZ()+fh/2,cx=zoom?clamp(c.x,MX()+vw/2,-MX()-vw/2):0,cz=zoom?clamp(c.z,MZ()+vh/2,MZ()+fh-vh/2):mid;view={x:cx,z:cz,x0:cx-vw/2,z0:cz-vh/2,w:vw,h:vh};
- const P=(a,b)=>[(wx(a,b)-view.x0)*MS*s,(wz(a,b)-view.z0)*MS*s];x.drawImage(mapImg,(view.x0-MX())*MS,(view.z0-MZ())*MS,vw*MS,vh*MS,0,0,W_,H_);
+ const P=(a,b)=>[(wx(a,b)-view.x0)*MS*s,(wz(a,b)-view.z0)*MS*s];x.drawImage(mapImg,(view.x0-MX())*q,(view.z0-MZ())*q,vw*q,vh*q,0,0,W_,H_);
  x.textAlign='center';x.textBaseline='middle';x.lineWidth=4;x.strokeStyle='#000c';
  for(const d of D){const open=unlocked(d),words=d.n.split(' '),wd=(d.x1-d.x0)*MS*s-4,fs=zoom?22:17,lines=words.length>1?[words.slice(0,-1).join(' '),words.at(-1)]:words;if(!open)lines.push('(закрыто)');
   lines.forEach((t,j)=>{x.font=`800 ${fs}px Rubik,sans-serif`;const m=x.measureText(t).width;if(m>wd)x.font=`800 ${fs*wd/m|0}px Rubik,sans-serif`;const[a,b]=P(d.cx,d.z0+5);x.strokeText(t,a,b+j*fs);x.fillStyle=open?'#fff':'#a89890';x.fillText(t,a,b+j*fs)})}
@@ -852,5 +854,6 @@ const camPrev=cam;cam=function(dt){camPrev(dt);if(S.mode!=='owdlg'||!dlgNpc)retu
  camera.position.set(p.x+b.x*rr,p.y+h+.15,p.z+b.z*rr);camera.lookAt(p.x,p.y+h-(tall?.7:.55),p.z);hero.g.visible=false};
 const modePrev2=setMode;setMode=function(m){modePrev2(m);if(S.open&&m!=='owdlg')hero.g.visible=true};
 
+OPENW.skin=s=>{({wx,wz,unwarp,paint}=s)};
 Object.assign(OPENW,{start,sign,lampL,npcPos,travel,camps,campPos:()=>campPos,unlocked,DIST,distAt,openAt,leave,arrow,diamond,dot,icon,spawnKind,openMap,closeMap,talk,accept,advance,finishQ,Q,NPC,D,BOSSES,CACHE,data,spot,syncQuests,actors,goal:()=>goal,objective,stage,active,avail,boss:()=>boss,groups:()=>groups,esc:()=>esc,def:()=>def,marks:()=>marks});
 })();

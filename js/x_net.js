@@ -204,7 +204,7 @@ function begin(){if(N.on)return;reset();N.on=true;ov.hidden=true;
  if(duel())keep();OPENW.start('hub');document.body.classList.toggle('duel',duel());score.hidden=!duel();
  if(duel()){round();if(window.OPENW)for(const id in OPENW.actors)OPENW.actors[id].gone=true}
  else{say(N.role==='host'?'Напарник в городе':'Вы в городе напарника',2500);if(N.role==='guest'){S.ow.spawnT=1e9}}}
-function quit(msg,inMenu){const was=N.on,d=was&&N.mode==='duel';N.on=false;dropPuppets();peerOff();avatarOff();score.hidden=tag.hidden=true;document.body.classList.remove('duel');hero.g.rotation.x=0;N.down=0;other.has=false;
+function quit(msg,inMenu){const was=N.on,d=was&&N.mode==='duel';N.on=false;dropPuppets();peerOff();avatarOff();score.hidden=tag.hidden=true;document.body.classList.remove('duel');hero.g.rotation.x=0;N.down=0;other.has=false;if(was)S.inv=0;
  const p=N.peer;N.peer=N.conn=null;try{p?.destroy()}catch(e){}
  if(d){domClear();giveBack();if(window.OWDROP)OWDROP.state.wait=60;if(!inMenu)menuScene()}else if(was&&S.open&&S.ow)S.ow.spawnT=3;
  if(msg)say(msg,3500)}

@@ -28,6 +28,11 @@ function quiet(fn){const keep=[say,chat],mode=S.mode,m=JSON.stringify(meta),{met
 function frames(k){for(let i=0;i<k;i++){S.inv=1e9;update(.25);fxTick(.25);if(i%3===2)bake()}bake()}
 if(!light)for(const k of Object.keys(window.DOMAIN?.LIST||{}))steps.push(['Территории',()=>quiet(()=>{S.kind=k;openDomain();frames(6)})]);
 if(!light)for(const k of Object.keys(window.BOSS||(typeof BOSS!=='undefined'?BOSS:{})))if(KIND[k])steps.push(['Территории боссов',()=>quiet(()=>{const e=spawn(k,[pos.x,pos.z-6]);bossDomain(e);frames(12)})]);
+// всё оружие и все приёмы тоже по разу под заставкой
+const play=k=>{for(let i=0;i<k;i++){S.inv=1e9;update(.1);effects(.1);if(i%3===2)bake()}bake()};
+const dummies=()=>{for(let i=0;i<3;i++){const e=spawn('zombie',[pos.x+i-1,pos.z-2]);e.born=1;e.hp=e.max=1e6}};
+if(!light)steps.push(['Оружие',()=>quiet(()=>{dummies();for(const w of Object.keys(WPN)){meta.own[w]=1;S.w=w;S.cool=0;S.swing=0;input.fire=true;play(4);input.fire=false}})]);
+if(!light)for(const id of['dash','pulse','chain','heal','shadow','rage','gren'])steps.push(['Приёмы',()=>quiet(()=>{dummies();meta.ab[id]=1;S.cds={};S.tired=0;S.meter=100;useAb(id);play(9)})]);
 let n=0;// шейдеры и фактуры остаются готовыми, а формы того, чего нет на экране, из памяти видеокарты убираем: загрузятся за миг
 const trim=()=>{const live=new Set;scene.traverse(o=>{if(o.geometry)live.add(o.geometry)});const used=new Set;for(const g of live)for(const k in g.attributes)used.add(g.attributes[k]);
  for(const g of baked)if(!live.has(g)&&!Object.values(g.attributes).some(a=>used.has(a)))g.dispose();baked.clear()};
