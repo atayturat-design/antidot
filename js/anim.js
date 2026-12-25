@@ -86,6 +86,8 @@ function heroAnim(h,dt,sp,aiming,s=S){s.animT=(s.animT||0)+dt;const t=s.animT,v=
  if(s.draw>0){s.draw-=dt;const k=clamp(s.draw/.3,0,1);w[1]-=k*.3;w[3]+=k*1.3;w[0]-=k*.12}
  // удар клинком
  if(melee&&s.swing>0){const p=1-s.swing/s.swingD,q=key(SW[wk][(s.comboN||0)%3],p);w=q.slice(0,6);cy=q[6];cx=q[7]+cx*.3;hy=-q[6]*.5;rate=60}
+ // бензопила: держим перед собой и пилим вперёд-назад, без взмахов
+ if(wk==='saw'&&s.sawT>s.t){const c=Math.sin(t*11),j=Math.sin(t*83)*.012;w=[-.13+Math.sin(t*67)*.012,.14+j-c*.05,.27+c*.13,.16+c*.24,.04,.06];l=[.03,.27-c*.05,.33+c*.12];cy=c*.1;cx=.3+c*.07;hx=.14;hy=0;rate=45}
  // способности и бросок
  const A=s.act;if(A){A.t+=dt;const p=A.t/A.d;rate=24;
   if(A.n==='throw'){l=key([[0,[.3,.3,.2]],[.35,[.42,.82,-.25]],[.6,[.06,.62,.6]],[1,[.3,.2,.3]]],p);cy+=key([[0,[0]],[.35,[.6]],[.6,[-.5]],[1,[0]]],p)[0];cx+=key([[0,[0]],[.35,[-.15]],[.6,[.3]],[1,[0]]],p)[0]}

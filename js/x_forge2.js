@@ -2,7 +2,7 @@
 (()=>{
 WPN.rail={n:'Рельсотрон',dmg:130,rate:1.1,mag:5,re:2.2,pack:10,price:90};
 WPN.saw={n:'Бензопила',melee:1,dmg:17,rate:.12,range:2.5,arc:1.3};
-WPN.plasma={n:'Плазмомёт',dmg:70,rate:.72,mag:8,re:2,pack:16,price:80};
+WPN.plasma={n:'Плазмомёт',dmg:55,rate:.72,mag:8,re:2,pack:16,price:80};
 const NEW=['rail','saw','plasma'];
 Object.assign(window.FORGE,{rail:{d:'Пробивает насквозь всех на линии выстрела',cost:{scrap:14,wire:5,steel:4,core:2},t:720},
  saw:{d:'Режет без остановки, искры и брызги. С убитых подлечивает',cost:{scrap:16,part:8,bone:4,steel:2},t:600},
@@ -34,6 +34,10 @@ const mesh=(g,m)=>{const o=new THREE.Mesh(g,m);o.userData.noflash=true;o.frustum
 const P=new V3,D=new V3,C=new V3,dum=new THREE.Object3D;
 const flat=(e,p)=>Math.hypot(e.m.g.position.x-p.x,e.m.g.position.z-p.z);
 function blast(p,r,dmg,o={}){for(const e of[...foes]){if(flat(e,p)>r+e.k.r)continue;damage(e,dmg,{dir:D.set(e.m.g.position.x-p.x,0,e.m.g.position.z-p.z).normalize().clone(),...o});if(!e.k.big&&!e.k.fixed&&o.push){e.kb={x:D.x*o.push,z:D.z*o.push};e.stun=Math.max(e.stun||0,o.stun||.4)}}}
+let noHead=false;
+// плазма жжёт тело: ни надписи «в голову», ни оторванной головы
+const ripPrev=rip;rip=function(e,name,dir){if(noHead&&name==='head')return false;return ripPrev(e,name,dir)};
+const headPrev=damage;damage=function(e,d,o={}){if(!o.plasma)return headPrev(e,d,o);const was=noHead;noHead=true;try{headPrev(e,d,o.crit?{...o,crit:false}:o)}finally{noHead=was}};
 const aimDir=t=>{if(t){center(t,C);return D.copy(C).sub(muzzle).normalize()}return D.set(Math.sin(S.face),0,Math.cos(S.face))};
 const ammo=w=>{if(S.reloadT>0)return false;if(!(meta.mag[w]>0)){reload();return false}if(!(S.domain>0))meta.mag[w]--;S.cool=wRate();hero.g.updateMatrixWorld(true);hero.muz.getWorldPosition(muzzle);window.NOISE?.(pos.x,pos.z,30);return true};
 const after=w=>{if(!(meta.mag[w]>0))reload()};
@@ -45,21 +49,21 @@ function rail(t){if(!ammo('rail'))return;S.recoil=3.2;S.shake=Math.max(S.shake,.
  const d=aimDir(t).clone(),len=Math.min(45,ray(muzzle,d,45).t),to=muzzle.clone().addScaledVector(d,len);
  const q=fx('rail',railMake,.35,(q,k)=>{const w=1-k;q.o.scale.x=q.o.scale.y=w*(1+Math.sin(k*40)*.15)});q.o.position.copy(muzzle);q.o.lookAt(to);q.o.scale.set(1,1,len);
  for(let i=1;i<len;i+=1.6){P.copy(muzzle).addScaledVector(d,i);burst(P,3,i%3<1.6?0x50e0ff:0xffffff,3,.07)}shock(muzzle.clone().addScaledVector(d,.8),0x50e0ff,1.6,.2);
- const fx_=d.x,fz=d.z,l=Math.hypot(fx_,fz)||1;for(const e of[...foes]){center(e,C);const x=C.x-muzzle.x,z=C.z-muzzle.z,al=(x*fx_+z*fz)/l;if(al<0||al>len+.5||Math.abs(x*fz-z*fx_)/l>.8+e.k.r)continue;burst(C,8,0x9ae8ff,6,.1);damage(e,wDmg(),{dir:d.clone(),crit:true})}
+ const fx_=d.x,fz=d.z,l=Math.hypot(fx_,fz)||1;for(const e of[...foes]){center(e,C);const x=C.x-muzzle.x,z=C.z-muzzle.z,al=(x*fx_+z*fz)/l;if(al<0||al>len+.5||Math.abs(x*fz-z*fx_)/l>.8+e.k.r)continue;burst(C,8,0x9ae8ff,6,.1);damage(e,wDmg(),{dir:d.clone()})}
  after('rail')}
 // ---- плазмомёт ----
 const plA=glowM(0x60ff40,.85),plB=glowM(0xf0ffd0,1),poolM=glowM(0x50d020,.45);
 const ballMake=()=>{const g=new THREE.Group(),o=mesh(sphG,plA),i=mesh(sphG,plB);o.scale.setScalar(.3);i.scale.setScalar(.15);g.add(o,i);return g};
 function boom(p){const y=S.by||0;shock(a.set(p.x,y+.2,p.z),0x8aff50,7,.45,true);shock(a.set(p.x,y+.3,p.z),0xffffff,3.5,.22,true);burst(p,36,0x8aff50,11,.16);burst(p,16,0xffffff,8,.1);SFX.boom();S.shake=Math.max(S.shake,.5);
- blast(p,3.4,wDmgOf('plasma'),{push:7,burn:true});const at_={x:p.x,z:p.z};let next=.3;
- const q=fx('pool',()=>mesh(discG,poolM),2.6,(q,k,dt)=>{q.o.scale.setScalar(2.4*Math.min(1,k*8)*(1-Math.max(0,k-.7)/.3));if(Math.random()<dt*20)burst(P.set(at_.x+rnd(2,-2),y+.2,at_.z+rnd(2,-2)),2,0x8aff50,2.5,.1);if((next-=dt)<=0){next=.4;blast(at_,2.4,14,{burn:true})}});q.o.position.set(p.x,y+.07,p.z);q.o.scale.setScalar(.1)}
+ noHead=true;blast(p,3.4,wDmgOf('plasma'),{push:7,burn:true,plasma:true});noHead=false;const at_={x:p.x,z:p.z};let next=.3;
+ const q=fx('pool',()=>mesh(discG,poolM),2.6,(q,k,dt)=>{q.o.scale.setScalar(2.4*Math.min(1,k*8)*(1-Math.max(0,k-.7)/.3));if(Math.random()<dt*20)burst(P.set(at_.x+rnd(2,-2),y+.2,at_.z+rnd(2,-2)),2,0x8aff50,2.5,.1);if((next-=dt)<=0){next=.4;noHead=true;blast(at_,2.4,14,{burn:true,plasma:true});noHead=false}});q.o.position.set(p.x,y+.07,p.z);q.o.scale.setScalar(.1)}
 const wDmgOf=w=>{const was=S.w;S.w=w;const v=wDmg();S.w=was;return v};
 function plasma(t){if(!ammo('plasma'))return;S.recoil=2;S.shake=Math.max(S.shake,.25);buzz(30);snd('sawtooth',700,90,.3,.18);snd('sine',220,60,.25,.25);
  const d=aimDir(t).clone();const q=fx('plasma',ballMake,1.3,(q,k,dt)=>{const p=q.o.position,n=24*dt,hitWall=ray(p,d,n+.3).t<n+.25;p.addScaledVector(d,n);q.o.scale.setScalar(1+Math.sin(k*60)*.15);burst(p,1,0x8aff50,1.5,.09);
    if(hitWall||p.y<(S.by||0)+.15||foes.some(e=>{center(e,C);return C.distanceTo(p)<.55+e.k.hit}))q.t=q.life},q=>boom(q.o.position.clone()));q.o.position.copy(muzzle).addScaledVector(d,.6);after('plasma')}
 // ---- бензопила ----
 let sawSnd=0;
-function saw(){S.cool=wRate();if(!(S.swing>0)){S.swingD=S.swing=.4;S.comboN=0}S.shake=Math.max(S.shake,.08);
+function saw(){S.cool=wRate();S.sawT=S.t+.2;S.shake=Math.max(S.shake,.08);
  if(S.t>sawSnd){sawSnd=S.t+.14;snd('sawtooth',130,95,.16,.14);snd('square',62,55,.16,.08);snd('noise',1800,900,.14,.08,1)}
  const fx_=Math.sin(S.face),fz=Math.cos(S.face);P.set(pos.x+fx_*1.15,pos.y+1.15,pos.z+fz*1.15);if(Math.random()<.5)burst(P,2,0xffd060,6,.05);let n=0;
  for(const e of[...foes]){const dx=e.m.g.position.x-pos.x,dz=e.m.g.position.z-pos.z,d=Math.hypot(dx,dz);if(d>WPN.saw.range+e.k.r||d>e.k.r+.6&&Math.acos(clamp((dx*fx_+dz*fz)/d,-1,1))>WPN.saw.arc)continue;n++;const was=e.hp;damage(e,wDmg(),{melee:'saw',dir:D.set(fx_,0,fz).clone()});burst(center(e,C),3,0x8a0a14,5,.11);if(was>0&&e.hp<=0&&S.hp>0)S.hp=Math.min(st.max,S.hp+st.max*.02)}
@@ -75,13 +79,13 @@ const REL={
  meteor:{n:'Метеорит',cd:26,d:'Огненная глыба с неба: взрыв и пожар вокруг',cost:{scrap:10,chem:10,core:3,steel:3},t:720,cast(){const to=goal(),from=to.clone().add(P.set(9,17,-7));SFX.cast();
    const q=fx('meteor',()=>{const g=new THREE.Group(),r=mesh(sph,rock),h=mesh(sphG,meteorA);r.scale.setScalar(.95);h.scale.setScalar(1.45);g.add(r,h);return g},.95,(q,k)=>{q.o.position.lerpVectors(from,to,k*k);q.o.rotation.x+=.3;burst(q.o.position,4,k%.1<.05?0xff5a10:0xffc040,3,.2)},
     ()=>{for(let i=0;i<4;i++)shock(a.set(to.x,to.y+.1+i*.07,to.z),i%2?0xffffff:0xff6a10,6+i*4,.35+i*.12,true);burst(P.copy(to).setY(to.y+.4),60,0xff6a10,15,.25);burst(P,30,0x1a0c06,11,.3);SFX.boom();SFX.gong();S.shake=1.8;S.stop=.12;buzz([120,40,200]);
-     blast(to,7,230,{push:13,stun:1.6,crit:true});for(const e of foes)if(flat(e,to)<9)window.IGNITE?.(e)});q.o.position.copy(from)}},
+     blast(to,7,230,{push:13,stun:1.6});for(const e of foes)if(flat(e,to)<9)window.IGNITE?.(e)});q.o.position.copy(from)}},
  spikes:{n:'Кровавые шипы',cd:18,d:'Шипы из земли полосой вперёд. С задетых подлечивает',cost:{bone:10,venom:4,soul:3},t:600,cast(){const fx_=Math.sin(S.face),fz=Math.cos(S.face),ox=pos.x,oz=pos.z,y=S.by||0,seen=new Set();let n=0,healed=0;S.act={n:'rage',t:0,d:.6};SFX.cast();
    // все 42 шипа — два вызова отрисовки
    const q=fx('spk',()=>{const g=new THREE.Group();for(const m of[spikeM,spikeT]){const o=new THREE.InstancedMesh(spikeG,m,42);o.userData.noflash=true;o.frustumCulled=false;g.add(o)}return g},1.5,(q,k)=>{const t=q.t;
      while(n<14&&t>n*.036){const d=1.6+n*1.05,x=ox+fx_*d,z=oz+fz*d;for(let j=-1;j<2;j++)q.list.push({x:x+fz*j*.75+rnd(.2,-.2),z:z-fx_*j*.75+rnd(.2,-.2),h:rnd(2.6,1.3)*(j?.65:1),rz:j*-.25,rx:rnd(.2,-.2),t0:t});n++;
       burst(P.set(x,y+.3,z),8,0x8a0a14,6,.13);if(n%3===1){shock(a.set(x,y+.1,z),0xff2838,3,.3,true);SFX.slam?.();S.shake=Math.max(S.shake,.5)}
-      for(const e of[...foes])if(!seen.has(e)&&Math.hypot(e.m.g.position.x-x,e.m.g.position.z-z)<1.7+e.k.r){seen.add(e);damage(e,100,{crit:true,dir:D.set(fx_,0,fz).clone()});e.stun=Math.max(e.stun||0,e.k.big?.2:1.2);if(!e.k.big&&!e.k.fixed)e.toss=.7;if(healed<5){healed++;S.hp=Math.min(st.max,S.hp+st.max*.03)}}}
+      for(const e of[...foes])if(!seen.has(e)&&Math.hypot(e.m.g.position.x-x,e.m.g.position.z-z)<1.7+e.k.r){seen.add(e);damage(e,100,{dir:D.set(fx_,0,fz).clone()});e.stun=Math.max(e.stun||0,e.k.big?.2:1.2);if(!e.k.big&&!e.k.fixed)e.toss=.7;if(healed<5){healed++;S.hp=Math.min(st.max,S.hp+st.max*.03)}}}
      const[m1,m2]=q.o.children;q.list.forEach((s,i)=>{const u=(t-s.t0)/.75,h=u>=1?0:s.h*Math.min(1,u*7)*(1-Math.max(0,u-.65)/.35);dum.position.set(s.x,y,s.z);dum.rotation.set(s.rx,0,s.rz);dum.scale.set(.32,Math.max(.001,h),.32);dum.updateMatrix();m1.setMatrixAt(i,dum.matrix);dum.scale.set(.1,Math.max(.001,h*1.12),.1);dum.updateMatrix();m2.setMatrixAt(i,dum.matrix)});
      for(const m of[m1,m2]){m.count=q.list.length;m.instanceMatrix.needsUpdate=true}});q.list=[];for(const m of q.o.children)m.count=0}},
  sun:{n:'Луч рассвета',cd:30,d:'Столб света с неба сам идёт за врагами 4 секунды',cost:{wire:5,soul:5,heart:1,steel:2},t:900,cast(){const p=goal();let next=0;SFX.cast();SFX.gong();S.shake=.8;

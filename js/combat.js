@@ -132,7 +132,7 @@ function fxTick(dt){
 // ---- кнопки ----
 const BTN=['dash','pulse','chain','heal','shadow','domain','rage','gren'];
 for(const id of BTN){const e=document.createElement('button');e.id='ab-'+id;e.className='ab';e.innerHTML='<i></i><span></span><em></em>';e.children[1].textContent=AB[id].n;$('hud').append(e);e.addEventListener('pointerdown',v=>{v.preventDefault();if(!editing)useAb(id)})}
-function hudCombat(){for(const id of BTN){const e=$('ab-'+id),on=id==='gren'||!!meta.ab[id];e.hidden=!on&&!editing;if(!on)continue;const left=Math.max(0,S.cds[id]||0),k=left/cdOf(id);e.children[0].style.setProperty('--k',k.toFixed(3));const t=id==='gren'?String(meta.gren):left>0?String(Math.ceil(left)):'';const em=e.querySelector('em');if(em.textContent!==t)em.textContent=t;e.classList.toggle('wait',left>0||(id==='gren'&&!meta.gren))}
+function hudCombat(){for(const id of BTN){const e=$('ab-'+id),on=id==='gren'||!!meta.ab[id];e.hidden=!on&&!editing;if(!on)continue;const left=Math.max(0,S.cds[id]||0),k=left/cdOf(id);const kv=k.toFixed(2);if(e.kv!==kv){e.kv=kv;e.children[0].style.setProperty('--k',kv)}const t=id==='gren'?String(meta.gren):left>0?String(Math.ceil(left)):'';const em=e.querySelector('em');if(em.textContent!==t)em.textContent=t;e.classList.toggle('wait',left>0||(id==='gren'&&!meta.gren))}
  const w=WPN[S.w];txt('swap',w.melee?w.n:`${w.n} ${S.reloadT>0?'…':(meta.mag[S.w]||0)}/${meta.res[S.w]||0}`);$('swap').hidden=false;txt('coins',String(meta.coins));$('hud').classList.toggle('zone',S.zone>0||S.rage>0)}
 
 // перезапуск CSS-анимации без принудительного пересчёта всей страницы (offsetWidth давал рывки)

@@ -56,7 +56,8 @@ renderer.render=(s,c)=>{if(s!==scene||c!==camera||window.NO_BATCH)return draw(s,
  const d=S.dom2,off=[];
  if(d&&d.t>.6&&DOMAIN.LIST[d.k]&&!DOMAIN.LIST[d.k].open&&!S.fin)for(const o of[levelG,...s.children.filter(o=>/^w2/.test(o.name))])if(o.visible){o.visible=false;off.push(o)}
  s.updateMatrixWorld();prepare(s,c);s.add(box);
- try{draw(s,c)}finally{for(const o of off)o.visible=true;for(let i=0;i<hid.length;i+=2)hid[i].layers.mask=hid[i+1];hid.length=0;s.remove(box);for(let i=box.children.length;i--;)box.remove(box.children[i])}};
+ const au=s.autoUpdate;s.autoUpdate=false;for(const o of box.children)o.updateMatrixWorld(true);
+ try{draw(s,c)}finally{s.autoUpdate=au;for(const o of off)o.visible=true;for(let i=0;i<hid.length;i+=2)hid[i].layers.mask=hid[i+1];hid.length=0;s.remove(box);for(let i=box.children.length;i--;)box.remove(box.children[i])}};
 window.BATCH={batches};
 // совсем тяжело (эффекты уже выключены, а кадров всё мало): крови и искр вдвое меньше
 const burstPrev=burst;burst=function(p,n,...rest){return burstPrev(p,window.GFX3?.low?Math.ceil(n/2):n,...rest)};

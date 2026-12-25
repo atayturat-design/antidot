@@ -134,7 +134,7 @@ const mk_=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0xb090ff
  const t=new THREE.Mesh(new THREE.ConeGeometry(.26,.55,4),m);t.rotation.x=Math.PI;t.renderOrder=9;mk_.add(t);mk_.userData={r,t};mk_.visible=false;scene.add(mk_)}
 const scr=new V3;
 const under=(x,y)=>{let best=null,d=60;for(const e of foes){if(e.k.fixed&&e.kind!=='core')continue;center(e,scr).project(camera);if(scr.z>1)continue;const q=Math.hypot((scr.x+1)/2*innerWidth-x,(1-scr.y)/2*innerHeight-y);if(q<d){d=q;best=e}}return best};
-function order(e){if(!live.length)return;S.order={e,t:8};mk_.visible=true;for(const q of live)if(!q.noScale)q.life+=2.5;say('Стая, взять!',900);SFX.roar?.();buzz([30,30,30]);shock(a.set(e.m.g.position.x,.15,e.m.g.position.z),0xb090ff,4,.4,true);}
+function order(e){if(!live.length)return;S.order={e,t:8};mk_.visible=true;for(const q of live)if(!q.noScale&&!q.ids?.includes(9))q.life+=2.5;say('Стая, взять!',900);SFX.roar?.();buzz([30,30,30]);shock(a.set(e.m.g.position.x,.15,e.m.g.position.z),0xb090ff,4,.4,true);}
 SH.order=order;SH.under=under;
 const flick=new Map();
 $('c').addEventListener('pointerdown',ev=>{if(S.mode!=='play'||S.pick||S.fin||ev.pointerType==='mouse')return;const e=under(ev.clientX,ev.clientY);if(e)flick.set(ev.pointerId,{e,x:ev.clientX,y:ev.clientY,t:performance.now(),yaw:S.yaw,pitch:S.pitch})});

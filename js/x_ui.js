@@ -76,12 +76,12 @@ function tips(dt){life+=dt;const s=seen(),od=OPENW.data(),talking=!$('talk').hid
  if(next){cur=next;curT=0;tip.textContent=TEXT[next];tip.hidden=false}}
 
 // ---------- ход ----------
-let slow=0,chatTop=0,kidTop=0;
+let slow=0,chatTop=0,kidTop=0,boxWas=null;
 const updPrev=update;update=function(dt){updPrev(dt);if(S.mode!=='play')return;
  if((slow-=dt)<=0){slow=.35;findFloor();
   // реплика и полоска Тимки — сразу под заданием, как бы длинно оно ни было
-  const b=task.textContent?task.offsetTop+task.offsetHeight+6:64,kid=$('kid'),has=kid&&!kid.hidden;
-  const k=Math.max(64,b),c=Math.max(96,b+(has?30:0));if(c!==chatTop){chatTop=c;root.setProperty('--xchat',c+'px')}if(k!==kidTop){kidTop=k;root.setProperty('--xkid',k+'px')}}
+  const kid=$('kid'),has=kid&&!kid.hidden,key=task.textContent+has+task.hidden+innerWidth;if(key!==boxWas){boxWas=key;const b=task.textContent?task.offsetTop+task.offsetHeight+6:64;
+  const k=Math.max(64,b),c=Math.max(96,b+(has?30:0));if(c!==chatTop){chatTop=c;root.setProperty('--xchat',c+'px')}if(k!==kidTop){kidTop=k;root.setProperty('--xkid',k+'px')}}}
  if(S.open)tips(dt);else if(!tip.hidden){tip.hidden=true;cur=''}};
 const clearPrev=resetCombat;resetCombat=function(){clearPrev();room=null;label=flWas='';fl.textContent='';up=upWas=false;goalEl.classList.remove('xup');tip.hidden=true;cur='';gap=2;life=0};
 })();

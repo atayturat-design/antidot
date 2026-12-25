@@ -7,7 +7,7 @@ const hurtPrev=hurt;hurt=function(d){if(S.mode==='play'&&S.t-S.dashAt<.32&&S.inv
 const dmgPrev=damage;damage=function(e,d,o={}){if(S.t<until&&!o.summon){d*=1.5;o={...o,crit:true}}dmgPrev(e,d,o)};
 // отбитые плевки летят назад в ближайшего
 const back=[],gm=new THREE.MeshBasicMaterial({color:0xffe070,fog:false}),P=new V3,D=new V3;
-function parry(){if(!(S.swing>0)||!WPN[S.w]?.melee||!balls.length)return;const fx=Math.sin(S.face),fz=Math.cos(S.face);
+function parry(){if(!(S.swing>0||S.sawT>S.t)||!WPN[S.w]?.melee||!balls.length)return;const fx=Math.sin(S.face),fz=Math.cos(S.face);
  for(const l of[...balls]){const p=l.m.position,dx=p.x-pos.x,dz=p.z-pos.z,d=Math.hypot(dx,dz);if(d>2.6||Math.abs(p.y-pos.y-1.1)>1.3||d>.8&&(dx*fx+dz*fz)/d<.2)continue;
   balls.splice(balls.indexOf(l),1);l.m.material=gm;back.push({m:l.m,v:l.v.clone().multiplyScalar(-1.8),t:1.6,e:nearest(24)});shock(p.clone(),0xffe070,1.6,.2);burst(p,14,0xffffff,7,.08);snd('triangle',2200,700,.14,.2,1);S.stop=.06;buzz(40);say('Отбито',700)}}
 function fly(dt){for(const q of[...back]){q.t-=dt;const p=q.m.position;if(q.e&&foes.includes(q.e)){center(q.e,P);D.copy(P).sub(p);const l=D.length();q.v.lerp(D.normalize().multiplyScalar(26),Math.min(1,dt*10));if(l<.7+q.e.k.hit){burst(p,16,0xffe070,7,.1);damage(q.e,90,{crit:true});if(foes.includes(q.e))q.e.stun=Math.max(q.e.stun||0,.8);q.t=0}}
