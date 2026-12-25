@@ -17,7 +17,7 @@ function init(e){const m=e.m,j=m.j,g=m.g;g.updateWorldMatrix(true,true);
  let dx=g.position.x-pos.x,dz=g.position.z-pos.z;if(fin){dx=fin.ux;dz=fin.uz}const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
  // сила: обычное падение, отбрасывание взрывом или ударом, подброс в добивании
  const kb=e.kb?Math.min(9,Math.hypot(e.kb.x,e.kb.z)):0;let push=2.1,lift=.4;if(kb>2){push=Math.min(6,kb*.6);lift=2.6;dx=e.kb.x/Math.hypot(e.kb.x,e.kb.z);dz=e.kb.z/Math.hypot(e.kb.x,e.kb.z)}
- if(fin){push=fin.fly?4.2:1.9;lift=fin.fly?3.4:.3}e.kb=null;
+ if(fin){push=fin.push?.v??(fin.fly?3.6:1.9);lift=fin.push?.up??(fin.fly?2.2:.3)}e.kb=null;
  const top=P[I.top].y-floor||1.7,side=rnd(1.1,-1.1),H=1/120;
  const Q=P.map((p,i)=>{const k=clamp((p.y-floor)/top,0,1),s=.25+k*1.15;let vx=dx*push*s+rnd(.35,-.35),vy=lift*(.5+k*.6),vz=dz*push*s+rnd(.35,-.35);
   if(i===I.s0){vx+=-dz*side;vz+=dx*side}if(i===I.s1){vx-=-dz*side*.5;vz-=dx*side*.5}
