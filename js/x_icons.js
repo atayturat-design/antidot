@@ -41,6 +41,9 @@ const ART={
  rifle:['#ffc060',P('M3 24l9-5h10v-4h12v4h4v2h7v4h-13l-2 4h-4l4 12h-6l-4-12h-3l-2 7h-5l2-7-9 4z','#5a6678',INK)+P('M13 22h22','',ST,1.6)+P('M24 15v-3h7v3','',GD,1.6)+P('M3 24l9-5v8l-9 4z',WD,INK)],
  shotgun:['#ff8a50',P('M2 30l12-10h6v-3h26v5H22v2h-2l-4 6-10 6z','#5a6678',INK)+P('M2 30l12-10 3 7-11 9z',WD,INK)+R(26,22,13,6,WD,2,INK)+P('M29 23v4M33 23v4M37 23v4','',INK,1.3)+P('M22 19h23','',ST,1.6)],
  crossbow:['#a8c860',G(R(21,12,6,32,WD,2,INK)+P('M4 20C14 6 34 6 44 20','','#6a7890',4.500)+P('M4 20l20 9 20-9','',ST,1.3)+R(23,4,2,26,ST,0)+P('M24 1l3.500 7h-7z',RD)+P('M27 34h6',RD,DK,2),30)],
+ rail:['#50e0ff',G(R(4,19,40,4,'#4a5668',1,INK)+R(4,28,40,4,'#4a5668',1,INK)+R(8,23,34,5,'#50e0ff',1,INK)+R(2,18,12,18,'#2a3444',3,INK))],
+ saw:['#ff6a5a',G(R(4,18,17,18,'#c02030',3,INK)+R(20,22,24,10,ST,5,INK)+P('M22 21l3-4 3 4 3-4 3 4 3-4 3 4M22 33l3 4 3-4 3 4 3-4 3 4 3-4','',INK,2)+R(8,10,11,9,DK,2,INK))],
+ plasma:['#8aff50',G(R(6,19,26,14,'#3a4a30',4,INK)+P('M14 33l-3 9h8l2-9','#2a3420',INK)+P('M32 21h10v10H32z','#4a5668',INK)+P('M20 8a8 8 0 1 1-.1 0z','#8aff50',INK)+P('M43 26h4','',ST,3))],
  flamer:['#ff8a30',P('M4 26h24v-4h6v12H24l-3 9h-6l2-9H4z','#4a5668',INK)+R(5,15,18,11,'#b8301c',5,INK)+P('M9 18h9','','#ff9a80',1.6)+P('M34 24h5','',ST,3)+P('M37 24c1-5 5-4 5-10 4 4 5 9 3 12-2 4-7 3-8-2z','#ff8a20')+P('M39 24c1-2 3-2 3-5 2 3 2 5 1 6s-3 1-4-1z',GD)],
  // реликвии
  amulet:['#eadfc4',P('M13 5c2 9 6 13 11 14 5-1 9-5 11-14','',WD,2.200)+[14,34].map(x=>C(x,13,2,'#8a5a30',INK,1)).join('')+P('M24 17l11 9-3 13-8 5-8-5-3-13z','#e4d6b4',INK)+C(20,28,3,INK)+C(28,28,3,INK)+P('M24 31l-2 4h4zM19 39h10','',INK,1.6)+C(24,21,2,RD)],
@@ -81,7 +84,7 @@ window.ICON=function(id){let c=cache[id];if(!c){const[acc,body]=art(id);c=cache[
 
 // ---------- что за вещь по названию ----------
 const MATS={'металлолом':'scrap','тряпки':'cloth','химия':'chem','детали':'part','ядро мутанта':'core','чёрная сталь':'steel','осколок души':'soul','кость мутанта':'bone','микросхема':'wire','яд':'venom','сердце чистого':'heart','аптечка':'med','бинт':'bandage','патроны':'pammo','граната':'gren','монет':'chest'};
-const AMMO={pistol:'pammo',rifle:'rammo',shotgun:'sammo',crossbow:'bolts',flamer:'fuel'};
+const AMMO={pistol:'pammo',rifle:'rammo',shotgun:'sammo',crossbow:'bolts',flamer:'fuel',rail:'rammo',plasma:'fuel'};
 const low=s=>s.toLowerCase().replace(/ё/g,'е').trim();
 const NAMES=Object.fromEntries(Object.entries(MATS).map(([n,k])=>[low(n),k]));
 const starts=(t,n)=>t.startsWith(n)&&!/[а-яa-z]/.test(t[n.length]||'');

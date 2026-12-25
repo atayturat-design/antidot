@@ -144,7 +144,7 @@ const RELICS=[relicRec('amulet','Костяной оберег','+20 к здор
 const upRec=k=>{const L=forged()[k]||0,m=WPN[k].melee;return{id:'up:'+k,n:`${WPN[k].n}: ${m?'заточка':'доводка'} ${Math.min(3,L+1)}`,sec:'up',t:Math.min(MAXT,240*(L+1)),
  cost:{scrap:6+3*L,part:2+L,[m?'bone':'wire']:(m?2:1)*(L+1),...(L>1?{steel:2}:{})},d:()=>L>=3?'Доведено до предела: +24%':`Урон по обычным заражённым +${8*(L+1)}%`,
  ok:()=>L<3&&meta.own[k]&&!queue().some(q=>q.id==='up:'+k),do(){forged()[k]=Math.min(3,(forged()[k]||0)+1)}}};
-const recipes=()=>[...RECIPES,...Object.entries(window.FORGE||{}).map(([k,v])=>({id:k,...weap(k,v.d,v.cost,v.t)})),...RELICS,...Object.keys(WPN).filter(k=>meta.own[k]).map(upRec)];
+const recipes=()=>[...RECIPES,...Object.entries(window.FORGE||{}).map(([k,v])=>({id:k,...weap(k,v.d,v.cost,v.t)})),...(window.FORGE_X||[]),...RELICS,...Object.keys(WPN).filter(k=>meta.own[k]).map(upRec)];
 const skinRec=k=>({id:'skin:'+k,n:'Облик «'+SKINS[k].n+'»',cost:SKINS[k].cost,t:SKINS[k].time,ok:()=>!meta.wears[k]&&!queue().some(q=>q.id==='skin:'+k),do(){meta.wears[k]=1}});
 const recOf=id=>id.startsWith('skin:')?SKINS[id.slice(5)]&&skinRec(id.slice(5)):id.startsWith('up:')?WPN[id.slice(3)]&&upRec(id.slice(3)):recipes().find(r=>r.id===id);
 const span=s=>s>=60?`${Math.floor(s/60)} мин${s%60?' '+s%60+' с':''}`:`${s} с`;
@@ -188,11 +188,11 @@ function draw(){const v=inv(),y=ov.scrollTop;ov.replaceChildren();const top=el('
   head('Хлам для крафта');g=grid();for(const[k,[n,c]]of Object.entries(JUNK)){const d=card(g,`${n} ×${v[k]}`,RARE[k]||(k==='part'?'Редкая находка':'С заражённых, из куч и разбитых вещей'));el('i','',undefined,d).style.background=c;if(RARE[k])d.classList.add('rare')}
   head('Оружие');g=grid();for(const k in WPN)if(meta.own[k])card(g,WPN[k].n,meta.w===k?'В руках':'',resume&&meta.w!==k?'Взять':'',resume&&meta.w!==k?()=>setWeapon(k):null,false,meta.w===k)}
  else if(tab==='craft'){head(Object.entries(JUNK).map(([k,[n]])=>`${n}: ${v[k]}`).join(' · '));const g=grid();
-  const card_=(par,r)=>{const ok=can(r.cost)&&(!r.ok||r.ok())&&queue().length<SLOTS,c=card(par,r.n,r.d(),`${costText(r.cost)} · ${span(r.t)}`,()=>make(r),!ok);if(r.weapon)c.classList.add('rare')};
+  const card_=(par,r)=>{if(r.has?.()){const on=r.on(),c=card(par,r.n,r.d(),on?'Выбрана':'Выбрать',on?null:()=>r.use(),false,on);return}const ok=can(r.cost)&&(!r.ok||r.ok())&&queue().length<SLOTS,c=card(par,r.n,r.d(),`${costText(r.cost)} · ${span(r.t)}`,()=>make(r),!ok);if(r.weapon)c.classList.add('rare')};
   for(const r of recipes())if(!r.weapon&&!r.sec)card_(g,r);
   const sect=(t,k)=>{const list=recipes().filter(r=>r.sec===k);if(!list.length)return;head(t);const s=grid();for(const r of list)card_(s,r)};
   head('Особое оружие — из редких материалов');const w=grid();for(const r of recipes())if(r.weapon)card_(w,r);
-  sect('Заточка и доводка оружия','up');sect('Реликвии — делаются один раз','relic');sect('Переработка','conv');
+  sect('Реликты — особые приёмы на кнопке','abil');sect('Заточка и доводка оружия','up');sect('Реликвии — делаются один раз','relic');sect('Переработка','conv');
   head('Где что добывается · иногда вещь выходит отличного качества');const src=grid();for(const[k,t]of Object.entries(RARE)){const c=card(src,`${JUNK[k][0]} ×${v[k]}`,t);el('i','',undefined,c).style.background=JUNK[k][1];c.classList.add('rare')}
   if(queue().length){const q=el('div','grid','');ov.insertBefore(q,ov.children[1]);const h=el('h4','',`Мастерская: ${queue().length} из ${SLOTS}`);ov.insertBefore(h,q);
    queue().forEach((it,i)=>{const r=recOf(it.id),s=left(it),c=card(q,r?.n||it.id,s?'Изготавливается':'Готово!',s?`Осталось ${clock(s)}`:'Нажмите, чтобы забрать',s?null:()=>claim(i));if(s){c.dataset.q=i;c.dataset.pre='Осталось '}if(!s)c.classList.add('ready')})}}

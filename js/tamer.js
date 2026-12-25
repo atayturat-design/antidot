@@ -39,7 +39,7 @@ SH.cast=()=>{const s=sel(),twin=SH.inDom(),fu=typeof s==='string',cost=price();i
  S.hp-=cost;screenBlood(1);num(a.set(pos.x,pos.y+2.1,pos.z).clone(),'−'+cost+' HP','crit');S.cds.ten=twin?2:fu?11:cdOf('ten');S.act={n:'summon',t:0,d:.55};SFX.cast();buzz([30,30,80]);shock(a.set(pos.x,.1,pos.z),0x6a48ff,fu?6:3.5,.45,true);say((fu?'Слияние: '+FUSE[+s.slice(1)].n:nm(s))+(twin?' ×2':'')+` · −${cost} HP`,1300);call(s,twin?2:1)};
 
 // ---- колосс: долгое удержание и часть здоровья ----
-const PRICE=.3;
+const PRICE=.25;
 function colossus(){if((S.cds.colossus||0)>0){say('Колосс ещё не восстановился',900);return false}if(S.hp<=st.max*PRICE+1){say('Мало здоровья для колосса',1100);return false}
  S.hp-=st.max*PRICE;const twin=SH.inDom();S.cds.colossus=twin?10:28;screenBlood(3);S.shake=1.2;SFX.gong();SFX.roar?.();buzz([100,50,250]);S.act={n:'summon',t:0,d:.8};say('Теневой колосс'+(twin?' ×2':''),1600);call(9,twin?2:1);return true}
 
@@ -63,7 +63,7 @@ const dmgPrev=damage;damage=function(e,d,o={}){if(o.summon&&dead.size)d*=1+.15*d
  else if(alive&&e.kind==='wild'&&e.hp<=0&&!data().own.includes(e.wild)){data().own.push(e.wild);data().sel=e.wild;save();say(`Тень «${nm(e.wild)}» теперь ваша!`,2600);SFX.gong();shock(a.set(pos.x,.2,pos.z),0x7a58ff,8,.7,true);SH.paint()}};
 
 // ---- гибель теней рядом с боссом ----
-function lose(q){const ids=q.ids.filter(i=>i>0&&!dead.has(i));if(!ids.length)return;const i=ids[0],p=q.g.position;dead.add(i);
+function lose(q){const ids=q.ids.filter(i=>i>0&&i!==9&&!dead.has(i));if(!ids.length)return;const i=ids[0],p=q.g.position;dead.add(i);
  for(const v of live)if(v.ids?.includes(i))v.life=Math.min(v.life,v.t+.35);
  burst(a.set(p.x,1,p.z),40,0x2a1060,9,.2);shock(a.set(p.x,.2,p.z),0xff2030,6,.5,true);S.shake=.9;SFX.boom();SFX.glass?.();buzz([120,60,120]);say(`Тень «${nm(i)}» пала. Остальные сильнее на ${dead.size*15}%`,2600)}
 const updPrev=update;update=function(dt){updPrev(dt);if(S.mode!=='play'||S.fin||S.pick)return;
@@ -89,7 +89,7 @@ function paint(){if(wheel.hidden)return;const d=data(),s=sel();
  const ring=[0,1,2,3,4,5,6,7,8].map(i=>{const an=i/9*6.2832,own=d.own.includes(i),x=50+Math.sin(an)*39,y=50-Math.cos(an)*39;
   return`<button data-i="${i}" class="${!own?'lock':stolen.has(i)?'dead':dead.has(i)?'back':s===i?'on':''}" style="left:${x}%;top:${y}%"><i>${ICON[i]}</i>${!own?'победить':stolen.has(i)?'украдена':dead.has(i)?'вернуть −25%':nm(i).split(' ').pop()}</button>`}).join('');
  const g=d.own.includes(9),gd=dead.has(9),cd=Math.ceil(S.cds.colossus||0);
- wheel.innerHTML=`<h3>Десять теней</h3><div class="ring">${ring}<button class="big ${!g?'lock':gd?'back':''}" data-i="9"><em></em><i>${ICON[9]}</i><span>${!g?'победить':gd?'вернуть −25%':cd>0?'ждать '+cd+' с':'Колосс<br>держите · −30% HP'}</span></button></div>
+ wheel.innerHTML=`<h3>Десять теней</h3><div class="ring">${ring}<button class="big ${!g?'lock':gd?'back':''}" data-i="9"><em></em><i>${ICON[9]}</i><span>${!g?'победить':gd?'вернуть −25%':cd>0?'ждать '+cd+' с':'Колосс<br>держите · −25% HP'}</span></button></div>
  <h3>Слияние</h3><div class="fu">${FUSE.map((f,i)=>{const ok=has(f.a)&&has(f.b);return`<button data-f="${i}" class="${!ok?'lock':s==='f'+i?'on':''}"><span>${f.i}</span>${ok?f.n:nm(f.a).split(' ').pop()+' + '+nm(f.b).split(' ').pop()}</button>`}).join('')}</div><div class="row"><button class="x book">Бестиарий</button><button class="x">Закрыть</button></div>`}
 SH.paint=()=>{btn.querySelector('span').textContent=SH.label();paint()};
 function open(){if(S.mode!=='play'||S.fin||S.clash||S.castT>0||S.pick)return;S.pick=true;wheel.hidden=false;paint();SFX.click();buzz(25)}
@@ -155,7 +155,7 @@ const LORE=[
  ['Толпа мечется вокруг и не даёт врагам двигаться.','Поодиночке они ничего не стоят. Вместе их не остановить.'],
  ['Ходит рядом и лечит.','Вера рисовала его в детстве. Он пришёл, когда она заболела.'],
  ['Рой летит на врагов и кусает.','Слепые, но слышат сердце сквозь стену.'],
- ['Бьёт кулаками по земле. Забирает часть здоровья.','Тень самой Белой комнаты. Зарубин боялся её выпускать.']];
+ ['Сам ходит за врагами: кулаки, прыжок, луч и рёв. Забирает часть здоровья.','Тень самой Белой комнаты. Зарубин боялся её выпускать.']];
 const FLORE=['Пикирует сверху и бьёт по кругу.','Стягивает всех в одну точку и хлещет кольцами.','Несётся вперёд и каждым шагом сотрясает землю.','Оглушает толпу и лечит хозяина.'];
 const shots=[];
 function portrait(i){if(shots[i])return shots[i];const sc=new THREE.Scene(),f=[beast4,()=>bird(1.6),toad,serpent,bull,elephant,deer,rabbit,()=>bird(1),giant][i],g=f({});if(i===3)coil(g,3,1);

@@ -31,8 +31,10 @@ if(!light)for(const k of Object.keys(window.BOSS||(typeof BOSS!=='undefined'?BOS
 // всё оружие и все приёмы тоже по разу под заставкой
 const play=k=>{for(let i=0;i<k;i++){S.inv=1e9;update(.1);effects(.1);if(i%3===2)bake()}bake()};
 const dummies=()=>{for(let i=0;i<3;i++){const e=spawn('zombie',[pos.x+i-1,pos.z-2]);e.born=1;e.hp=e.max=1e6}};
-if(!light)steps.push(['Оружие',()=>quiet(()=>{dummies();for(const w of Object.keys(WPN)){meta.own[w]=1;S.w=w;S.cool=0;S.swing=0;input.fire=true;play(4);input.fire=false}})]);
+if(!light)steps.push(['Оружие',()=>quiet(()=>{dummies();for(const w of Object.keys(WPN)){meta.own[w]=1;meta.mag[w]=WPN[w].mag||0;S.w=w;S.cool=0;S.swing=0;input.fire=true;play(4);input.fire=false}})]);
 if(!light)for(const id of['dash','pulse','chain','heal','shadow','rage','gren'])steps.push(['Приёмы',()=>quiet(()=>{dummies();meta.ab[id]=1;S.cds={};S.tired=0;S.meter=100;useAb(id);play(9)})]);
+if(!light)for(const k of Object.keys(window.RELICT?.list||{}))steps.push(['Реликты',()=>quiet(()=>{dummies();RELICT.give(k);S.cds={};useAb('relic');play(14)})]);
+if(!light)steps.push(['Колосс',()=>quiet(()=>{dummies();S.hp=st.max;S.cds={};SHADOWS.colossus();play(40)})]);
 let n=0;// шейдеры и фактуры остаются готовыми, а формы того, чего нет на экране, из памяти видеокарты убираем: загрузятся за миг
 const trim=()=>{const live=new Set;scene.traverse(o=>{if(o.geometry)live.add(o.geometry)});const used=new Set;for(const g of live)for(const k in g.attributes)used.add(g.attributes[k]);
  for(const g of baked)if(!live.has(g)&&!Object.values(g.attributes).some(a=>used.has(a)))g.dispose();baked.clear()};

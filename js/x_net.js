@@ -3,7 +3,7 @@
 (()=>{
 if(!window.Peer||!window.OPENW)return;
 const PRE='antidot-onl1-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LEN=5,WIN=5,HPD=100;
-const HURT={pistol:14,rifle:9,shotgun:40,knife:18,katana:30,axe:40,hammer:46,scythe:40,flamer:3,gren:55,pulse:22,flash:35,chain:18,clone:5,beast:6};
+const HURT={pistol:14,rifle:9,shotgun:40,knife:18,katana:30,axe:40,hammer:46,scythe:40,flamer:3,rail:40,saw:6,plasma:30,gren:55,pulse:22,flash:35,chain:18,clone:5,beast:6};
 // что чужая территория делает с тем, кто внутри: урон в секунду, замедление, заморозка (с), перевёрнутый джойстик, лечение хозяина
 const DOM={stop:{freeze:2.5},blood:{dps:5,heal:1,t:'Кровь пьёт вас'},puppet:{dps:3,flip:1,t:'Управление перевёрнуто'},mirror:{dps:4,slow:.55,t:'Вы замедлены'},
  shrine:{dps:6,t:'Вас режет'},future:{dps:4,slow:.7,t:'Вас видят наперёд'},shadows:{dps:4,slow:.5,t:'Тени держат за ноги'},grave:{dps:3,slow:.35,t:'Ноги вязнут'}};
