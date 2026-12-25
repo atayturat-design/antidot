@@ -1,4 +1,4 @@
-// Патроны валяются на карте: подойди — подберёшь.
+// Патроны валяются на карте: подойди и нажми «Подобрать».
 (()=>{
 const boxes=[],buf=()=>new Int16Array(NAV.f.length),olive=new THREE.MeshToonMaterial({color:0x5a6a2a}),brass=new THREE.MeshBasicMaterial({color:0xffd21f});let wait=1,far=null;
 function make(x,z){const g=new THREE.Group(),b=new THREE.Group();if(!window.MAPS?.item('ammo',b)){mk(b,cube,olive,0,0,0,.62,.32,.4);mk(b,cube,brass,0,.02,0,.64,.07,.42);for(let i=0;i<3;i++)mk(b,cube,brass,-.16+i*.16,.26,0,.07,.2,.07)}
@@ -10,7 +10,7 @@ function clear(){for(const q of boxes)scene.remove(q.g);boxes.length=0;wait=1}
 const updPrev=update;update=function(dt){updPrev(dt);if(S.mode!=='play'||S.castT>0||S.fin)return;
  if((wait-=dt)<0){wait=boxes.length<3?2:7;if(boxes.length<5)tryPlace(6,19)}
  for(const q of[...boxes]){q.t+=dt;q.b.rotation.y+=dt*1.8;q.b.position.y=.34+Math.sin(q.t*3)*.08;const d=Math.hypot(q.g.position.x-pos.x,q.g.position.z-pos.z);
-  if(d<1.2){take();shock(a.set(q.g.position.x,.06,q.g.position.z),0xffd040,2,.35,true);burst(a.set(q.g.position.x,.4,q.g.position.z),12,0xffd040,3,.07)}
-  if(d<1.2||d>50){scene.remove(q.g);boxes.splice(boxes.indexOf(q),1)}}};
+  if(q.t>90||d>50){scene.remove(q.g);boxes.splice(boxes.indexOf(q),1)}}};
+addEventListener('load',()=>window.PICKUP?.source(()=>boxes.map(q=>({p:q.g.position,take(){take();shock(a.set(q.g.position.x,.06,q.g.position.z),0xffd040,2,.35,true);burst(a.set(q.g.position.x,.4,q.g.position.z),12,0xffd040,3,.07);scene.remove(q.g);boxes.splice(boxes.indexOf(q),1)}}))));
 const clearPrev=resetCombat;resetCombat=function(){clear();clearPrev()};
 })();

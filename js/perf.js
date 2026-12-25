@@ -4,7 +4,7 @@ const fast=()=>store.gfx==='fast',mid=()=>store.gfx==='mid';
 const NEXT={high:'mid',mid:'fast',fast:'high'},NAME={high:'красивая',mid:'средняя',fast:'быстрая'};
 const lights=scene.children.filter(o=>o.isPointLight),ash=scene.getObjectByName('ash');
 function apply(){document.body.classList.toggle('lite',fast());document.body.classList.toggle('mid',mid());for(const l of lights)l.visible=!fast();if(ash)ash.visible=!fast();resize();$('o-gfx').textContent='Графика: '+(NAME[store.gfx]||NAME.high)}
-const resizePrev=resize;resize=function(){resizePrev();renderer.setPixelRatio(Math.min(devicePixelRatio||1,fast()?1.25:mid()?1.35:1.6)*quality);renderer.setSize(innerWidth,innerHeight,false)};
+const resizePrev=resize;resize=function(){resizePrev();renderer.setPixelRatio(Math.min(devicePixelRatio||1,fast()?1.15:mid()?1.35:1.6)*quality);renderer.setSize(innerWidth,innerHeight,false)};
 addEventListener('resize',()=>resize());
 $('o-gfx').onclick=()=>{store.gfx=NEXT[store.gfx]||'mid';quality=1;save();apply()};
 apply();

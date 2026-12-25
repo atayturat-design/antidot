@@ -63,14 +63,18 @@ const lite=()=>document.body.classList.contains('lite');
 
 // ---------- добыча ----------
 const toast=document.createElement('div');toast.id='junk';document.body.append(toast);let tt=0,sum={};
-function give(k,n=1){inv()[k]+=n;sum[k]=(sum[k]||0)+n;toast.textContent=Object.entries(sum).map(([q,v])=>`+${v} ${(JUNK[q]?.[0]||(q==='med'?'Аптечка':'Бинт')).toLowerCase()}`).join('  ');
+let sack=null;
+function give(k,n=1){if(sack){sack[k]=(sack[k]||0)+n;return}inv()[k]+=n;sum[k]=(sum[k]||0)+n;toast.textContent=Object.entries(sum).map(([q,v])=>`+${v} ${(JUNK[q]?.[0]||(q==='med'?'Аптечка':'Бинт')).toLowerCase()}`).join('  ');
  toast.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>{toast.style.opacity=0;sum={};save()},1800)}
 const roll=()=>{const r=Math.random();return r<.38?'scrap':r<.71?'cloth':r<.92?'chem':'part'};
 const find=(n=1)=>{for(let i=0;i<n;i++){const r=Math.random(),k=relic().scanner?2:1;give(r<.015*k?'steel':r<.04*k?'wire':roll())}};
 const relic=()=>meta.relic||(meta.relic={}),forged=()=>meta.forge||(meta.forge={});
 // кто что роняет: редкое — только со своих противников
 const BONE={brute:.3,bruiser:.3,riot:.22,bloater:.22,dog:.05},VENOM={spitter:.3,screamer:.25,wild:.12};
-function drop(e){const k=e.kind,boss=!!BOSS[k];
+// добыча не падает в сумку сама: складывается в мешочек на земле
+function bagged(e,f){const p=e.m.g.position;sack={};try{f()}finally{const b=sack;sack=null;if(Object.keys(b).length)PICKUP.bag(p,p.sh??p.fy??S.by??0,b,give)}}
+function drop(e){bagged(e,()=>loot_(e))}
+function loot_(e){const k=e.kind,boss=!!BOSS[k];
  if(boss||e.k.big||e.owBoss){find(3);give('med');if(boss){give('core');give('heart')}else{if(Math.random()<.45)give('core');if(Math.random()<.2)give('heart')}if(Math.random()<.25)give('steel');if(BONE[k]||!boss)give('bone')}
  else{if(Math.random()<.2)find(1);if(Math.random()<.004)give('core');if(Math.random()<(BONE[k]||0))give('bone');if(Math.random()<(VENOM[k]||0))give('venom')}}
 // ядовитые клинки и второе дыхание
@@ -85,7 +89,7 @@ const dmgPrev=damage;damage=function(e,d,o={}){const was=e.hp,boss=!!BOSS[e.kind
  if(e.hp<=0&&(!e.k.fixed||BOSS[e.kind])){drop(e);if(relic().breath&&S.hp>0&&S.hp<st.max*.35)S.hp=Math.min(st.max,S.hp+st.max*.05)}};
 window.CRAFT={give,find,inv,roll,name:k=>JUNK[k]?.[0]||k,open:t=>open_(t),make:id=>make(recOf(id)),claim:i=>claim(i),queue:()=>queue(),recipes:()=>recipes()};
 
-(window.FINKILL||[]).push(e=>{if(duel()||!e)return;drop(e);if(Math.random()<.04)give('soul')});
+(window.FINKILL||[]).push(e=>{if(duel()||!e)return;bagged(e,()=>{loot_(e);if(Math.random()<.04)give('soul')})});
 
 // кучи хлама на земле
 const piles=[];let wait=3,far=null;const rust=mat(0x6a4020,.6),grey=mat(0x5a6470,.4),rag=mat(0x8a7a5a,.8);
@@ -100,12 +104,13 @@ const updPrev=update;update=function(dt){updPrev(dt);
  if(relic().amulet&&st&&!st.amulet){const full=S.hp>=st.max-.5;st.max+=20;st.amulet=1;if(full)S.hp=st.max}
  if(S.mode==='play'){for(const[e,p]of poisoned){if(!foes.includes(e)){poisoned.delete(e);continue}if((p.next-=dt)<=0){p.next=1;p.t--;burst(center(e,a),5,0xb8ff30,2,.08);damage(e,8,{poison:true});if(p.t<=0)poisoned.delete(e)}}
   // в городе из разбитых машин и вещей иногда вынимаются микросхемы
-  if(S.open&&!duel()&&(scan-=dt)<0){scan=.3;for(const q of window.OWBREAK?.props||[])if(q.dead&&!q.looted){q.looted=1;if(Math.random()<.07)give('wire')}}}
+  if(S.open&&!duel()&&(scan-=dt)<0){scan=.3;for(const q of window.OWBREAK?.props||[])if(q.dead&&!q.looted){q.looted=1;if(Math.random()<.07)PICKUP.bag(q,S.by||0,{wire:1},give)}}}
  const medOn=S.mode==='play'&&!duel()&&(inv().med+inv().bandage)>0&&S.hp<st.max*.8;if(medBtn.hidden===medOn)medBtn.hidden=!medOn;
  if(medOn){const t=`Лечиться ×${inv().med+inv().bandage}`;if(medBtn.textContent!==t)medBtn.textContent=t}
  if(S.mode!=='play'||S.castT>0||S.fin||duel()){return}
  if((wait-=dt)<0){wait=19;if(piles.length<2&&!(S.by>1))place()}
- for(const q of[...piles]){q.t+=dt;const d=Math.hypot(q.x-pos.x,q.z-pos.z);if(d<1.1){find(1+(Math.random()<.35?1:0)+(relic().scanner&&Math.random()<.5?1:0));SFX.click();buzz(15);burst(a.set(q.x,.4,q.z),10,0x9ae0ff,3,.07)}if(d<1.1||d>55){scene.remove(q.g);piles.splice(piles.indexOf(q),1)}}};
+ for(const q of[...piles]){q.t+=dt;if(q.t>PICKUP.LIFE||Math.hypot(q.x-pos.x,q.z-pos.z)>55){scene.remove(q.g);piles.splice(piles.indexOf(q),1)}}};
+addEventListener('load',()=>PICKUP.source(()=>piles.map(q=>({p:q.g.position,take(){find(1+(Math.random()<.35?1:0)+(relic().scanner&&Math.random()<.5?1:0));burst(a.set(q.x,.4,q.z),10,0x9ae0ff,3,.07);scene.remove(q.g);piles.splice(piles.indexOf(q),1)}}))));
 
 // ---------- лечение ----------
 function useMed(kind){const v=inv();kind=kind||(v.bandage&&S.hp>st.max*.55?'bandage':v.med?'med':'bandage');if(!v[kind]){say('Нечем лечиться',900);return}if(duel())return;if(S.hp>=st.max){say('Здоровье полное',700);return}

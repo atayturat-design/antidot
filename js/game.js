@@ -53,7 +53,9 @@ function damage(e,d,o={}){if(e.hp<=0)return;if(S.domain>0&&!o.black)d*=.65;if(e.
   const pay=e.k.big?80:PAY[e.kind]||3;coins(pay);num(c,'+'+pay,'coin');if(e.k.big){track('boss');meta.gren++;for(let i=0;i<6;i++)puddle(a.copy(e.m.g.position).add(b.set(rnd(3,-3),0,rnd(3,-3))),rnd(1.4,.6));explode(c,6,200,true);S.shake=.8;S.slow=1.1}
   else if(e.k.fixed){explode(c,6,200,true);S.shake=.8;S.slow=1.1}else{track('kills');if(o.melee)track('melee');if(Math.random()<.07)drop(e.m.g.position);if(e.kind==='zombie'&&!e.risen&&!o.crit&&!o.black&&Math.random()<.12)e.revive=2.4}}}
 const heal=v=>S.hp=Math.min(st.max,S.hp+v);
-function drop(p){const g=new THREE.Group();mk(g,cube,M.white,0,.5,0,.5,.38,.3);mk(g,cube,M.red,0,.5,0,.28,.1,.32);mk(g,cube,M.red,0,.5,0,.1,.28,.32);const l=glow(1.6,{color:0x9affb0,opacity:.6});l.position.y=.5;g.add(l);g.position.set(p.x,0,p.z);scene.add(g);packs.push({g,t:22,y:p.y})}
+function drop(p){const g=new THREE.Group();mk(g,cube,M.white,0,.5,0,.5,.38,.3);mk(g,cube,M.red,0,.5,0,.28,.1,.32);mk(g,cube,M.red,0,.5,0,.1,.28,.32);const l=glow(1.6,{color:0x9affb0,opacity:.6});l.position.y=.5;g.add(l);g.position.set(p.x,0,p.z);scene.add(g);packs.push({g,t:90,y:p.y})}
+// аптечка берётся кнопкой и только когда есть что лечить
+addEventListener('load',()=>window.PICKUP?.source(()=>S.hp<st.max?packs.map(h=>({p:h.g.position,take(){if(S.hp>=st.max)return;heal(30);SFX.heal();scene.remove(h.g);packs.splice(packs.indexOf(h),1)}})):[]));
 // удар проходит, только если враг на той же высоте и между вами нет стены
 const hitO=new V3,hitD=new V3;
 function canHit(e,d){const p=e.m.g.position;if(Math.abs(pos.y-p.y)>=Math.max(1.4,e.k.h*2))return false;if(e.k.big||e.k.fly||d<.3)return true;
@@ -189,7 +191,7 @@ function update(dt){if(S.castT>0){S.castT-=dt;hero.g.rotation.y=S.cast0;heroAnim
   e.m.g.rotation.y+=angDiff(q.fly?Math.atan2(dx,dz):Math.atan2(v?ux:dx,v?uz:dz),e.m.g.rotation.y)*Math.min(1,dt*7);e.m.anim(e,dt,v)}
  if(S.domain>0){hud();return}
  for(const l of[...balls]){l.t-=dt;l.m.position.addScaledVector(l.v,dt);const p=l.m.position;let dead=l.t<0||p.y<0;if(Math.hypot(p.x-pos.x,p.z-pos.z)<.55&&p.y>pos.y&&p.y<pos.y+1.9){hurtFrom({x:p.x-l.v.x,z:p.z-l.v.z},l.dmg);dead=true}else for(const o of SOL)if(o.on!==false&&p.y<o.top&&(o.hx?Math.abs(p.x-o.x)<o.hx&&Math.abs(p.z-o.z)<o.hz:Math.hypot(p.x-o.x,p.z-o.z)<o.r)){dead=true;break}if(dead){burst(p,6,0xff6050,3,.07);scene.remove(l.m);balls.splice(balls.indexOf(l),1)}}
- for(const h of[...packs]){h.t-=dt;h.g.rotation.y+=dt*2;h.g.position.y=(h.y||0)+.1+Math.sin(S.t*3)*.1;const got=Math.hypot(h.g.position.x-pos.x,h.g.position.z-pos.z)<1.3;if(got&&S.hp<st.max){heal(30);SFX.heal();h.t=-1}if(h.t<0){scene.remove(h.g);packs.splice(packs.indexOf(h),1)}}
+ for(const h of[...packs]){h.t-=dt;h.g.rotation.y+=dt*2;h.g.position.y=(h.y||0)+.1+Math.sin(S.t*3)*.1;if(h.t<0){scene.remove(h.g);packs.splice(packs.indexOf(h),1)}}
  hud()}
 function effects(dt){fxTick(dt);for(const e of[...dying]){e.t+=dt;const g=e.m.g;if(e.revive&&e.t>e.revive){dying.splice(dying.indexOf(e),1);e.revive=0;e.risen=true;e.hp=e.max*.5;e.m.b.rotation.set(0,0,0);e.m.b.position.set(0,0,0);e.noRise=true;g.position.y=0;foes.push(e);SFX.growl();num(a.set(g.position.x,2,g.position.z),'Встал!','crit');continue}if(e.revive){e.m.die?e.m.die(e,dt):e.m.b.rotation.x=-Math.min(1.45,e.t*5);continue}if(e.k.fly)e.m.b.position.y=Math.max(.2,e.m.b.position.y-dt*5);if(e.kind==='bloater'){e.m.anim(e,dt,0);g.scale.setScalar(g.scale.x*(1+dt*.9));continue}
   if(e.m.die)e.m.die(e,dt);else e.m.b.rotation.x=-Math.min(1.45,e.t*5);const late=e.rag?4.8:2.2;if(e.t>late)g.position.y-=dt*(e.rag?.6:1.2);if(e.t>late+1.2||dying.length>9&&e.t>2.5){scene.remove(g);dying.splice(dying.indexOf(e),1)}}
@@ -212,13 +214,18 @@ function hud(){$('hp').style.transform=`scaleX(${S.hp/st.max})`;txt('hpt',Math.c
 function menuScene(){loadLevel(0);SET.drive=0;goalMark.visible=false;hero.g.visible=false;Cine.clearProps();Cine.o=[0,0];setMode('menu');Music.play('sad');Hero.y=Girl.y=0;const[x,z]=MENU;ribbonOn(false);infect(Hero,0);infect(Girl,0);holdVial(false);Hero.shake=Girl.shake=0;Hero.shut=Girl.shut=false;Hero.eyes(WHITE).at(x-.34,z,PI-.12,'idle');Girl.eyes(WHITE).at(x+.34,z,PI+.25,'idle');
  for(const[k,a,b,r]of[['zombie',-3.2,-9,.3],['zombie',2.6,-11,-.2],['spider',4.6,-7,-.6],['brute',-5.5,-13,.3],['zombie',.6,-15,0]])Cine.prop(k,x+a,z+b,r);
  rain.visible=true;$('cont').hidden=!(store.ch||store.step);$('cont').textContent=`Продолжить: ${CH[store.ch]?.name||''}`;$('list').hidden=!store.open;$('play').textContent=store.open?'Начать заново':'Начать историю';$('play').classList.toggle('alt',!!(store.ch||store.step))}
-let prev=performance.now(),slow=0,frames=0;
+let prev=performance.now(),times=[],calm=0;
 function loop(now){requestAnimationFrame(loop);const raw=(now-prev)/1000;let dt=Math.min(.05,raw);prev=now;if(S.mode==='play'&&S.stop>0){S.stop=Math.max(0,S.stop-dt);dt*=.05}if(S.mode==='play'&&S.slow>0){S.slow-=dt;dt*=.3}
  if(S.mode==='over'){heroDeath(dt);animFx(dt)}
  if(S.mode==='play')update(dt);else if(S.mode==='cine')Cine.frame(dt);else if(S.mode==='menu'||S.mode==='chapters'||S.mode==='credits'){Cine.T+=dt;Hero.update(dt);Girl.update(dt);for(const p of Cine.props)p.m.anim(p.e,dt,.12)}
  if(SET.drive){for(const m of[SET.mover,SET.mover2]){m.position.z+=SET.drive*dt;if(m.position.z>SET.road[1]+184)m.position.z-=368}SET.car.position.y=Math.sin(now/90)*.012}
  const held=['pause','pick','shop','map','records','count'].includes(S.mode);if(!held)effects(dt);if(!held)weather(dt);skyTick(dt);cam(dt);renderer.render(scene,camera);
- if(S.mode==='play'&&raw<.5){slow+=raw;if(++frames===90){const avg=slow/90,q=avg>.03?Math.max(.82,quality*.9):avg<.022?Math.min(1,quality/.9):quality;if(Math.abs(q-quality)>.001){quality=q;resize()}slow=frames=0}}}
+ if(S.mode==='play'&&raw<.25&&!S.fin)adapt(raw)}
+// чёткость подстраивается, чтобы кадры не пропадали: цель 60, в «быстрой» на экране 120 Гц — 120
+function adapt(raw){times.push(raw);if(times.length<60)return;const s=times.sort((x,y)=>x-y),p10=s[6],quick=store.gfx==='fast';
+ const T=p10>.028?p10:quick&&p10<.0105?1/120:1/60,miss=s.filter(v=>v>T*1.3).length/s.length;times=[];
+ let q=quality;if(miss>.1){q=Math.max(quick?.6:.7,quality*.9);calm=0}else if(miss<.02){if(++calm>=4){q=Math.min(1,quality/.9);calm=0}}else calm=0;
+ if(Math.abs(q-quality)>.001){quality=q;resize()}}
 opts();resize();menuScene();if(fine)$('how').textContent='WASD — бежать, мышь — камера, левая кнопка — огонь, пробел — прыжок, Q — сменить оружие.';
 $('play').disabled=false;
 // при обновлении страницы игра продолжается с того же задания

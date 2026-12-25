@@ -20,7 +20,7 @@ const dmgPrev=damage;damage=function(e,d,o={}){dmgPrev(e,(o.dir||o.melee)&&dur(S
 
 // ---- болты арбалета лежат там, куда попали ----
 const bolts=[];
-function dropBolt(p){const g=new THREE.Group();mk(g,cube,M.wood,0,.3,0,.03,.6,.03);mk(g,cube,M.red,0,.6,0,.09,.14,.015);const l=glow(.9,{color:0xffc060,opacity:.7});l.position.y=.35;g.add(l);g.position.set(p.x+rnd(.4,-.4),0,p.z+rnd(.4,-.4));g.rotation.z=rnd(.5,-.5);scene.add(g);bolts.push({g,t:30,wait:.6});if(bolts.length>8)scene.remove(bolts.shift().g)}
+function dropBolt(p){const g=new THREE.Group();mk(g,cube,M.wood,0,.3,0,.03,.6,.03);mk(g,cube,M.red,0,.6,0,.09,.14,.015);const l=glow(.9,{color:0xffc060,opacity:.7});l.position.y=.35;g.add(l);g.position.set(p.x+rnd(.4,-.4),0,p.z+rnd(.4,-.4));g.rotation.z=rnd(.5,-.5);scene.add(g);bolts.push({g,t:90,wait:.6});if(bolts.length>8)scene.remove(bolts.shift().g)}
 
 const firePrev=fire;fire=function(t){const w=S.w,c0=S.cool,m0=meta.mag.crossbow;firePrev(t);
  if(w==='crossbow'){if(!(meta.mag.crossbow<m0))return;SFX.twang();const p=t?t.m.g.position:a.copy(pos).addScaledVector(dir,9);setTimeout(dropBolt,120,p.clone())}
@@ -28,7 +28,8 @@ const firePrev=fire;fire=function(t){const w=S.w,c0=S.cool,m0=meta.mag.crossbow;
  if(w==='axe'){S.shake=Math.max(S.shake,.22);if(S.comboN===2){const f=a.set(Math.sin(S.face),0,Math.cos(S.face)),p=new V3(pos.x+f.x*1.7,.1,pos.z+f.z*1.7);shock(p,0xffc080,5.5,.4,true);burst(p,24,0x3a2c1c,7,.14);SFX.slam();for(const e of[...foes])if(e.m.g.position.distanceTo(p)<3.4){e.stun=Math.max(e.stun||0,e.k.big?.3:1);damage(e,wDmg()*.5,{melee:'axe'})}}}
  const d=dur(w);if(d>0){meta.dur[w]=Math.max(0,d-(WEAR_[w]||.3));if(meta.dur[w]<=0){say(`${WPN[w].n}: сломано, урон вдвое меньше. Чинит старик у костра`,3000);SFX.glass()}else if(d>25&&meta.dur[w]<=25)say(`${WPN[w].n} скоро сломается`,1800)}};
 
-const updPrev=update;update=function(dt){updPrev(dt);if(S.mode!=='play')return;for(const b of[...bolts]){b.t-=dt;b.wait-=dt;const got=b.wait<0&&Math.hypot(b.g.position.x-pos.x,b.g.position.z-pos.z)<1.3;if(got){meta.res.crossbow=(meta.res.crossbow||0)+1;SFX.pick();num(a.set(pos.x,2.2,pos.z),'+болт','coin')}if(got||b.t<0){scene.remove(b.g);bolts.splice(bolts.indexOf(b),1)}}};
+const updPrev=update;update=function(dt){updPrev(dt);if(S.mode!=='play')return;for(const b of[...bolts]){b.t-=dt;b.wait-=dt;if(b.t<0){scene.remove(b.g);bolts.splice(bolts.indexOf(b),1)}}};
+addEventListener('load',()=>window.PICKUP?.source(()=>bolts.filter(b=>b.wait<0).map(b=>({p:b.g.position,take(){meta.res.crossbow=(meta.res.crossbow||0)+1;SFX.pick();num(a.set(pos.x,2.2,pos.z),'+болт','coin');scene.remove(b.g);bolts.splice(bolts.indexOf(b),1)}}))));
 const clearPrev=resetCombat;resetCombat=function(){for(const b of bolts.splice(0))scene.remove(b.g);clearPrev()};
 const shopPrev=drawShop;drawShop=function(){shopPrev();if(shopTab!=='ammo'||!atTrader)return;const bad=owned().filter(k=>dur(k)<99.5),price=Math.ceil(bad.reduce((s,k)=>s+(100-dur(k)),0)*.35);
  if(bad.length)$('goods').prepend(item('Починить оружие',bad.map(k=>`${WPN[k].n}: ${Math.round(dur(k))}%`).join(', '),price,()=>{for(const k of bad)meta.dur[k]=100;SFX.block()}));else $('goods').prepend(el('p','Всё оружие целое.'))};

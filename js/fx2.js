@@ -55,7 +55,11 @@ function abilityTick(dt){
 let sparkT=0;
 // трещины и камни в мире
 const crackM=new THREE.MeshBasicMaterial({color:0x040001,transparent:true,depthWrite:false}),crackR=new THREE.MeshBasicMaterial({color:0xff1024,transparent:true,depthWrite:false,fog:false});
-function groundCracks(c){const g=new THREE.Group();g.position.set(c.x,.04,c.z);const bm=crackM.clone(),rm=crackR.clone();for(let i=0;i<11;i++){let x=0,z=0,an=i/11*6.2832+rnd(.3,-.3);for(let s=0;s<5;s++){an+=rnd(.6,-.6);const len=rnd(1,.45),nx=x+Math.sin(an)*len,nz=z+Math.cos(an)*len,w=.19*(1-s/5.5);for(const[m,ww,y]of[[rm,w*1.9,0],[bm,w,.006]]){const q=new THREE.Mesh(cube,m);q.position.set((x+nx)/2,y,(z+nz)/2);q.scale.set(ww,.004,len+w);q.rotation.y=an;g.add(q)}x=nx;z=nz}}
+// все куски трещин — два слепка вместо сотни отдельных кубиков; разом не больше двух трещин
+const cracks=[],unit=cube.toNonIndexed().attributes.position,tmpO=new THREE.Object3D,tmpV=new V3;
+function groundCracks(c){const g=new THREE.Group();g.position.set(c.x,.04,c.z);const bm=crackM.clone(),rm=crackR.clone(),pts=new Map([[rm,[]],[bm,[]]]);for(let i=0;i<11;i++){let x=0,z=0,an=i/11*6.2832+rnd(.3,-.3);for(let s=0;s<5;s++){an+=rnd(.6,-.6);const len=rnd(1,.45),nx=x+Math.sin(an)*len,nz=z+Math.cos(an)*len,w=.19*(1-s/5.5);for(const[m,ww,y]of[[rm,w*1.9,0],[bm,w,.006]]){tmpO.position.set((x+nx)/2,y,(z+nz)/2);tmpO.scale.set(ww,.004,len+w);tmpO.rotation.y=an;tmpO.updateMatrix();const out=pts.get(m);for(let v=0;v<unit.count;v++){tmpV.fromBufferAttribute(unit,v).applyMatrix4(tmpO.matrix);out.push(tmpV.x,tmpV.y,tmpV.z)}}x=nx;z=nz}}
+ for(const[m,list]of pts){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(list,3));g.add(new THREE.Mesh(geo,m))}
+ cracks.push(g);if(cracks.length>2)scene.remove(cracks.shift());
  fx(g,3.4,(o,k)=>{o.scale.setScalar(Math.min(1,.25+k*9));bm.opacity=Math.min(1,(1-k)*2.5);rm.opacity=Math.max(0,1-k*2.2)})}
 const flashBase=blackFlash;blackFlash=function(p){flashBase(p);const c=p.c.clone();hero.g.updateMatrixWorld(true);sparkT=1.2;
  groundCracks(c);for(let i=0;i<22;i++){const an=rnd(6.3),v=rnd(5,1.5);ember(new V3(c.x+Math.sin(an),.1,c.z+Math.cos(an)),i%3?0x1c1612:0x050204,rnd(1.6,.8),new V3(Math.sin(an)*v,rnd(8,3),Math.cos(an)*v),rnd(.24,.07),15)}
