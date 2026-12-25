@@ -50,14 +50,15 @@ function tower(cx,cz,f,TW,TD){const t=make(cx,cz,f>0?0:2,TW,TD,5,true,false),{HW
   for(const u of[-5.6,-3.9,-2.2,2.2,3.9,5.6].filter(u=>Math.abs(u)<HW-.6))for(const s of[-1,1]){if(!i&&s>0&&Math.abs(u)<2)continue;box(out,r()<.16?M.lit:M.glass,u,i*FH+1.65,s*(HD+.01),1,1.25,.05);box(out,M.dark,u,i*FH+.98,s*(HD+.07),1.2,.1,.14)}
   if(i)box(out,M.glass,0,i*FH+1.65,HD+.01,1,1.25,.05);
   for(const v of[-4,-2,0,2,4].filter(v=>Math.abs(v)<HD-.6))for(const s of[-1,1])box(out,r()<.12?M.lit:M.glass,s*(HW+.01),i*FH+1.65,v,.05,1.25,1)}
- box(out,M.dark,0,2.6,HD+.5,DOOR+1,.14,1);box(out,M.lit,0,2.47,HD+.3,.5,.08,.2);K.pack(out);t.out=out;return t}
+ box(out,M.dark,0,2.6,HD+.5,DOOR+1,.14,1);box(out,M.lit,0,2.47,HD+.3,.5,.08,.2);if(window.MAPS){out.clear();MAPS.towerOut(out,t,FH,DOOR)}else K.pack(out);t.out=out;return t}
 
 function place(D,avoid,kit){K=kit;seed=77;
  const room=(x,z,TW,TD)=>{for(let a=-TW-.8;a<=TW+.8;a+=1.1)for(let b=-TD-.8;b<=TD+.8;b+=1.13)if(!free(x+a,z+b,.6))return false;return true};
  const lots=D.filter(d=>d.id!=='hub'&&!/forest|park|rangers|graves|private|stadium|dump/.test(d.id)),done=new Set;
  for(const[TW,TD]of SIZES)for(const d of lots){if(done.has(d))continue;seed=911+Math.round((d.x0+200)*13+(d.z0+200)*7+TW*31);
-  for(let i=0;i<1500;i++){const x=rr(d.x0+TW+.5,d.x1-TW-.5),z=rr(d.z0+TD+.5,d.z1-TD-.5),way=f=>[.8,1.5,2.3,3].every(b=>free(x,z+f*(TD+b),.7)),f=way(1)?1:way(-1)?-1:0;
-   if(!f||Math.abs(Math.abs(x)-24)<TW+3.4||Math.abs(Math.abs(z)-27)<TD+3.4||rooms.some(t=>t.roof&&Math.hypot(t.x-x,t.z-z)<28)||avoid.some(([a,b,q])=>Math.abs(x-a)<TW+q*.8&&Math.abs(z-b)<TD+q*.8)||!room(x,z,TW,TD))continue;
+  for(let i=0;i<1500;i++){const x=rr(d.x0+TW+.5,d.x1-TW-.5),z=rr(d.z0+TD+.5,d.z1-TD-.5),way=f=>[.8,1.5,2.3,3].every(b=>free(x,z+f*(TD+b),.7));
+   if(Math.abs(Math.abs(x)-24)<TW+3.4||Math.abs(Math.abs(z)-27)<TD+3.4||rooms.some(t=>t.roof&&Math.hypot(t.x-x,t.z-z)<28)||avoid.some(([a,b,q])=>Math.abs(x-a)<TW+q*.8&&Math.abs(z-b)<TD+q*.8))continue;
+   const f=way(1)?1:way(-1)?-1:0;if(!f||!room(x,z,TW,TD))continue; // дешёвые отказы — раньше проверки free()
    tower(x,z,f,TW,TD);done.add(d);break}}
  for(const t of rooms)if(t.roof)avoid.push([t.x,t.z,t.HW+2],[...W(t,0,t.HD+2.5),2.5])}
 
@@ -83,16 +84,16 @@ function interior(t){t.built=true;const{HW,HD,ZS,top,SW}=t,wm=M.inner[t.col],kee
    // плинтус, ковёр, лампа под потолком
    for(const s of[-1,1]){box(walls,M.door,s*(HW-T-.02),.08,0,.04,.16,HD*2);box(walls,M.door,0,.08,s*(HD-T-.02),HW*2,.16,.04)}
    box(walls,i%2?M.wall[1]:M.wall[2],0,.02,0,Math.min(3,HW),.012,2.2);box(walls,M.lit,0,2.93,0,.55,.08,.55)}
-  K.pack(walls);
+  K.pack(walls);window.MAPS?.towerFloor(t,i,walls,base,roof);
   // мебель посередине и у задней стены, площадки у лестниц свободны
   const mid=top?HW-SW-.35:HW-.8,deep=top?Math.min(ZS-.5,HD-2.4):HD-1.3;
   const furn=(u,v,hu,hv,h,hp,build,ch=.35)=>{const q=sub(g),[x,z]=W(t,u,v);build(q,u,v);K.pack(q);const o=K.breakable({x,z,y:i*FH,h,hp,chip:0x8a5a30,g:q,col:{x,z,hx:t.si?hv:hu,hz:t.si?hu:hv,top:i*FH+h},break(o){o.g.visible=false;o.col.on=false;K.debris(o.x,o.y+h*.7,o.z,K.C.wood,10,.4);SFX.crack?.();K.loot(o.x,o.z,ch)}});F.items.push(o)};
   const P=(q,m,x,y,z,w,h,d)=>K.box_(q,m,x,y,z,w,h,d),C=K.C;
-  const table=(u,v)=>furn(u,v,.6,.4,.82,50,(q,a,b)=>{P(q,C.wood,a,.78,b,1.2,.09,.8);for(const s of[-.5,.5])for(const e of[-.3,.3])P(q,C.wood2,a+s,.37,b+e,.09,.74,.09);P(q,M.lit,a+.3,.95,b,.14,.24,.14);P(q,C.metal,a-.25,.93,b,.4,.24,.05)});
-  const shelf=(u,v)=>furn(u,v,.7,.28,2,80,(q,a,b)=>{for(const y of[.1,.7,1.3,1.95])P(q,C.wood,a,y,b,1.4,.08,.5);for(const s of[-.7,.7])P(q,C.wood2,a+s,1,b,.08,2,.52);for(let k=0;k<6;k++)P(q,[C.red,C.white,C.metal][k%3],a-.5+k*.19,[.28,.88,1.48][k%3],b,.1,.28,.3)},.6);
-  const bed=(u,v)=>furn(u,v,.6,.85,.65,70,(q,a,b)=>{P(q,C.wood2,a,.28,b,1.2,.28,1.7);P(q,C.cloth,a,.5,b+.12,1.14,.18,1.35);P(q,C.white,a,.52,b-.62,.85,.18,.38);P(q,C.wood2,a,.66,b-.85,1.24,.75,.09)});
-  const sofa=(u,v)=>furn(u,v,.95,.45,.8,70,(q,a,b)=>{P(q,C.cloth,a,.28,b,1.9,.4,.9);P(q,C.cloth,a,.65,b-.35,1.9,.55,.22);for(const s of[-.9,.9])P(q,C.wood2,a+s,.45,b,.18,.5,.9)});
-  const fridge=(u,v)=>furn(u,v,.4,.38,1.7,90,(q,a,b)=>{P(q,C.white,a,.85,b,.8,1.7,.75);P(q,C.chrome,a+.28,1.1,b+.39,.06,.5,.04);P(q,C.tyre,a,1.15,b+.385,.76,.03,.02)},.7);
+  const table=(u,v)=>furn(u,v,.6,.4,.82,50,(q,a,b)=>{if(window.MAPS)return MAPS.brk.furn(q,'table',a,b);P(q,C.wood,a,.78,b,1.2,.09,.8);for(const s of[-.5,.5])for(const e of[-.3,.3])P(q,C.wood2,a+s,.37,b+e,.09,.74,.09);P(q,M.lit,a+.3,.95,b,.14,.24,.14);P(q,C.metal,a-.25,.93,b,.4,.24,.05)});
+  const shelf=(u,v)=>furn(u,v,.7,.28,2,80,(q,a,b)=>{if(window.MAPS)return MAPS.brk.furn(q,'shelf',a,b);for(const y of[.1,.7,1.3,1.95])P(q,C.wood,a,y,b,1.4,.08,.5);for(const s of[-.7,.7])P(q,C.wood2,a+s,1,b,.08,2,.52);for(let k=0;k<6;k++)P(q,[C.red,C.white,C.metal][k%3],a-.5+k*.19,[.28,.88,1.48][k%3],b,.1,.28,.3)},.6);
+  const bed=(u,v)=>furn(u,v,.6,.85,.65,70,(q,a,b)=>{if(window.MAPS)return MAPS.brk.furn(q,'bed',a,b);P(q,C.wood2,a,.28,b,1.2,.28,1.7);P(q,C.cloth,a,.5,b+.12,1.14,.18,1.35);P(q,C.white,a,.52,b-.62,.85,.18,.38);P(q,C.wood2,a,.66,b-.85,1.24,.75,.09)});
+  const sofa=(u,v)=>furn(u,v,.95,.45,.8,70,(q,a,b)=>{if(window.MAPS)return MAPS.brk.furn(q,'sofa',a,b);P(q,C.cloth,a,.28,b,1.9,.4,.9);P(q,C.cloth,a,.65,b-.35,1.9,.55,.22);for(const s of[-.9,.9])P(q,C.wood2,a+s,.45,b,.18,.5,.9)});
+  const fridge=(u,v)=>furn(u,v,.4,.38,1.7,90,(q,a,b)=>{if(window.MAPS)return MAPS.brk.furn(q,'fridge',a,b);P(q,C.white,a,.85,b,.8,1.7,.75);P(q,C.chrome,a+.28,1.1,b+.39,.06,.5,.04);P(q,C.tyre,a,1.15,b+.385,.76,.03,.02)},.7);
   if(!roof&&mid>.55){const back=-(t.HD-T-.45),lr=mid>1.5?mid*.55:0;
    const set=[[shelf,table],[bed,fridge],[fridge,shelf],[table,bed],[shelf,bed]][(i+t.col)%5];
    if(!top){set[0](-lr,back+(set[0]===bed?.5:0));if(lr>1)set[1](lr,back+(set[1]===bed?.5:0))}

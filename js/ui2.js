@@ -194,7 +194,7 @@ setInterval(()=>{if(!ac||ac.state!=='running')return;ambient();if(!amb)return;co
  let near=0,boss=0;if(play())for(const e of foes){if(e.k.fixed)continue;const d=e.m.g.position.distanceTo(pos);if(d<16)near+=1-d/16;if(e.k.big&&d<30)boss=1}
  amb.dg.gain.setTargetAtTime(Math.min(.16,near*.03+boss*.1),n,.8);
  if(on&&(farT-=.25)<0){farT=rnd(14,6);(Math.random()<.3?A.creak:A.far)()}
- if(play()&&S.hp>0&&S.hp<st.max*.3&&(beatT-=.25)<=0){const k=1-S.hp/(st.max*.3);beatT=k>.5?.75:1;A.beat(.55+k*.45);lowfx.classList.remove('beat');lowfx.offsetWidth;lowfx.classList.add('beat')}},250);
+ if(play()&&S.hp>0&&S.hp<st.max*.3&&(beatT-=.25)<=0){const k=1-S.hp/(st.max*.3);beatT=k>.5?.75:1;A.beat(.55+k*.45);restart(lowfx,'beat')}},250);
 
 // ================= МАРКЕРЫ, ЛЕНТА, СЕРИИ =================
 function marker(kind,text=''){const c=kind==='kill'?'#ff2e45':kind==='crit'?'#ffd21f':kind==='headkill'?'#ffd21f':'#ffffff',k=kind==='kill'||kind==='headkill';
@@ -205,7 +205,7 @@ const nameFor=e=>e.k.name||NAME[e.kind]||'Заражённый';
 const SKULL='<svg viewBox="0 0 16 16"><path d="M8 1C4 1 2 3.6 2 6.8c0 2 .9 3.2 2 4V14h2v-2h1v2h2v-2h1v2h2v-3.200c1.1-.8 2-2 2-4C14 3.600 12 1 8 1zM5.500 9a1.600 1.600 0 1 1 0-3.200 1.600 1.600 0 0 1 0 3.200zm5 0a1.600 1.600 0 1 1 0-3.200 1.600 1.600 0 0 1 0 3.200z"/></svg>';
 const rows=[];
 function feedRow(e,head,pay){const d=document.createElement('div');d.className=head?'head':'';d.innerHTML=SKULL+`<span></span><b></b>`;d.children[1].textContent=nameFor(e)+(head?' · в голову':'');d.children[2].textContent='+'+pay;feed.prepend(d);
- d.animate([{opacity:0,transform:'translateX(30px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});rows.push({d,t:2.8});while(rows.length>(innerHeight<481?3:4))rows.shift().d.remove()}
+ d.animate([{opacity:0,transform:'translateX(30px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});rows.push({d,t:2.8});while(rows.length>(VH<481?3:4))rows.shift().d.remove()}
 let series=0,seriesT=0;
 const STREAK={3:'Тройное убийство',5:'Резня',8:'Кровавая баня',12:'Мясорубка',16:'Неудержимый',22:'Легенда рассвета',30:'Сама смерть'};
 function streak(){series=seriesT>0?series+1:1;seriesT=2.6;const t=STREAK[series];if(!t)return;streakEl.firstChild.textContent=t;streakEl.lastChild.textContent=`${series} подряд`;
@@ -308,8 +308,8 @@ hud_.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b
 // ================= HUD КАЖДЫЙ КАДР =================
 let coinsWas=-1;
 const hudPrev=hudCombat;hudCombat=function(){hudPrev();
- for(const id of BTN){const e=$('ab-'+id);if(!e||e.hidden){if(e)e._w=false;continue}const w=e.classList.contains('wait');if(e._w&&!w){e.classList.remove('ready');e.offsetWidth;e.classList.add('ready');A.ready()}else if(w)e.classList.remove('ready');e._w=w}
- if(meta.coins!==coinsWas){if(coinsWas>=0&&meta.coins>coinsWas){const c=$('coins');c.classList.remove('bump');c.offsetWidth;c.classList.add('bump')}coinsWas=meta.coins}};
+ for(const id of BTN){const e=$('ab-'+id);if(!e||e.hidden){if(e)e._w=false;continue}const w=e.classList.contains('wait');if(e._w&&!w){restart(e,'ready');A.ready()}else if(w)e.classList.remove('ready');e._w=w}
+ if(meta.coins!==coinsWas){if(coinsWas>=0&&meta.coins>coinsWas){const c=$('coins');restart(c,'bump')}coinsWas=meta.coins}};
 let reWas=0,emptyT=0;const sw=$('swap'),cache={};
 const css_=(el_,k,val)=>{const key=el_.id+k;if(cache[key]!==val){cache[key]=val;el_.style.setProperty(k,val)}};
 function hudTick(dt){const w=WPN[S.w],gun=w&&!w.melee,mag=gun?meta.mag[S.w]||0:0,size=gun?magSize(S.w):1,re=S.reloadT>0;
@@ -321,7 +321,7 @@ function hudTick(dt){const w=WPN[S.w],gun=w&&!w.melee,mag=gun?meta.mag[S.w]||0:0
  ch.style.display=gun?'':'none';ch.classList.toggle('on',$('cross').classList.contains('on'));kickS*=Math.pow(.004,dt);css_(ch,'--s',Math.round(kickS+Math.min(4,Math.hypot(vel.x,vel.z)*.7))+'px');
  const hpk=clamp(S.hp/st.max,0,1);hpG=hpk>hpG?hpk:Math.max(hpk,hpG-dt*(S.inv>0?.08:.55));css_(ghost,'transform',`scaleX(${hpG.toFixed(3)})`);
  const boss=foes.find(e=>e.k.big);if(boss){const k=clamp(boss.hp/boss.max,0,1);if(boss!==bossWas){bossWas=boss;bossG=k}bossG=k>bossG?k:Math.max(k,bossG-dt*.22);css_(bghost,'transform',`scaleX(${bossG.toFixed(3)})`);const t=Math.ceil(k*100)+'%';if(bpct.textContent!==t)bpct.textContent=t;
-  if(bossHit>0&&gate('bshake',220)){const b=$('boss');b.classList.remove('hit');b.offsetWidth;b.classList.add('hit')}}else bossWas=null;bossHit=0;
+  if(bossHit>0&&gate('bshake',220)){const b=$('boss');restart(b,'hit')}}else bossWas=null;bossHit=0;
  const lk=S.hp>0&&S.hp<st.max*.35?(1-S.hp/(st.max*.35))*.6+.2:0;css_(lowfx,'opacity',lk.toFixed(2))}
 let hpG=1,bossG=1,bossWas=null;
 const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);const rd=Math.min(.05,S.stop>0?dt*20:dt);

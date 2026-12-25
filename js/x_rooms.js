@@ -4,6 +4,7 @@
 (()=>{
 const T=.2,DOOR=2.4,TAU=6.283;
 const lit=new THREE.MeshToonMaterial({vertexColors:true,emissive:0x16120f}),glow=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});
+lit.userData.noPhoto=true; // мебель и декор — гладкие, без кирпичной фактуры
 const BOX=new THREE.BoxGeometry(1,1,1).toNonIndexed().attributes.position.array;
 const BL=0x4a0508,BL2=0x6e0a0e,WOOD=0x6a4628,DARK=0x1c1612,WHITE=0xc8c4b8,PAPER=0xd2c8ac,METAL=0x6a747c,GOLD=0xb08a3a,RED=0x9a1c20,BLUE=0x3a5a8a,GREEN=0x4a7a4a,PINK=0xb06a7a,YEL=0xc8a030,FLAME=0xffb040;
 
@@ -13,6 +14,12 @@ const bag=()=>({p:[],c:[]});
 function box(b,x,y,z,w,h,d,c,rx=0,ry=0,rz=0){m4.compose(vp.set(x,y,z),qu.setFromEuler(eu.set(rx,ry,rz)),vs.set(w,h,d));col.setHex(c);
  for(let i=0;i<BOX.length;i+=3){v.set(BOX[i],BOX[i+1],BOX[i+2]).applyMatrix4(m4);b.p.push(v.x,v.y,v.z);b.c.push(col.r,col.g,col.b)}}
 const tri=(b,c,...a)=>{col.setHex(c);b.p.push(...a);for(let i=0;i<3;i++)b.c.push(col.r,col.g,col.b)};
+// восьмигранник со скошенными краями вместо кубика: мешки, обувь, банки, игрушки, свечи
+const OCT=(()=>{const rings=[[-.5,.8],[-.3,1],[.28,1],[.5,.72]].map(([y,k])=>Array.from({length:8},(_,i)=>{const a=(i+.5)/8*TAU;return[Math.sin(a)*k*.54,y,Math.cos(a)*k*.54]})),out=[];
+ for(let j=0;j<3;j++)for(let i=0;i<8;i++){const a=rings[j][i],b=rings[j][(i+1)%8],c=rings[j+1][i],d=rings[j+1][(i+1)%8];out.push(...a,...b,...c,...b,...d,...c)}
+ for(let i=1;i<7;i++)out.push(...rings[3][0],...rings[3][i],...rings[3][i+1],...rings[0][0],...rings[0][i+1],...rings[0][i]);return out})();
+function blob(b,x,y,z,w,h,d,c,rx=0,ry=0,rz=0){m4.compose(vp.set(x,y,z),qu.setFromEuler(eu.set(rx,ry,rz)),vs.set(w,h,d));col.setHex(c);
+ for(let i=0;i<OCT.length;i+=3){v.set(OCT[i],OCT[i+1],OCT[i+2]).applyMatrix4(m4);b.p.push(v.x,v.y,v.z);b.c.push(col.r,col.g,col.b)}}
 function mesh(g,b,mat){if(!b.p.length)return;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));geo.computeVertexNormals();geo.computeBoundingSphere();
  const m=new THREE.Mesh(geo,mat);m.userData.own=true;g.add(m)} // own — мир сам освободит при пересборке
 
@@ -45,19 +52,20 @@ function build(g,R,theme,seed){
  const trail=(x0,z0,x1,z1)=>{const L_=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0),n=Math.ceil(L_/.45);
   for(let i=0;i<n;i++){const k=i/n;for(const sd of[-.12,.13])box(A,x0+(x1-x0)*k+Math.cos(a)*sd,.041+i%2*.001,z0+(z1-z0)*k-Math.sin(a)*sd,rr(.05,.14),.004,rr(.3,.55),r()<.5?BL:BL2,0,a+rr(-.12,.12))}splat(x1,z1,.5,BL,.048)};
  const flat=(x,z,w,d,c,ry=rr(0,TAU),y=.052)=>{if(Math.abs(x)<fu-Math.max(w,d)/2&&Math.abs(z)<HD-Math.max(w,d)/2)box(A,x,y,z,w,.012,d,c,0,ry)};
- const lump=(x,y,z,w,h,d,c,ry=0,rz=0)=>{if(Math.abs(x)<=fu&&Math.abs(z)<HD-.1)box(A,x,y,z,w,h,d,c,0,ry,rz)};
+ const lump=(x,y,z,w,h,d,c,ry=0,rz=0)=>{if(Math.abs(x)<=fu&&Math.abs(z)<HD-.1)(Math.min(w,h,d)<.05?box:blob)(A,x,y,z,w,h,d,c,0,ry,rz)};
  // ---- настенное ----
- const dado=(c,top=.97,trim=DARK)=>{for(const w of['L','R','B','F']){const len=w==='L'||w==='R'?HD:HW,parts=w==='F'&&R.door?[[-(HW+DOOR/2+.2)/2,(HW-DOOR/2-.2)],[(HW+DOOR/2+.2)/2,(HW-DOOR/2-.2)]]:[[0,len*2]];
+ const dado=(c,top=.97,trim=DARK)=>{if(window.MAPS)return; // в высотках отделку стен даёт x_maps
+  for(const w of['L','R','B','F']){const len=w==='L'||w==='R'?HD:HW,parts=w==='F'&&R.door?[[-(HW+DOOR/2+.2)/2,(HW-DOOR/2-.2)],[(HW+DOOR/2+.2)/2,(HW-DOOR/2-.2)]]:[[0,len*2]];
    for(const[a,wd]of parts){on(w,a,(top+.17)/2,wd,top-.17,c,.016);on(w,a,top,wd,.05,trim,.035)}}};
  const frame=(q,a,y,w,h,edge,inner,rot=0)=>{on(q.w,a,y,w,h,edge,.035,rot);on(q.w,a,y,w-.09,h-.09,inner,.012,rot,.035)};
  const photo=(q,a,y,rot=rr(-.04,.04))=>{const w=rr(.3,.48),h=rr(.34,.52);frame(q,a,y,w,h,pick([WOOD,DARK,GOLD]),PAPER,rot);on(q.w,a,y+h*.08,w*.2,h*.24,0x3a302a,.006,rot,.048);on(q.w,a,y-h*.17,w*.46,h*.3,0x3a302a,.006,rot,.048)};
- const clock=q=>{on(q.w,q.a,1.95,.46,.46,WOOD,.05);on(q.w,q.a,1.95,.46,.46,WOOD,.049,Math.PI/4);on(q.w,q.a,1.95,.36,.36,PAPER,.012,0,.05);on(q.w,q.a,2.02,.025,.15,DARK,.006,0,.063);on(q.w,q.a+(q.w==='L'?-.05:.05),1.95,.12,.025,DARK,.006,0,.064)};
+ const clock=q=>{for(let i=0;i<4;i++){on(q.w,q.a,1.95,.48,.2,WOOD,.05-i*.001,i*Math.PI/4);on(q.w,q.a,1.95,.4,.165,PAPER,.012,i*Math.PI/4,.05+i*.0003)}for(let i=0;i<12;i++){const u=i/12*TAU;on(q.w,q.a+Math.sin(u)*.165,1.95+Math.cos(u)*.165,.012,.032,DARK,.006,q.w==='L'?u:-u,.063)}on(q.w,q.a,2.02,.025,.15,DARK,.006,0,.063);on(q.w,q.a+(q.w==='L'?-.05:.05),1.95,.12,.025,DARK,.006,0,.064)};
  const scratch=(q,a,y)=>{const t=(r()<.5?-1:1)*rr(.3,.8);for(let i=0;i<4;i++){on(q.w,a+i*.09,y+rr(-.05,.05),.025,rr(.45,.8),DARK,.006,t,.018);on(q.w,a+i*.09+.02,y,.012,rr(.3,.55),0x8a8070,.006,t,.019)}};
  const smear=(q,a,y,c=BL2)=>{const rad=rr(.14,.26);on(q.w,a,y,rad*1.5,rad*1.3,c,.006,rr(0,1),.02);for(let i=N(6);i--;)on(q.w,a+rr(-rad*1.6,rad*1.6),y+rr(-rad,rad*1.4),rr(.04,.1),rr(.04,.1),c,.006,rr(0,1.5),.021);
   for(let i=3;i--;){const h=rr(.2,.7);on(q.w,a+rr(-rad*.6,rad*.6),Math.max(h/2,y-h/2-rad*.4),rr(.02,.05),h,c,.006,0,.022)}};
  const hand=(q,a,y,k=1,rot=rr(-.5,.5))=>{const co=Math.cos(rot),sn=Math.sin(rot),P=(x,yy,w,h,an=0)=>on(q.w,a+(x*co-yy*sn)*k,y+(x*sn+yy*co)*k,w*k,h*k,BL2,.006,q.w==='L'?-(rot+an):rot+an,.022);
   P(0,0,.13,.13);for(let i=0;i<4;i++)P(-.052+i*.035,.12,.026,.12);P(-.1,.01,.03,.1,.9)};
- const candle=(x,z,h=rr(.12,.24))=>{if(Math.abs(x)>fu||Math.abs(z)>HD-.08)return;box(A,x,h/2+.03,z,.06,h,.06,PAPER);box(E,x,h+.08,z,.035,.075,.035,FLAME,0,.7)};
+ const candle=(x,z,h=rr(.12,.24))=>{if(Math.abs(x)>fu||Math.abs(z)>HD-.08)return;blob(A,x,h/2+.03,z,.065,h,.065,PAPER);blob(A,x,.037,z,.13,.012,.13,0x9a927e);box(A,x,h+.035,z,.008,.02,.008,DARK);blob(E,x,h+.085,z,.034,.085,.034,FLAME)};
  const atWall=(q,a,off)=>q.w==='B'?[a,-HD+off]:q.w==='F'?[a,HD-off]:q.w==='L'?[-HW+off,a]:[HW-off,a];
  const write=(kind,color)=>{const q=slots.filter(q=>q.half>.45&&q.w!=='F').sort((a,b)=>b.half-a.half)[0]||slots.find(q=>q.half>.45);if(!q)return;const i=slots.indexOf(q);slots.splice(i,1);
   const m=new THREE.Mesh(textG,textMat(pick(WORDS[kind]),color)),w=Math.min(2.4,q.half*2+.5),[x,z]=atWall(q,q.a,.045);m.position.set(x,1.72,z);m.scale.set(w,w,1);m.rotation.y={B:0,F:Math.PI,L:Math.PI/2,R:-Math.PI/2}[q.w];g.add(m)};
@@ -84,20 +92,20 @@ function build(g,R,theme,seed){
    lump(x,.2,z,.3,.34,.2,fur);lump(x,.49,z+.02,.25,.23,.2,fur);for(const k of[-1,1]){lump(x+k*.1,.64,z,.09,.09,.07,fur);lump(x+k*.2,.24,z+.04,.1,.24,.1,fur,0,k*.6);lump(x+k*.14,.08,z+.17,.13,.11,.24,fur);lump(x+k*.06,.52,z+.125,.03,.03,.02,DARK)}lump(x,.45,z+.13,.09,.07,.05,PAPER);splat(x+.1,z+.25,.22,BL)}
   splat(FX()*.6,FZ()*.6,.35,BL)}
  else if(theme===2){ // клиника: плитка, кресты, шкафчик, капельницы, окровавленные простыни
-  for(let x=-fu+.45,i=0;x<=fu-.4;x+=.9,i++)for(let z=-HD+.45,j=0;z<=HD-.4;z+=.9,j++)box(A,x,.028,z,.86,.006,.86,(i+j)%2?0x8a9a94:0xb4bcb4);
+  for(let x=-fu+.45,i=0;x<=fu-.4;x+=.9,i++)for(let z=-HD+.45,j=0;z<=HD-.4;z+=.9,j++)box(A,x,.028,z,.86,.006,.86,(i+j)%2?0x48544f:0x5a645f);
   dado(0x9ab4ac,1,0x3a6a5a);write('med','#8a1014');
   each(2,.35,q=>{on(q.w,q.a,1.8,.55,.55,WHITE,.03);on(q.w,q.a,1.8,.36,.12,0xc01820,.008,0,.03);on(q.w,q.a,1.8,.12,.36,0xc01820,.008,0,.031)});
   each(1,.45,q=>{on(q.w,q.a,1.5,.85,.8,WHITE,.06);for(const y of[1.3,1.62]){on(q.w,q.a,y-.11,.78,.04,METAL,.12,0,.06);for(let i=0;i<5;i++)if(r()<.75)on(q.w,q.a-.3+i*.15,y,.08,rr(.12,.2),pick([0x8a4a20,GREEN,WHITE,BLUE]),.07,0,.08)}});
   each(2,.3,q=>{const[x,z]=atWall(q,q.a,.2);if(Math.abs(x)>fu+.2)return;box(A,x,.95,z,.035,1.9,.035,METAL);box(A,x,.05,z,.34,.05,.05,METAL);box(A,x,.05,z,.05,.05,.34,METAL);box(A,x,1.9,z,.3,.03,.03,METAL);box(A,x+.11,1.72,z,.13,.24,.07,0x8a2024);box(A,x-.11,1.72,z,.13,.24,.07,0xa8c8c0);box(A,x+.11,1.25,z,.012,.72,.012,BL2)});
   each(2,.55,q=>{const[x,z]=atWall(q,q.a,.11);if(q.w==='F'&&R.door&&Math.abs(q.a)<DOOR/2+.6)return;const ry=q.w==='L'||q.w==='R'?Math.PI/2:0;box(A,x,.62,z,1,1.15,.14,0x5a7a6a,0,ry);box(A,x,.62,z,1.04,.08,.18,METAL,0,ry);splat(...atWall(q,q.a,.55),.4,BL)}); // носилки у стены
-  for(let i=N(3);i--;){const x=rr(-fu*.7,fu*.7),z=rr(-HD*.6,HD*.5),a=rr(0,TAU);flat(x,z,.9,.6,0xd0ccc0,a,.056);splat(x+rr(-.2,.2),z+rr(-.15,.15),.24,BL,.066)}
+  for(let i=N(3);i--;){const x=rr(-fu*.7,fu*.7),z=rr(-HD*.6,HD*.5),a=rr(0,TAU);flat(x,z,.9,.6,0x8a887e,a,.056);splat(x+rr(-.2,.2),z+rr(-.15,.15),.24,BL,.066)}
   for(let i=N(12);i--;){const x=FX(),z=FZ();lump(x,.07,z,.06,.06,.13,pick([WHITE,0x8a4a20,BLUE]),rr(0,TAU))}
   for(let i=N(5);i--;)flat(FX(),FZ(),rr(.3,.6),.07,WHITE);
   trail(rr(-fu*.5,fu*.5),HD*.7,-rr(fu*.3,fu*.8),-HD*.5)}
  else if(theme===3){ // убежище: заколоченные окна, мешки, матрас, свечи, зарубки
   write('fort',r()<.5?'#8a1014':'#d8ceb0');
   for(const w of['L','R','B','F'])for(const a of R.windows[w]||[]){if(r()<.2)continue;for(let k=0;k<3;k++){const y=1.22+k*.42+rr(-.05,.05),t=rr(-.2,.2);on(w,a,y,1.6,.19,k%2?WOOD:0x7a5432,.045,t,.11+k*.004);if(!low)for(const e of[-.66,.66])on(w,a+e,y+(w==='L'?-1:1)*e*Math.tan(t),.04,.04,METAL,.02,0,.165)}}
-  each(3,.5,q=>{if(q.w==='F'&&R.door&&Math.abs(q.a)<DOOR/2+.7)return;const n=Math.min(4,q.half*2/.5|0),ry=q.w==='L'||q.w==='R'?Math.PI/2:0;for(let k=0;k<2;k++)for(let i=0;i<n-k;i++){const[x,z]=atWall(q,q.a+(i-(n-k-1)/2)*.48,.14);box(A,x,.13+k*.22,z,.5,.23,.26,(i+k)%2?0x8a7a52:0x75663f,0,ry+rr(-.1,.1),rr(-.06,.06))}}); // мешки
+  each(3,.5,q=>{if(q.w==='F'&&R.door&&Math.abs(q.a)<DOOR/2+.7)return;const n=Math.min(4,q.half*2/.5|0),ry=q.w==='L'||q.w==='R'?Math.PI/2:0;for(let k=0;k<2;k++)for(let i=0;i<n-k;i++){const[x,z]=atWall(q,q.a+(i-(n-k-1)/2)*.48,.14);blob(A,x,.13+k*.22,z,.52,.25,.3,(i+k)%2?0x8a7a52:0x75663f,0,ry+rr(-.1,.1),rr(-.06,.06))}}); // мешки
   each(2,.4,q=>{for(let gr=0;gr<(q.half>.75?3:2);gr++){const a=q.a-.45+gr*.36;for(let i=0;i<4;i++)on(q.w,a+i*.055,1.45,.018,.24,PAPER,.006,rr(-.08,.08),.02);on(q.w,a+.08,1.45,.28,.018,PAPER,.006,.55,.026)}});
   {const x=(r()<.5?-1:1)*Math.max(.7,fu-.8),z=clamp(-HD*.2,-HD+1.1,HD-1.8),a=rr(-.25,.25);flat(x,z,.95,1.8,0xa89c84,a,.056);flat(x,z+.32,1,1.1,pick([0x6a2028,0x2a4a5a,0x4a5a2a]),a,.07);lump(x,.12,z-.66,.55,.11,.34,WHITE,a);splat(x+rr(-.2,.2),z-.3,.18,BL,.079);
    for(const k of[.62,.74,.9])candle(x+(x<0?k:-k),z-.7+rr(-.2,.2))}

@@ -50,7 +50,7 @@ X.quiet=at=>{const m=cur_();return!!m&&Math.hypot(m.at[0]-at[0],m.at[1]-at[1])<3
 // ---------- входы в локации ----------
 let gates=[];
 X.build=chunk=>{gates=[];const s=story();MAIN.forEach((m,i)=>{const d=O.DIST[m.d];if(!O.unlocked(d))return;const[x,z]=m.at,now=!s.fin&&i===s.ch;gates.push({i,x,z});
- chunk(d.x0,d.x1,d.z0,d.z1,g=>{if(m.d!=='hub'){for(const a of[-2.4,2.4]){box('wall',x+a,1.8,z,.5,3.6,.5);solid(x+a,z,.25,.25)}box('metal',x,3.7,z,5.4,.3,.5)}
+ chunk(d.x0,d.x1,d.z0,d.z1,g=>{if(m.d!=='hub'){for(const a of[-2.4,2.4]){if(!window.MAPS?.ow)box('wall',x+a,1.8,z,.5,3.6,.5);solid(x+a,z,.25,.25)}if(window.MAPS?.ow)MAPS.ow.gate(x,z,m.d);else box('metal',x,3.7,z,5.4,.3,.5)}
   O.sign(g,CH[i].name.toUpperCase(),x,m.d==='hub'?3.9:4.35,z+.05,4.6,0,now?'#ffe070':'#d8d0c8',now?'#7a0a18':'#26242a');O.lampL(x,3.2,z,now?4.5:2,now?0xff4050:0x8090a0,now?2:0)})})};
 const gateNear=()=>gates.find(g=>Math.hypot(g.x-pos.x,g.z-pos.z)<3.4);
 X.action=()=>{const g=gateNear(),s=story();if(!g)return'';if(!s.fin&&g.i===s.ch)return preStep()?'':`Войти: ${CH[g.i].name}`;return s.fin||g.i<s.ch?`Вспомнить: ${CH[g.i].name}`:''};

@@ -21,10 +21,11 @@ function roomAt(p){const l=window.OWROOMS?.list;if(!l||!S.open)return null;for(c
 const houseAt=p=>S.open&&window.OWBREAK?.houses.find(h=>Math.abs(p.x-h.x)<3.9&&Math.abs(p.z-h.z)<3.4);
 const baseY=e=>e.m.g.position.fy??0;
 // заражённый на другом этаже: не виден, не ходит, не бьёт и сам неуязвим
-const otherFloor=e=>e.m.g.position.fy!==undefined&&Math.abs(e.m.g.position.fy-(S.by||0))>1.2;
+const apart=(e,h)=>e.m.g.position.fy!==undefined&&Math.abs((e.m.g.position.sh??e.m.g.position.fy)-(S.by||0))>h;
+const otherFloor=e=>apart(e,2.4);
 // достаёт ли враг до героя: тот же этаж и между ними нет стены
 function canReach(e){const p=e.m.g.position;
- if(otherFloor(e))return false;
+ if(apart(e,1.6))return false;
  if(p.fy===undefined&&(S.by||0)>1.5)return false;
  return !walled(p.x,p.z,pos.x,pos.z,baseY(e))}
 
@@ -143,7 +144,7 @@ const doPrev=doAction;doAction=function(){if($('talk').textContent==='Тихо �
 // ---------- урон ----------
 const dmgPrev=damage;damage=function(e,d,o={}){
  if(off())return dmgPrev(e,d,o);
- if(d<1e4&&otherFloor(e))return;
+ if(d<1e4&&apart(e,1.6))return;
  if(o.melee&&!o.quiet){const p=e.m.g.position;if(walled(pos.x,pos.z,p.x,p.z,baseY(e)))return}
  let silent=!!o.quiet;
  if(e.idle){
@@ -179,9 +180,11 @@ const updPrev=update;update=function(dt){
  markWalls();
  for(const e of foes){const p=e.m.g.position;e.px=p.x;e.pz=p.z;
   // кто зашёл в здание с улицы, остаётся на своём этаже
-  if(S.open){const t=e.room&&inRoom(e.room,p)?e.room:roomAt(p);if(t!==e.room||t&&p.fy===undefined){e.room=t;if(t){p.fy??=Math.max(0,Math.round(p.y/3)*3)}else delete p.fy}}
+  if(S.open){const t=e.room&&inRoom(e.room,p)?e.room:roomAt(p);if(t!==e.room||t&&p.fy===undefined){e.room=t;if(t){p.fy??=Math.max(0,Math.floor((p.y+.6)/3)*3)}else{delete p.fy;delete p.sh}}}
   if(otherFloor(e)){e.stun=Math.max(e.stun||0,.2);if(e.m.g.visible){e.m.g.visible=false;e.hidF=true}follow(e,dt)}
-  else{if(e.hidF){e.hidF=false;e.m.g.visible=true}e.up=0}
+  else{if(e.hidF){e.hidF=false;e.m.g.visible=true}
+   // застрял на ступенях у перил — нагоняет так же, как с другого этажа
+   if(p.sh!==undefined&&apart(e,1)&&Math.abs(p.sh-e.ush)<.005)follow(e,dt);else e.up=0;e.ush=p.sh}
   if(e.idle){e.stun=.2;e.lunge=Math.max(e.lunge||0,3)}
   else if(!e.k.big&&!e.k.fly&&(e.atk>0||e.cd<=.1||e.bite<=.1||e.wind>0||e.pounce>0||e.lunge<=.1)){
    // за стеной или этажом выше — ни укуса, ни плевка, ни прыжка
@@ -204,7 +207,7 @@ function follow(e,dt){const t=e.room,p=e.m.g.position;if(!t||e.idle||!t.top||!in
  if((e.up=(e.up||0)+dt)<3)return;
  const up=hy>p.fy,f=up?lvl-1:lvl,sd=f%2?1:-1,[x,z]=OWROOMS.W(t,sd*(t.HW-t.SW-.55),(up===!(f%2)?-1:1)*t.ZS);
  if(hyp(x-pos.x,z-pos.z)<2.5)return;
- p.set(x,hy,z);p.fy=hy;e.px=x;e.pz=z;e.up=0;e.stun=.3;e.bite=Math.max(e.bite,.8);num(a.set(x,hy+2,z),'!','crit');SFX.growl()}
+ p.set(x,hy,z);p.fy=hy;delete p.sh;e.px=x;e.pz=z;e.up=0;e.stun=.3;e.bite=Math.max(e.bite,.8);num(a.set(x,hy+2,z),'!','crit');SFX.growl()}
 
 const clearPrev=resetCombat;resetCombat=function(){for(const g of meals)levelG.remove(g);meals.length=0;visited=new Set;backW=null;mark=null;if($('talk').textContent==='Тихо убить'){$('talk').textContent='';$('talk').hidden=true}clearPrev()};
 window.ENEMIES={makeIdle,wake,noise,walled,canReach,otherFloor,get mark(){return mark}};

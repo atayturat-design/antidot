@@ -114,8 +114,8 @@ const worldMats=new Map(),mine=new WeakSet();
 function patch(m,surf){const prev=m.onBeforeCompile,key=m.customProgramCacheKey;
  m.onBeforeCompile=(s,r)=>{prev.call(m,s,r);Object.assign(s.uniforms,U);const toon=s.vertexShader.includes('#include <beginnormal_vertex>')&&surf;
   s.vertexShader=V_PARS+s.vertexShader.replace('#include <fog_vertex>',V_MAIN(toon));
-  s.fragmentShader=F_PARS+s.fragmentShader.replace('#include <fog_fragment>',(surf?SURF:'')+FOG)};
- m.customProgramCacheKey=()=>(key?key.call(m):'')+(surf?'|gx':'|gf');m.needsUpdate=true;mine.add(m)}
+  s.fragmentShader=F_PARS+s.fragmentShader.replace('#include <fog_fragment>',(surf?(m.userData.noPhoto?SURF.replace('if(abs(vGn.y)<.3){','if(false){'):SURF):'')+FOG)}; // гладкие материалы (x_maps) — без кладки
+ m.customProgramCacheKey=()=>(key?key.call(m):'')+(m.userData.noPhoto?'|nm':'')+(surf?'|gx':'|gf');m.needsUpdate=true;mine.add(m)}
 patch(M.ground,true);patch(M.path,true);
 function worldOf(m){if(mine.has(m))return m;let w=worldMats.get(m);if(w!==undefined)return w;
  w=m;if(m.fog&&!m.map?.isVideoTexture&&m!==winMat){
