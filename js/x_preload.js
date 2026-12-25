@@ -4,7 +4,11 @@
 const boot=document.getElementById('boot');if(!boot||!window.bootDone){window.bootDone?.();return}
 const texSeen=new Set(),baked=new Set();
 // прошлая загрузка не дошла до конца (телефону не хватило памяти) — в этот раз грузим только самое нужное
-let light=false;try{light=localStorage.antidot_boot==='1';localStorage.antidot_boot='1'}catch(e){}
+// вылет во время загрузки или боя запоминается: до следующей версии игра грузит только нужное и берёт меньше памяти
+let light=false;try{const ver=typeof VER==='string'?VER:'1',L=localStorage;if(L.antidot_boot==='1'||L.antidot_live==='1')L.antidot_safe=ver;light=L.antidot_safe===ver;L.antidot_boot='1';delete L.antidot_live}catch(e){}
+// «идёт бой»: свёрнутая или закрытая игра флаг снимает, вылет — нет
+const alive=on=>{try{if(on)localStorage.antidot_live='1';else delete localStorage.antidot_live}catch(e){}};
+setInterval(()=>alive(S.mode==='play'&&!document.hidden),1000);addEventListener('pagehide',()=>alive(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)alive(false)});
 // компилируем шейдеры и отдаём видеокарте всё, что сейчас на сцене, даже вне кадра
 function bake(){const undo=[];scene.traverse(o=>{if(o.isLight)return;if(o.isMesh||o.isPoints||o.isLine){if(o.geometry)baked.add(o.geometry);undo.push([o,o.frustumCulled]);o.frustumCulled=false
   for(const m of[].concat(o.material)){const t=m.map;if(t&&!texSeen.has(t)&&t.image){texSeen.add(t);renderer.initTexture(t)}}}});
