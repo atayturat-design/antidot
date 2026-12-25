@@ -587,10 +587,22 @@ function menu(id){const n=NPC[id],bye=['До встречи',leave];
  const b=busy[0];show(id,[b.remind],[['Иду',()=>{data().track=b.id;delete data().way;save();leave()},1],bye])}
 
 // ================= КАРТА =================
-const MS=3,PAD=18;// пикселей на метр; поле вокруг города под берег
-// карта нарисована «от руки»: мир плавно изогнут, поэтому улицы вьются, а районы не квадратные
-const wx=(x,z)=>x+7*Math.sin(z/31+1)+3.5*Math.sin(z/13+x/47),wz=(x,z)=>z+7*Math.sin(x/37)+3*Math.sin(x/17+2+z/53);
-const unwarp=(u,v)=>{let x=u,z=v;for(let i=0;i<12;i++){x+=u-wx(x,z);z+=v-wz(x,z)}return[x,z]};
+const MS=3,PAD=34;// пикселей на метр; поле вокруг города под берег и острова
+// карта нарисована «от руки»: перекрёстки сдвинуты кто куда, а улицы изогнуты — у каждого района своя форма.
+// Сам мир не меняется: всё, что есть на карте, проходит через одно и то же искажение.
+const GX=[-130,-77,-24,24,77,130],GZ=[-139,-85,-27,27,85,139];
+const SH=[// сдвиг [вбок, вниз] каждого перекрёстка в метрах, по рядам сверху вниз
+ [[-12,8],[4,-13],[-6,3],[9,-9],[-3,-16],[9,5]],
+ [[5,-4],[-13,7],[8,-11],[-9,9],[13,3],[-7,-8]],
+ [[-14,6],[10,-9],[-11,-3],[12,-12],[-8,11],[14,2]],
+ [[7,-8],[-10,-4],[13,10],[-6,4],[10,-13],[-10,9]],
+ [[-9,-3],[14,8],[-8,-12],[11,11],[-13,-2],[8,-10]],
+ [[10,-10],[-6,12],[9,2],[-12,14],[5,6],[-14,-6]]];
+function shift(x,z,n){let i=0,j=0;while(i<4&&x>GX[i+1])i++;while(j<4&&z>GZ[j+1])j++;
+ const a=clamp((x-GX[i])/(GX[i+1]-GX[i]),0,1),b=clamp((z-GZ[j])/(GZ[j+1]-GZ[j]),0,1);
+ return lerp(lerp(SH[j][i][n],SH[j][i+1][n],a),lerp(SH[j+1][i][n],SH[j+1][i+1][n],a),b)}
+const wx=(x,z)=>x+shift(x,z,0)+5*Math.sin(z/17+1)*Math.cos(x/61)+1.8*Math.sin(z/8.5+x/23),wz=(x,z)=>z+shift(x,z,1)+5*Math.sin(x/19)*Math.cos(z/53)+1.8*Math.sin(x/9+z/29);
+const unwarp=(u,v)=>{let x=u,z=v;for(let i=0;i<40;i++){const a=u-wx(x,z),b=v-wz(x,z);x+=a*.7;z+=b*.7}return[x,z]};
 const MX=()=>-BOUNDS.x-PAD,MZ=()=>BOUNDS.z0-PAD;
 const toMap=(x,z)=>[(wx(x,z)-MX())*MS,(wz(x,z)-MZ())*MS];
 function drawStatic(){const X_=BOUNDS.x,z0=BOUNDS.z0,z1=BOUNDS.z1,c=document.createElement('canvas');c.width=(X_+PAD)*2*MS;c.height=(z1-z0+PAD*2)*MS;const x=c.getContext('2d');let q=7;const R=()=>(q=q*48271%2147483647)/2147483647;
@@ -598,10 +610,15 @@ function drawStatic(){const X_=BOUNDS.x,z0=BOUNDS.z0,z1=BOUNDS.z1,c=document.cre
  const line=(pts,close)=>{x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](...toMap(...p)));if(close)x.closePath()};
  const seg=(a,b)=>{const n=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4));return Array.from({length:n+1},(_,i)=>[lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)])};
  const ring=(x0,x1,a,b)=>[...seg([x0,a],[x1,a]),...seg([x1,a],[x1,b]),...seg([x1,b],[x0,b]),...seg([x0,b],[x0,a])];
- // вода, волны и изрезанный берег
- x.fillStyle='#0b1822';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#2c4a5e';x.lineWidth=1.5;for(let i=0;i<420;i++){const u=R()*c.width,v=R()*c.height;x.beginPath();x.arc(u,v,5+R()*5,.3,2.8);x.stroke()}
- const coast=ring(-X_-3,X_+3,z0-3,z1+3).map(([a,b],i)=>{const k=2.5+3.5*R()+3*Math.sin(i*.37);return[a+Math.sign(a)*(Math.abs(a)>X_?k:0),b+(b>z1?k:b<z0?-k:0)]});
- line(coast,true);x.strokeStyle='#5a7a8a';x.lineWidth=14;x.stroke();x.strokeStyle='#c8b080';x.lineWidth=7;x.stroke();x.fillStyle='#23211c';x.fill();
+ // море, мели, берег с бухтами и мысами, острова
+ x.fillStyle='#14384a';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#3a6a7c';x.lineWidth=1.5;for(let i=0;i<520;i++){const u=R()*c.width,v=R()*c.height;x.beginPath();x.arc(u,v,5+R()*5,.3,2.8);x.stroke()}
+ const land=(path,fill)=>{for(const[col,w]of[['#1d5263',34],['#2c7280',20],['#c8b080',9]]){path();x.strokeStyle=col;x.lineWidth=w;x.stroke()}path();x.fillStyle=fill;x.fill()};
+ const coast=ring(-X_-2,X_+2,z0-2,z1+2).map(([a,b],i)=>{const k=Math.max(0,2+1.6*R()+5*Math.sin(i*.19)+4*Math.sin(i*.47+2));return[a+(Math.abs(a)>X_?Math.sign(a)*k:0),b+(b>z1?k:b<z0?-k:0)]});
+ land(()=>line(coast,true),'#2a3226');
+ // острова — только для красоты, туда не попасть
+ const isles=[[-150,-96,9,17],[151,-34,10,22],[-149,62,8,13],[152,104,9,12],[-62,160,20,8],[46,-159,17,7],[92,161,11,7]].map(([a,b,rx,rz])=>{const cu=(a+X_+PAD)*MS,cv=(b-z0+PAD)*MS,p=Array.from({length:14},(_,i)=>{const t=i/14*TAU,l=.7+R()*.5;return[cu+Math.cos(t)*rx*l*MS,cv+Math.sin(t)*rz*l*MS]});
+  return{cu,cv,path(){x.beginPath();const m=i=>[(p[i%14][0]+p[(i+1)%14][0])/2,(p[i%14][1]+p[(i+1)%14][1])/2];x.moveTo(...m(13));for(let i=0;i<14;i++)x.quadraticCurveTo(...p[i],...m(i));x.closePath()}}});
+ for(const n of isles){land(n.path,'#3a4a2c');for(let i=0;i<9;i++){x.fillStyle=R()<.5?'#2f5a34':'#5f9a52';x.beginPath();x.arc(n.cu+(R()-.5)*22,n.cv+(R()-.5)*18,2.5+R()*3,0,TAU);x.fill()}}
  // районы — пятна с мягкими краями
  for(const d of D){const open=unlocked(d);line(ring(d.x0+1,d.x1-1,d.z0+1,d.z1-1),true);x.fillStyle=open?d.col:'#2c1a1c';x.strokeStyle=x.fillStyle;x.lineWidth=16;x.stroke();x.fill();
   for(let i=0;i<26;i++){const[u,v]=toMap(d.x0+4+R()*(d.x1-d.x0-8),d.z0+4+R()*(d.z1-d.z0-8)),r=3+R()*9;x.fillStyle=R()<.5?'#00000026':'#ffffff10';x.beginPath();for(let k=0;k<7;k++){const a=k/7*TAU,l=r*(.6+R()*.7);x[k?'lineTo':'moveTo'](u+Math.cos(a)*l,v+Math.sin(a)*l)}x.fill()}}
@@ -611,8 +628,10 @@ function drawStatic(){const X_=BOUNDS.x,z0=BOUNDS.z0,z1=BOUNDS.z1,c=document.cre
  // дома, деревья, камни
  for(const o of SOL){if(!(o.top>.85))continue;x.globalAlpha=o.top>3?.9:.6;const hx=o.hx||o.r,hz=o.hz||o.r;
   if(o.hx&&hx>.9&&hz>.9){line(ring(o.x-hx+.8,o.x+hx-.8,o.z-hz+.8,o.z+hz-.8),true);x.fillStyle=x.strokeStyle='#d8cfc4';x.lineWidth=4.5;x.stroke();x.fill();x.fillStyle='#00000038';line(ring(o.x-hx*.45,o.x+hx*.45,o.z-hz*.45,o.z+hz*.45),true);x.fill()}
-  else{const[u,v]=toMap(o.x,o.z),r=clamp(Math.max(hx,hz)*MS*1.15,1.8,9);x.fillStyle=o.hx?'#b8aa98':o.top>3?'#4f7a48':'#8a8478';x.beginPath();x.arc(u,v,r,0,TAU);x.fill()}}
- x.globalAlpha=1;x.strokeStyle='#8affb077';x.lineWidth=2.5;const[u,v]=toMap(...HUB);x.beginPath();x.arc(u,v,SAFE*MS,0,TAU);x.stroke();
+  else if(o.hx){line(ring(o.x-hx,o.x+hx,o.z-hz,o.z+hz),true);x.fillStyle=x.strokeStyle='#a89c8a';x.lineWidth=1.5;x.stroke();x.fill()}
+  else{const[u,v]=toMap(o.x,o.z),r=clamp(Math.max(hx,hz)*MS*1.15,1.8,9);x.fillStyle=o.top>3?'#4f7a48':'#8a8478';x.beginPath();x.arc(u,v,r,0,TAU);x.fill()}}
+ x.globalAlpha=1;window.MAPART?.(x,D,unlocked,toMap,(d,m)=>line(ring(d.x0+m,d.x1-m,d.z0+m,d.z1-m),true));
+ x.strokeStyle='#8affb077';x.lineWidth=2.5;const[u,v]=toMap(...HUB);x.beginPath();x.arc(u,v,SAFE*MS,0,TAU);x.stroke();
  mapImg=c}
 function goalTarget(){const o=data();if(o.way)return{p:o.way,way:1};
  if(o.track==='main'||!o.track){const m=X.goal?.();if(m)return m}
