@@ -46,7 +46,7 @@ function send(ev,cx,cz,n,max=3){const quest=window.MYSTERY?.state.q?.foes;const 
  for(let i=0;i<40&&k<room_;i++){const a=rnd(TAU),r=rnd(10,6),x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;
   if(!inB(x,z,1)||!free(x,z,.6)||dist(x,z)<6)continue;const e=OPENW.spawnKind(k===2?'runner':'zombie',[x,z],lvl);S.wave=OPENW.distAt(pos.x,pos.z).dg;e.cd=Math.max(e.cd,1.2);e.bite=1;ev.foes.push(e);k++}
  if(k)SFX.growl();return k}
-const alive=ev=>ev.foes.filter(e=>foes.includes(e));
+const alive=ev=>ev.foes.filter(e=>foes.includes(e)||window.HELD?.has(e));
 function reward(r,x,z,title){const got=[];if(r.coins){coins(r.coins);got.push(r.coins+' монет')}
  if(r.ammo){for(const k in meta.own)if(meta.own[k]&&WPN[k]&&!WPN[k].melee)meta.res[k]=(meta.res[k]||0)+(k==='shotgun'?Math.ceil(r.ammo/4):r.ammo);got.push('патроны')}
  if(r.gren){meta.gren+=r.gren;got.push('граната')}if(r.med){S.hp=st.max;got.push('здоровье')}

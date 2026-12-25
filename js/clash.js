@@ -7,7 +7,7 @@ const basic=(color,o={})=>new THREE.MeshBasicMaterial({color,fog:false,...o}),cl
 const grad=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);for(const[p,v]of[[0,'#0a0a0a'],[.3,'#3a3a3a'],[.47,'#ffffff'],[.52,'#9a9a9a'],[.6,'#111111'],[1,'#000000']])g.addColorStop(p,v);x.fillStyle=g;x.fillRect(0,0,64,256);
  x.fillStyle='#fff';for(let i=0;i<50;i++)x.fillRect(rnd(64),rnd(100),1,rnd(3,1));return new THREE.CanvasTexture(c)})();
 // половины неба и земли: своя в минус по z, босса — в плюс
-const skyHalf=from=>{const m=new THREE.Mesh(new THREE.SphereGeometry(38,32,20,from,Math.PI),basic(0xffffff,{map:grad,side:THREE.BackSide}));root.add(m);return m};
+const skyHalf=from=>{const m=new THREE.Mesh(new THREE.SphereGeometry(38,20,12,from,Math.PI),basic(0xffffff,{map:grad,side:THREE.BackSide}));root.add(m);return m};
 const theirSky=skyHalf(0),mySky=skyHalf(Math.PI);
 const floorHalf=z=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(76,38).rotateX(-Math.PI/2),clear(0xffffff,.42,{side:THREE.FrontSide}));m.position.set(0,.05,z);m.renderOrder=-2;root.add(m);return m};
 const theirFloor=floorHalf(19),myFloor=floorHalf(-19);
@@ -16,10 +16,10 @@ const seam=new THREE.Group();root.add(seam);
 const white=basic(0xffffff),pts=Array.from({length:41},(_,i)=>[-30+i*1.5,(i%2?1:-1)*rnd(.55,.1)]);
 for(let i=0;i<40;i++){const[x1,z1]=pts[i],[x2,z2]=pts[i+1],m=new THREE.Mesh(cube,white),len=Math.hypot(x2-x1,z2-z1);m.position.set((x1+x2)/2,.1,(z1+z2)/2);m.rotation.y=-Math.atan2(z2-z1,x2-x1);m.scale.set(len,.06,.16);seam.add(m)}
 const curtain=new THREE.Mesh(new THREE.PlaneGeometry(60,5),clear(0xffffff,.16,{blending:THREE.AdditiveBlending}));curtain.position.y=2.5;seam.add(curtain);
-const rocks=Array.from({length:34},()=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(.22,.07),0),basic(0x140a18));m.userData={x:rnd(20,-20),s:rnd(2.4,.8),p:rnd(5)};seam.add(m);return m});
+const rocks=Array.from({length:12},()=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(.22,.07),0),basic(0x140a18));m.userData={x:rnd(20,-20),s:rnd(2.4,.8),p:rnd(5)};seam.add(m);return m});
 // осколки разбитого купола
 const shardG=new THREE.BufferGeometry();shardG.setAttribute('position',new THREE.Float32BufferAttribute([0,1,0,-.7,-.5,0,.8,-.3,.2],3));
-const shardM=clear(0xffffff,.9),shards=Array.from({length:70},()=>{const m=new THREE.Mesh(shardG,shardM);m.visible=false;scene.add(m);return{m,v:new V3,t:0}});
+const shardM=clear(0xffffff,.9),shards=Array.from({length:28},()=>{const m=new THREE.Mesh(shardG,shardM);m.visible=false;scene.add(m);return{m,v:new V3,t:0}});
 function breakDome(at,color){shardM.color.setHex(color);for(const q of shards){const th=rnd(6.3),ph=rnd(1.5,.1),n=new V3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));q.m.position.set(at.x,0,at.z).addScaledVector(n,4.5);q.v.copy(n).multiplyScalar(rnd(9,3));q.m.scale.setScalar(rnd(.8,.2));q.m.rotation.set(rnd(6),rnd(6),rnd(6));q.m.visible=true;q.t=rnd(1.8,1)}}
 let boss=null,line=0,lineT=0,riftT=0,riftBoss=null;
 // реплики: сильнее / равны / слабее
@@ -39,26 +39,26 @@ document.body.append(cracks);
 // для abil3: половины неба и земли
 DOMAIN.clashFx={mySky,theirSky,myFloor,theirFloor,root,grad};
 function start(k,opened){boss=foes.includes(S.bossE)?S.bossE:foes.find(e=>BOSS[e.kind]);if(!boss){S.bossDom=0;if(!opened)DOMAIN.cast(k);return}
- const adv=advantage(k,boss.kind);S.clash={k,opened,adv,side:-1,t:0,p:50,step:-1,z:null,act:-9,lose:Math.random()<(boss.human?.4:.15)*(adv>0?.4:adv<0?1.8:1),
+ const adv=advantage(k,boss.kind);S.clash={k,opened,adv,side:-1,t:0,p:50,step:-1,z:null,act:-9,lose:Math.random()<(boss.human?.15:.05)*(adv>0?.4:adv<0?1.8:1),
   o:{x:pos.x,z:pos.z},u:(()=>{const q=boss.m.g.position,x=q.x-pos.x,z=q.z-pos.z,l=Math.hypot(x,z)||1;return{x:x/l,z:z/l,d:clamp(l,9,16)}})()};S.punch=S.dash=null;S.inv=Math.max(S.inv,1.2);boss.stun=0;line=0;lineT=.9;
  const L=DOMAIN.LIST[k],mine=DOMAIN.hex(L.c),theirs=DOMAIN.hex(BOSS[boss.kind].c);ov.style.setProperty('--c',L.c);ov.style.setProperty('--e',BOSS[boss.kind].c);ov.querySelector('p').textContent=`${L.n} против «${BOSS[boss.kind].n}»`;ov.querySelector('em').textContent='';if(adv)ov.querySelector('p').textContent+=adv>0?' — вы сильнее':' — босс сильнее';ov.hidden=false;document.body.classList.add('clashing');
  mySky.material.color.setHex(mine);theirSky.material.color.setHex(theirs);myFloor.material.color.setHex(mine);theirFloor.material.color.setHex(theirs);
  $('msg').style.opacity=0;S.bossE=boss;root.visible=true;applyTheme('b_'+boss.kind);S.face=Math.atan2(boss.m.g.position.x-pos.x,boss.m.g.position.z-pos.z);S.cast0=S.face;S.act={n:'cast',t:0,d:.9};SFX.gong();buzz([100,60,200]);S.shake=.9}
 const push=v=>{const c=S.clash;if(c){c.p=clamp(c.p+v,0,100);if(v>0)c.act=c.t}};
-ov.querySelector('button').addEventListener('pointerdown',v=>{v.preventDefault();const c=S.clash;if(!c||c.t<.6||S.mode!=='play')return;push(2.6);S.shake=Math.max(S.shake,.2);SFX.block();buzz(20)});
-addEventListener('keydown',e=>{if(e.code==='KeyF'&&S.clash&&!e.repeat&&S.clash.t>.6)push(2.6)});
+ov.querySelector('button').addEventListener('pointerdown',v=>{v.preventDefault();const c=S.clash;if(!c||c.t<.6||S.mode!=='play')return;push(4);S.shake=Math.max(S.shake,.2);SFX.block();buzz(20)});
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&S.clash&&!e.repeat&&S.clash.t>.6)push(4)});
 const dmgPrev=damage;damage=function(e,d,o={}){const c=S.clash;if(!c||e!==boss){dmgPrev(e,d,o);return}
  // удар всегда двигает границу; здоровье босса во время битвы тает вдвое медленнее и не до конца
- if(d>0&&c.t>.6){push(clamp(d*.5/e.max*170,1.6,9));B.clear();const q=center(e,new V3);for(let i=0;i<3;i++)B.bolt(q,new V3(q.x+rnd(2,-2),rnd(4,.2),q.z+rnd(2,-2)),.07,.18,3);B.show()}
+ if(d>0&&c.t>.6){push(clamp(d*.5/e.max*240,2.5,13));B.clear();const q=center(e,new V3);for(let i=0;i<3;i++)B.bolt(q,new V3(q.x+rnd(2,-2),rnd(4,.2),q.z+rnd(2,-2)),.07,.18,3);B.show()}
  d=Math.min(d*.5,Math.max(0,e.hp-1));if(d>0)dmgPrev(e,d,o)};
-const hurtPrev=hurt;hurt=function(d){hurtPrev(S.clash?d*(S.clash.side>0?.85:.4):S.third>0?d*1.3:d)};
+const hurtPrev=hurt;hurt=function(d){hurtPrev(S.clash?d*(S.clash.side>0?.55:.3):S.third>0?d*1.3:d)};
 function hide(){cracks.style.opacity=0;S.clash=null;ov.hidden=true;root.visible=false;B.hide();document.body.classList.remove('clashing')}
 const flash=(o=.8,t=.6)=>{const f=$('flash');f.style.transition='none';f.style.opacity=o;f.offsetWidth;f.style.transition=`opacity ${t}s`;f.style.opacity=0};
 function finish(win){const c=S.clash,mid=root.position.clone(),q=boss.m.g.position.clone();hide();
  const mine=DOMAIN.hex(DOMAIN.LIST[c.k].c),theirs=DOMAIN.hex(BOSS[boss.kind].c);
  flash();shock(a.set(mid.x,1,mid.z),0xffffff,14,.6);shock(a.set(mid.x,.12,mid.z),win?mine:theirs,30,.9,true);burst(a.set(mid.x,1.5,mid.z),50,0xffffff,12,.14);breakDome(win?q:pos.clone(),win?theirs:mine);shatter();S.shake=1.4;S.stop=.22;SFX.glass();SFX.boom();buzz([120,60,240]);S.punch=S.dash=null;S.act=null;
  if(win){S.bossDom=0;say('Купол босса разбит!',2000);if(boss&&foes.includes(boss)){boss.stun=5;damage(boss,boss.max*.07,{black:true})}applyTheme(c.opened?(S.dom2?.k||(S.domain>0?'domain':levelTheme())):levelTheme());if(!c.opened)DOMAIN.cast(c.k);riftT=5;riftBoss=boss}
- else{say('Ваша территория разрушена…',2200);DOMAIN.stop(true);if(S.domain>0){S.domain=0;endDomain(true)}S.hp=Math.max(1,S.hp-30);screenBlood(4);for(let i=0;i<4;i++)bolt(a.set(pos.x+rnd(2,-2),3,pos.z+rnd(2,-2)),b.set(pos.x+rnd(2,-2),0,pos.z+rnd(2,-2)),boltRed,.14,.35,.3);S.bossDom=12;applyTheme('b_'+boss.kind);S.tired=4.5;S.meter=30}}
+ else{say('Ваша территория разрушена…',2200);DOMAIN.stop(true);if(S.domain>0){S.domain=0;endDomain(true)}S.hp=Math.max(1,S.hp-15);screenBlood(4);for(let i=0;i<4;i++)bolt(a.set(pos.x+rnd(2,-2),3,pos.z+rnd(2,-2)),b.set(pos.x+rnd(2,-2),0,pos.z+rnd(2,-2)),boltRed,.14,.35,.3);S.bossDom=8;applyTheme('b_'+boss.kind);S.tired=4.5;S.meter=30}}
 function draw(){const c=S.clash,mid=root.position.clone(),q=boss.m.g.position.clone(),mine=DOMAIN.hex(DOMAIN.LIST[c.k].c),theirs=DOMAIN.hex(BOSS[boss.kind].c);hide();
  flash(1,1);breakDome(pos.clone(),mine);breakDome(q,theirs);shatter();DOMAIN.stop(true);if(S.domain>0){S.domain=0;endDomain(true)}S.bossDom=0;S.shake=1.8;S.stop=.3;SFX.glass();SFX.boom();SFX.gong();buzz([160,60,300]);
  TH.third={c:[0x3a3a44,0x020204,0xffffff,0x14141c,0xff2040],d:.028};applyTheme('third');S.third=10;S.meter=50;boss.stun=Math.max(boss.stun||0,3);shock(a.set(mid.x,.12,mid.z),0xffffff,40,1.1,true);say('Ничья! Третий мир: урон выше у всех',2600)}
@@ -76,7 +76,7 @@ const updPrev=update;update=function(dt){updPrev(dt);
  const c=S.clash;if(!c||S.mode!=='play')return;
  if(!boss||!foes.includes(boss)){hide();return}
  if(c.p>=100&&!c.lose){finish(true);return}
- c.t+=dt;if(c.t>.9)push(-(5.5+c.t*.18)*dt);
+ c.t+=dt;if(c.t>.9)push(-(3+c.t*.1)*dt);
  // исход брошен жребием: враг прорывается, иначе тот, кто дерётся, не проиграет
  if(c.lose){if(c.t<5)c.p=Math.min(c.p,80);else{if(!c.surge){c.surge=1;say(`ПРОРЫВ! ${BOSS[boss.kind].n} давит`,1600);SFX.gong();SFX.boom();S.shake=1.2;flash(.5,.4);buzz([80,40,160])}c.p=Math.max(0,Math.min(c.p,80-(c.t-5)*22))}}
  else if(c.t-c.act<2.5)c.p=Math.max(c.p,22);
@@ -92,7 +92,7 @@ const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);
  root.position.set(m.x,0,m.z);root.rotation.y=m.a;const grow=sm01(c.t/.7);mySky.scale.setScalar(2-grow);theirSky.scale.setScalar(2-grow);
  curtain.material.opacity=.12+Math.abs(Math.sin(c.t*9))*.12;seam.scale.z=1+Math.sin(c.t*23)*.25;
  for(const r of rocks){const u=r.userData,h=(c.t*u.s+u.p)%5;r.position.set(u.x,h,Math.sin(u.p+c.t*2)*.6);r.rotation.x+=dt*3;r.scale.setScalar(1-h/6)}
- const s=Math.floor(c.t/.09);if(s!==c.step){c.step=s;if(s%2===0){B.clear();const nx=uz,nz=-ux,w=rnd(9,-9),from=new V3(m.x+nx*w,.1,m.z+nz*w);B.bolt(from,new V3(from.x+rnd(2,-2),rnd(8,2),from.z+rnd(2,-2)),.08,.2,3);B.show();burst(from,3,0xffffff,7,.08)}S.shake=Math.max(S.shake,.08)}};
+ const s=Math.floor(c.t/.16);if(s!==c.step){c.step=s;if(s%2===0){B.clear();const nx=uz,nz=-ux,w=rnd(9,-9),from=new V3(m.x+nx*w,.1,m.z+nz*w);B.bolt(from,new V3(from.x+rnd(2,-2),rnd(8,2),from.z+rnd(2,-2)),.08,.2,3);B.show();burst(from,3,0xffffff,7,.08)}S.shake=Math.max(S.shake,.08)}};
 // пока идёт битва, босс не открывает территорию второй раз
 const bossPrev=bossDomain;bossDomain=function(e){if(S.clash)return;e=e||foes.find(q=>BOSS[q.kind]);if(!e)return;S.bossE=e;if(DOMAIN.active()){S.bossDom=9;start(S.domain>0?'stop':S.dom2.k,true);return}bossPrev(e);S.meter=100;say(`Территория босса: «${BOSS[e.kind].n}». Откройте свою!`,2800)};
 const clearPrev=resetCombat;resetCombat=function(){S.third=0;hide();riftT=0;rift.hidden=true;for(const q of shards)q.m.visible=false;clearPrev()};

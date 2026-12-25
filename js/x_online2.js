@@ -52,7 +52,7 @@ try{W.best=+localStorage['antidot-horde']||0}catch(e){}
 const kinds=n=>Object.assign({zombie:6},n>1&&{runner:2},n>2&&{crawler:1.5,dog:1},n>3&&{spitter:.8},n>4&&{bloater:.6,soldier:.8},n>6&&{brute:.5});
 function spot(){const ax=Math.random()<.5||other.down?pos:{x:other.x,z:other.z};for(let i=0;i<30;i++){const a=rnd(6.283),d=rnd(20,12),[x,z]=OPENW.spot(clamp(ax.x+Math.sin(a)*d,-L.x+2,L.x-2),clamp(ax.z+Math.cos(a)*d,L.z0+2,L.z1-2),.6);
   if(Math.hypot(x-pos.x,z-pos.z)>9&&Math.hypot(x-other.x,z-other.z)>9&&!window.OWROOMS?.inside(x,z))return[x,z]}return null}
-const alive=()=>foes.filter(e=>!e.peer&&!e.k.fixed).length;
+const alive=()=>foes.filter(e=>!e.peer&&!e.k.fixed).length+(window.HELD?.size||0);
 function supply(){S.hp=Math.min(st.max,S.hp+st.max*.35);meta.res.pistol=(meta.res.pistol||0)+16;if(meta.own.shotgun)meta.res.shotgun=(meta.res.shotgun||0)+4;if(meta.own.rifle)meta.res.rifle=(meta.res.rifle||0)+20;SFX.heal?.()}
 ext.wave=m=>{if(!horde()||N.role!=='guest')return;W.n=m.n|0;if(m.rest){supply();say(`Волна ${W.n} отбита: патроны и здоровье пополнены`,2600)}else{say(`Волна ${W.n}`,2200);SFX.growl();SFX.gong()}record()};
 const record=()=>{if(W.n>W.best){W.best=W.n;try{localStorage['antidot-horde']=W.best}catch(e){}}};

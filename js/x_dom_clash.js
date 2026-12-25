@@ -12,7 +12,7 @@ const DOME=`uniform vec3 col,n,p0;uniform float sgn,t,a;varying vec3 w,nr,lp;voi
  float rim=smoothstep(-1.1,0.,s),f=1.-abs(dot(normalize(nr),normalize(cameraPosition-w)));f*=f;
  float an=atan(lp.z,lp.x),g=max(step(.95,fract(lp.y*7.-t*.6+.04*sin(an*9.+t*5.))),step(.975,fract(an*3.8197+t*.05)));
  float al=(f*.13+g*.1*(1.-lp.y*.5)+rim*rim*.55+smoothstep(.06,0.,lp.y)*.3)*a;gl_FragColor=vec4(mix(col,vec3(1.),rim*rim*rim*.45),al);}`;
-const domeG=new THREE.SphereGeometry(1,40,14,0,Math.PI*2,0,Math.PI/2);
+const domeG=new THREE.SphereGeometry(1,28,10,0,Math.PI*2,0,Math.PI/2);
 const dome=sgn=>{const u=uni(0xffffff,sgn),m=new THREE.Mesh(domeG,shader(u,DOME));m.frustumCulled=false;m.renderOrder=3;m.visible=false;m.userData.noflash=true;scene.add(m);return{m,u}};
 const mine=dome(1),theirs=dome(-1);
 const crackTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.strokeStyle='#fff';x.lineCap='round';
@@ -42,8 +42,8 @@ function front(c){const s=st_,t=c.t,u=H/400;g.clearRect(0,0,W,H);
  g.globalCompositeOperation='lighter';
  // фронт: три ломаные и ветви трещин в чужую сторону
  if(slam>.9){for(const[col,w,a,dx]of[[s.a,9,.28,-7],[s.b,9,.28,7],['#ffffff',2,.85,0]]){g.beginPath();jag(xt+dx*u,0,xb+dx*u,H,9*u,14);stroke(col,w*u,a)}
-  for(let i=0,n=lite()?5:10;i<n;i++){const k=(i+rnd(.8,.1))/n,y=H*k,px=xt+(xb-xt)*k,dir=i%2?1:-1,len=W*rnd(.13,.03)*(1+Math.max(0,(dir>0?s.k-.5:.5-s.k))*2.4);g.beginPath();jag(px,y,px+dir*len,y+rnd(60,-60)*u,11*u,6);stroke(dir>0?s.a:s.b,3.2*u,.75);stroke('#ffffff',1*u,.6)}
-  if(!lite()&&sparks.length<50)for(let i=0;i<3;i++){const k=Math.random(),dir=Math.random()<.5?1:-1;sparks.push({x:xt+(xb-xt)*k,y:H*k,vx:dir*rnd(420,90)*u,vy:rnd(150,-260)*u,l:rnd(.45,.2),c:dir>0?s.a:s.b})}}
+  for(let i=0,n=lite()?3:5;i<n;i++){const k=(i+rnd(.8,.1))/n,y=H*k,px=xt+(xb-xt)*k,dir=i%2?1:-1,len=W*rnd(.13,.03)*(1+Math.max(0,(dir>0?s.k-.5:.5-s.k))*2.4);g.beginPath();jag(px,y,px+dir*len,y+rnd(60,-60)*u,11*u,6);stroke(dir>0?s.a:s.b,3.2*u,.75);stroke('#ffffff',1*u,.6)}
+  if(!lite()&&sparks.length<18)for(let i=0;i<2;i++){const k=Math.random(),dir=Math.random()<.5?1:-1;sparks.push({x:xt+(xb-xt)*k,y:H*k,vx:dir*rnd(420,90)*u,vy:rnd(150,-260)*u,l:rnd(.45,.2),c:dir>0?s.a:s.b})}}
  for(let i=sparks.length-1;i>=0;i--){const q=sparks[i];q.l-=1/30;if(q.l<=0){sparks.splice(i,1);continue}g.beginPath();g.moveTo(q.x,q.y);q.x+=q.vx/30;q.y+=q.vy/30;q.vy+=600*u/30;g.lineTo(q.x,q.y);stroke(q.c,2.5*u,Math.min(1,q.l*4))}
  g.globalCompositeOperation='source-over';
  // удар при столкновении и названия миров
@@ -85,7 +85,7 @@ const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);
   const k=clamp(c.p/100,0,1),grow=ease((c.t-.1)/.6),shake=1+Math.sin(clock*31)*.012;
   place(s.m,s.n,k,(5.5+5*k)*(.2+.8*grow)*shake,(5.5+5*(1-k))*(.2+.8*grow)/shake,grow,grow);
   floor.position.set(s.m.x,.09,s.m.z);fu.grow.value=ease((c.t-.45)/1.4)*1.15;fu.a.value=grow;
-  if((drawn-=d)<=0){drawn=1/32;size();front(c)}return}
+  if((drawn-=d)<=0){drawn=1/22;size();front(c)}return}
  // битва кончилась: определяем исход по тому, что выставила игра
  if(!end){const win=S.third>0?0:S.bossDom>0?-1:1;end=makeEnd(win);end.m=s.m.clone();end.n=s.n.clone()}
  finale(end,d);const t=end.t,o=ease(t/.8),f=1-ease((t-.35)/.9),w=end.win;

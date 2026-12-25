@@ -20,7 +20,7 @@ const WHO=[
  {id:'noshadow',n:'Человек без тени',c:0x60c8ff,
   ask:['Видишь? У меня её нет. Она ушла с ними.','Убей четверых — но только клинком. Выстрелишь — она не вернётся.'],
   start(q){q.n=0;q.t=90;if(!WPN[S.w].melee)setWeapon(meta.own.katana?'katana':'knife');send(q,pos.x,pos.z,4)},
-  tick(q,dt){if(q.shot)return false;q.t-=dt;if(q.foes.filter(e=>foes.includes(e)).length<2&&q.n<4)send(q,pos.x,pos.z,2);if(q.n>=4)return true;return q.t<=0?false:`Только клинком: ${q.n} из 4 · ${Math.ceil(q.t)} с`},
+  tick(q,dt){if(q.shot)return false;q.t-=dt;if(q.foes.filter(e=>foes.includes(e)||window.HELD?.has(e)).length<2&&q.n<4)send(q,pos.x,pos.z,2);if(q.n>=4)return true;return q.t<=0?false:`Только клинком: ${q.n} из 4 · ${Math.ceil(q.t)} с`},
   kill(q,e,o){if(o.melee)q.n++},rw:{soul:1,coins:80},end:'Вот она. Смотри, какая холодная…'},
  {id:'lantern',n:'Девочка с фонарём',c:0xffd060,
   ask:['Мой свет разбежался на три кусочка.','Принеси их, пока я помню, как они выглядят. Минута с половиной.'],

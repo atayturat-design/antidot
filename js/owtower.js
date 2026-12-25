@@ -120,7 +120,7 @@ function quests(dt,t){const od=OPENW.data();itemG.visible=false;
    if(Math.hypot(pos.x-x,pos.z-z)<1.3&&Math.abs(pos.y-s.lvl*FH)<.8){SFX.pick();burst(new V3(x,s.lvl*FH+1,z),20,0xffd040,4,.08);itemG.visible=false;say(s.got||'Нашлось. Вернитесь к жильцу',2400);OPENW.advance(q)}}
   else{if(t!==T_||t.lvl!==s.lvl||Math.abs(t.hy-s.lvl*FH)>.1){if(foesOf?.q===q.id&&t!==T_){for(const e of foesOf.list)if(foes.includes(e)){foes.splice(foes.indexOf(e),1);scene.remove(e.m.g)}foesOf=null}continue}
    if(foesOf?.q!==q.id){foesOf={q:q.id,list:[]};for(let i=0;i<s.n;i++){const[x,z]=W(T_,(i-(s.n-1)/2)*.9,-1.2);const e=spawn(i===2?'runner':'zombie',[x,z]);e.cd=1.2;e.bite=1.1+i*.3;foesOf.list.push(e)}SFX.growl();say(`Этаж занят: ${s.n} заражённых`,1800)}
-   else if(foesOf.list.every(e=>!foes.includes(e))){foesOf=null;say(s.got||'Этаж чист',2000);OPENW.advance(q)}}}}
+   else if(foesOf.list.every(e=>!foes.includes(e)&&!window.HELD?.has(e))){foesOf=null;say(s.got||'Этаж чист',2000);OPENW.advance(q)}}}}
 
 // ---------- ход ----------
 const inT=(t,p,m=0)=>{const[u,v]=Lc(t,p);return Math.abs(u)<t.HW-m&&Math.abs(v)<t.HD-m};

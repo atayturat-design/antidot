@@ -87,7 +87,7 @@ function stepTick(dt){const s=cur();if(!s)return;let t=s.txt;const d=s.p?Math.hy
  if(s.t==='hold'){if(d<s.r)S.left-=dt;else t='Вернись к отметке';t+=` — ${Math.ceil(S.left)} с`;if(S.left<=0){for(const e of[...foes])if(e.m.g.position.distanceTo(pos)<14)damage(e,60);return nextStep()}}
  if(s.t==='get'){for(const i of[...items]){i.g.rotation.y+=dt*1.6;if(Math.hypot(i.x-pos.x,i.z-pos.z)<1.5){scene.remove(i.g);items.splice(items.indexOf(i),1);S.got++;S.gone.push(i.id);SFX.pick();burst(new V3(i.x,1,i.z),12,0xffe0a0,3,.06)}}if(s.items.length>1)t+=` — ${S.got} из ${s.items.length}`;if(!items.length)return nextStep()}
  if(s.t==='cores'){const n=foes.filter(e=>e.k.fixed).length;t+=` — ${s.items.length-n} из ${s.items.length}`;if(!n)return nextStep()}
- if(s.t==='kill'&&!foes.some(e=>e.kind===s.kind)){S.wait=(S.wait||0)+dt;if(S.wait>1.6){S.wait=0;return nextStep()}}
+ if(s.t==='kill'&&!foes.some(e=>e.kind===s.kind)&&![...window.HELD||[]].some(e=>e.kind===s.kind)){S.wait=(S.wait||0)+dt;if(S.wait>1.6){S.wait=0;return nextStep()}}
  if(s.t==='endless')survivalTick(dt);else txt('task',t);
  S.spawnT-=dt;const n=foes.filter(e=>!e.k.fixed&&!e.k.big).length;if(S.spawnT<=0&&n<(s.foe.max&&Math.min(8,Math.max(2,Math.round(s.foe.max*(S.surv?.6:.8)))))){spawn(pickKind(s.foe.k));S.spawnT=s.foe.rate*1.4}}
 function loadLevel(i){S.surv=false;clearAll();clearBlood();const c=CH[i];S.ch=i;LEVELS[c.level]();NAV.build();applyTheme(c.th);rain.visible=c.level==='city'}
