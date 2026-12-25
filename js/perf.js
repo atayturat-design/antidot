@@ -1,10 +1,12 @@
-// Графика: «красивая» по умолчанию и уборка форм, которых уже нет на сцене.
+// Графика: «средняя» по умолчанию и уборка форм, которых уже нет на сцене.
 (()=>{
-const fast=()=>store.gfx==='fast',mid=()=>store.gfx==='mid';
-const NEXT={high:'mid',mid:'fast',fast:'high'},NAME={high:'красивая',mid:'средняя',fast:'быстрая'};
+// «красивой» графики больше нет: только средняя (по умолчанию) и быстрая; чёткость средней — прежняя полная
+if(store.gfx!=='fast')store.gfx='mid';
+const fast=()=>store.gfx==='fast',mid=()=>!fast();
+const NEXT={mid:'fast',fast:'mid'},NAME={mid:'средняя',fast:'быстрая'};
 const lights=scene.children.filter(o=>o.isPointLight),ash=scene.getObjectByName('ash');
-function apply(){document.body.classList.toggle('lite',fast());document.body.classList.toggle('mid',mid());for(const l of lights)l.visible=!fast();if(ash)ash.visible=!fast();resize();$('o-gfx').textContent='Графика: '+(NAME[store.gfx]||NAME.high)}
-const resizePrev=resize;resize=function(){resizePrev();renderer.setPixelRatio(Math.min(devicePixelRatio||1,fast()?1.15:mid()?1.35:1.6)*quality);renderer.setSize(innerWidth,innerHeight,false)};
+function apply(){document.body.classList.toggle('lite',fast());document.body.classList.toggle('mid',mid());for(const l of lights)l.visible=!fast();if(ash)ash.visible=!fast();resize();$('o-gfx').textContent='Графика: '+NAME[store.gfx]}
+const resizePrev=resize;resize=function(){resizePrev();renderer.setPixelRatio(Math.min(devicePixelRatio||1,fast()?1.15:1.6)*quality);renderer.setSize(innerWidth,innerHeight,false)};
 addEventListener('resize',()=>resize());
 $('o-gfx').onclick=()=>{store.gfx=NEXT[store.gfx]||'mid';quality=1;save();apply()};
 apply();

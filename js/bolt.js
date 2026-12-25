@@ -39,7 +39,7 @@ const flashBase=blackFlash;blackFlash=function(p){flashBase(p);const c=p.c.clone
  shock(a.set(c.x,B.y+.07,c.z),0xff1028,9,.55,true);shock(a.set(c.x,B.y+.08,c.z),0x000000,7,.7,true)};
 function tick(rd){if(!B)return;B.t+=rd;if(B.t>1.55){stop();return}
  camera.updateMatrixWorld();CAM_.setFromMatrixPosition(camera.matrixWorld);
- const step=Math.floor(B.t/(store.gfx==='high'?.06:.1));if(step!==B.step){B.step=step;build();if(step&&step%3===0&&B.t<1){SFX.zap();S.shake=Math.max(S.shake,.3);buzz(25)}}
+ const step=Math.floor(B.t/.1);if(step!==B.step){B.step=step;build();if(step&&step%3===0&&B.t<1){SFX.zap();S.shake=Math.max(S.shake,.3);buzz(25)}}
  light.position.set(B.c.x,B.c.y+.6,B.c.z);light.intensity=clamp((1.4-B.t)*2,0,1.3)*rnd(1,.5)}
 const tickBase=fxTick;fxTick=function(dt){const rd=Math.min(.05,S.stop>0?dt*20:dt);tickBase(dt);tick(rd)};
 const clearBase=resetCombat;resetCombat=function(){clearBase();stop()};

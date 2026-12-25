@@ -28,7 +28,7 @@ const WILD=[[(x,z)=>bush(x,z,rr(.8,1.4)),38,.9,'bush'],[(x,z)=>tuft(x,z,'leaf'),
 const TOWN=[[rubble,16,1,'rubble'],[bags,8,1,'bags'],[cones_,7,1.4,'cones'],[tires,7,.8,'tires'],[sheet,6,1,'sheet'],[dumpster,5,1.6,'dumpster'],[puddle,18,.8],[(x,z)=>tuft(x,z,'wood'),28,.3,'tuft'],[dead,3,1,'dead'],[post,6,.6,'post'],[(x,z)=>bush(x,z,.7),9,.7,'bush']];
 window.OWDETAIL=(d,avoid)=>{seed=911+Math.round((d.x0+200)*31+(d.z0+200)*7);const list=NATURE.test(d.id)?WILD:TOWN;
  const ok=(x,z,rad)=>Math.abs(Math.abs(x)-24)>4.2+rad&&Math.abs(Math.abs(z)-27)>4.2+rad&&free(x,z,rad+.5)&&!avoid.some(([a,b,q])=>Math.hypot(x-a,z-b)<q+rad);
- const k0=store.gfx==='fast'?.35:store.gfx==='mid'?.65:1;
+ const k0=store.gfx==='fast'?.35:.65;
  let n=0;for(const[make,count0,rad,name]of list){const own=name&&window.MAPS?.junk;const count=Math.round(count0*k0);for(let i=0,k=0;i<count*6&&k<count;i++){const x=rr(d.x0+1.5,d.x1-1.5),z=rr(d.z0+1.5,d.z1-1.5);if(!ok(x,z,rad))continue;const had=SOL.length;mute=!!own;make(x,z);mute=false;if(own)MAPS.junk(name,x,z,SOL.slice(had));k++;n++}}return n};
 
 // ================= СБРОС С НЕБА =================
@@ -59,7 +59,7 @@ const clearPrev=resetCombat;resetCombat=function(){clearPrev();if(D_.on)end()};
 window.OWDROP={launch,state:D_,drop};
 
 // ================= ВЕРСИЯ И ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ =================
-const VER='25.05-00';window.VER=VER;
+const VER='25.06-00';window.VER=VER;
 const tag=document.createElement('div');tag.id='ver';tag.textContent='версия '+VER;tag.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 3px);transform:translateX(-50%);z-index:41;pointer-events:none;font:700 11px Rubik,sans-serif;color:#8fa0b0;display:none';document.body.appendChild(tag);
 setInterval(()=>tag.style.display=S.mode==='menu'||S.mode==='pause'?'block':'none',300);
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let had=false;

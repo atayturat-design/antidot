@@ -29,17 +29,18 @@ function build(list){const src=list[0].material,first=list[0].geometry,names=Obj
  return{mesh,parts}}
 function free(B){for(const b of B.list){b.mesh.geometry.dispose();b.mesh.skeleton.boneTexture?.dispose();for(const p of b.parts)p.o.userData.batched=false}B.list=[]}
 function scan(root,B){const groups=new Map;let sig='';
- root.traverse(o=>{if(!ok(o))return;const k=look(o.material)+Object.keys(o.geometry.attributes).filter(n=>n!=='color').join();let g=groups.get(k);if(!g)groups.set(k,g=[]);g.push(o)});
+ const take=o=>{if(!ok(o))return;const k=look(o.material)+Object.keys(o.geometry.attributes).filter(n=>n!=='color').join();let g=groups.get(k);if(!g)groups.set(k,g=[]);g.push(o)};
+ if(root===scene){for(const o of root.children)if(!o.children.length)take(o)}else root.traverse(take);
  for(const[k,g]of groups)if(g.length>2){sig+=k;for(const o of g)sig+=o.id+':'+o.geometry.id+':'+o.material.id+':'+o.material.color.getHex()+','}
  if(sig===B.sig)return;free(B);B.sig=sig;root.updateMatrixWorld(true);
  let r=0;const c=new V3().setFromMatrixPosition(root.matrixWorld);
  for(const g of groups.values())if(g.length>2){for(let i=0;i<g.length;i+=900){B.list.push(build(g.slice(i,i+900)))}for(const o of g)r=Math.max(r,a.setFromMatrixPosition(o.matrixWorld).distanceTo(c))}
- B.r=r*1.3+2.5}
+ B.r=root===scene?1e4:r*1.3+2.5}
 let frame=0;
 function prepare(s,c){frame++;
- for(const[root,B]of batches)if(root.parent!==s){free(B);batches.delete(root)}
+ for(const[root,B]of batches)if(root!==s&&root.parent!==s){free(B);batches.delete(root)}
  frustum.setFromProjectionMatrix(pv.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
- for(const root of s.children){if(root===box||(root===levelG&&S.open)||(S.fin&&(root===hero.g||root===S.fin.e.m.g))||!root.visible||!root.children.length)continue;
+ for(const root of[s,...s.children]){if(root===box||(root===levelG&&S.open)||(S.fin&&(root===s||root===hero.g||root===S.fin.e.m.g))||!root.visible||!root.children.length)continue;
   let B=batches.get(root);if(!B){batches.set(root,B={list:[],sig:'',next:0,r:3})}
   if(frame>=B.next){B.next=frame+30+(root.id%17);scan(root,B)}
   if(!B.list.length)continue;
@@ -52,8 +53,10 @@ function prepare(s,c){frame++;
     if(mine){hid.push(o,o.layers.mask);o.layers.mask=0;if(on)any=true}}
    if(any&&seen)box.add(b.mesh)}}}
 renderer.render=(s,c)=>{if(s!==scene||c!==camera||window.NO_BATCH)return draw(s,c);
+ const d=S.dom2,off=[];
+ if(d&&d.t>.6&&DOMAIN.LIST[d.k]&&!DOMAIN.LIST[d.k].open&&!S.fin)for(const o of[levelG,...s.children.filter(o=>/^w2/.test(o.name))])if(o.visible){o.visible=false;off.push(o)}
  s.updateMatrixWorld();prepare(s,c);s.add(box);
- try{draw(s,c)}finally{for(let i=0;i<hid.length;i+=2)hid[i].layers.mask=hid[i+1];hid.length=0;s.remove(box);for(let i=box.children.length;i--;)box.remove(box.children[i])}};
+ try{draw(s,c)}finally{for(const o of off)o.visible=true;for(let i=0;i<hid.length;i+=2)hid[i].layers.mask=hid[i+1];hid.length=0;s.remove(box);for(let i=box.children.length;i--;)box.remove(box.children[i])}};
 window.BATCH={batches};
 // совсем тяжело (эффекты уже выключены, а кадров всё мало): крови и искр вдвое меньше
 const burstPrev=burst;burst=function(p,n,...rest){return burstPrev(p,window.GFX3?.low?Math.ceil(n/2):n,...rest)};

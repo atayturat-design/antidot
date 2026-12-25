@@ -12,6 +12,19 @@ CH.forEach((c,i)=>steps.push([`Карта ${i+1} из ${CH.length}`,()=>{loadLev
 steps.push(['Город',()=>{window.OPENW?.warm?.();window.WARM?.();bake()}]);
 const kinds=Object.keys(KIND);
 for(let i=0;i<kinds.length;i+=4)steps.push(['Заражённые и боссы',()=>{const g=new THREE.Group();for(const k of kinds.slice(i,i+4)){try{const m=KIND[k].make();if(m?.g)g.add(m.g)}catch(e){}}scene.add(g);try{bake()}finally{scene.remove(g)}}]);
+// территории (свои и боссов) раскрываются один раз под заставкой: шейдеры и фактуры готовятся сейчас, а не в бою.
+// Ничего не сохраняется и не пишется на экран.
+function quiet(fn){const keep=[say,chat],mode=S.mode,m=JSON.stringify(meta),{meta:_,...rest}=store,st=JSON.stringify(rest),disk=localStorage.antidot;say=()=>{};chat=()=>{};
+ try{S.mode='play';fn()}catch(e){console.error('preload territory',e)}finally{
+  try{window.DOMAIN?.stop(true);if(S.domain>0){S.domain=0;endDomain(true)}S.bossDom=0;clearAll()}catch(e){console.error(e)}
+  S.mode=mode;[say,chat]=keep;
+  // всё, что успело записаться, возвращаем как было
+  const{meta:__,...now}=store;if(JSON.stringify(now)!==st){for(const k in now)delete store[k];Object.assign(store,JSON.parse(st))}
+  if(JSON.stringify(meta)!==m){for(const k in meta)delete meta[k];Object.assign(meta,JSON.parse(m))}store.meta=meta;
+  if(disk===undefined)localStorage.removeItem('antidot');else localStorage.antidot=disk}}
+function frames(k){for(let i=0;i<k;i++){S.inv=1e9;update(.25);fxTick(.25);if(i%3===2)bake()}bake()}
+for(const k of Object.keys(window.DOMAIN?.LIST||{}))steps.push(['Территории',()=>quiet(()=>{S.kind=k;openDomain();frames(6)})]);
+for(const k of Object.keys(window.BOSS||(typeof BOSS!=='undefined'?BOSS:{})))if(KIND[k])steps.push(['Территории боссов',()=>quiet(()=>{const e=spawn(k,[pos.x,pos.z-6]);bossDomain(e);frames(12)})]);
 let n=0;const done=()=>{try{menuScene()}catch(e){console.error(e)}window.PRELOADED=String(store.gfx);bootDone()};
 // между шагами даём экрану нарисовать полосу
 const next=()=>{if(n>=steps.length||window.PRELOAD_STOP)return done();const[name,fn]=steps[n];bootProgress(n/steps.length,`${name}… ${Math.round(n/steps.length*100)}%`);

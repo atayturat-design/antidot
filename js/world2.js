@@ -3,7 +3,7 @@
 (()=>{
 const TAU=Math.PI*2,HP=Math.PI/2;
 let R_=1;const seed_=s=>R_=(s*9973)%2147483647||1,r=()=>(R_=R_*16807%2147483647)/2147483647,rr=(a,b)=>a+r()*(b-a),pick=a=>a[r()*a.length|0];
-const lite=()=>store.gfx!=='high';
+const lite=()=>true;
 
 // ---- что где ----
 const CFG={

@@ -59,7 +59,7 @@ const draw=renderer.render.bind(renderer);
 const pass=(m,to)=>{quad.material=m;renderer.setRenderTarget(to);draw(qs,qc)};
 const smear=(src,tmp,w,h_)=>{blur.uniforms.t.value=src.texture;blur.uniforms.d.value.set(1/w,0);pass(blur,tmp);blur.uniforms.t.value=tmp.texture;blur.uniforms.d.value.set(0,1/h_);pass(blur,src)};
 renderer.render=function(s,cam_){
- if(s!==scene||cam_!==camera||lite()||GFX3.tired||renderer.getRenderTarget())return draw(s,cam_);
+ if(s!==scene||cam_!==camera||lite()||GFX3.tired||S.dom2||S.domain>0||S.bossDom>0||renderer.getRenderTarget())return draw(s,cam_);
  fit();renderer.setRenderTarget(rt);draw(s,cam_);
  const glow=!document.body.classList.contains('mid');comp.uniforms.bl.value=glow?1:0;
  // свечение пересчитывается через кадр: глазу не видно, а видеокарте вдвое меньше проходов
