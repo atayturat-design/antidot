@@ -2,16 +2,18 @@
 // Тогда первый заход на карту не замирает.
 (()=>{
 const boot=document.getElementById('boot');if(!boot||!window.bootDone){window.bootDone?.();return}
-const texSeen=new Set();
+const texSeen=new Set(),baked=new Set();
+// прошлая загрузка не дошла до конца (телефону не хватило памяти) — в этот раз грузим только самое нужное
+let light=false;try{light=localStorage.antidot_boot==='1';localStorage.antidot_boot='1'}catch(e){}
 // компилируем шейдеры и отдаём видеокарте всё, что сейчас на сцене, даже вне кадра
-function bake(){const undo=[];scene.traverse(o=>{if(o.isLight)return;if(o.isMesh||o.isPoints||o.isLine){undo.push([o,o.frustumCulled]);o.frustumCulled=false
+function bake(){const undo=[];scene.traverse(o=>{if(o.isLight)return;if(o.isMesh||o.isPoints||o.isLine){if(o.geometry)baked.add(o.geometry);undo.push([o,o.frustumCulled]);o.frustumCulled=false
   for(const m of[].concat(o.material)){const t=m.map;if(t&&!texSeen.has(t)&&t.image){texSeen.add(t);renderer.initTexture(t)}}}});
  try{renderer.compile(scene,camera);renderer.render(scene,camera)}finally{for(const[o,v]of undo)o.frustumCulled=v}}
 const steps=[];
-CH.forEach((c,i)=>steps.push([`Карта ${i+1} из ${CH.length}`,()=>{loadLevel(i);window.WARM?.();bake()}]));
-steps.push(['Город',()=>{window.OPENW?.warm?.();window.WARM?.();bake()}]);
+if(!light)CH.forEach((c,i)=>steps.push([`Карта ${i+1} из ${CH.length}`,()=>{loadLevel(i);window.WARM?.();bake()}]));
+if(!light)steps.push(['Город',()=>{window.OPENW?.warm?.();window.WARM?.();bake()}]);
 const kinds=Object.keys(KIND);
-for(let i=0;i<kinds.length;i+=4)steps.push(['Заражённые и боссы',()=>{const g=new THREE.Group();for(const k of kinds.slice(i,i+4)){try{const m=KIND[k].make();if(m?.g)g.add(m.g)}catch(e){}}scene.add(g);try{bake()}finally{scene.remove(g)}}]);
+for(let i=0;!light&&i<kinds.length;i+=4)steps.push(['Заражённые и боссы',()=>{const g=new THREE.Group();for(const k of kinds.slice(i,i+4)){try{const m=KIND[k].make();if(m?.g)g.add(m.g)}catch(e){}}scene.add(g);try{bake()}finally{scene.remove(g)}}]);
 // территории (свои и боссов) раскрываются один раз под заставкой: шейдеры и фактуры готовятся сейчас, а не в бою.
 // Ничего не сохраняется и не пишется на экран.
 function quiet(fn){const keep=[say,chat],mode=S.mode,m=JSON.stringify(meta),{meta:_,...rest}=store,st=JSON.stringify(rest),disk=localStorage.antidot;say=()=>{};chat=()=>{};
@@ -23,11 +25,14 @@ function quiet(fn){const keep=[say,chat],mode=S.mode,m=JSON.stringify(meta),{met
   if(JSON.stringify(meta)!==m){for(const k in meta)delete meta[k];Object.assign(meta,JSON.parse(m))}store.meta=meta;
   if(disk===undefined)localStorage.removeItem('antidot');else localStorage.antidot=disk}}
 function frames(k){for(let i=0;i<k;i++){S.inv=1e9;update(.25);fxTick(.25);if(i%3===2)bake()}bake()}
-for(const k of Object.keys(window.DOMAIN?.LIST||{}))steps.push(['Территории',()=>quiet(()=>{S.kind=k;openDomain();frames(6)})]);
-for(const k of Object.keys(window.BOSS||(typeof BOSS!=='undefined'?BOSS:{})))if(KIND[k])steps.push(['Территории боссов',()=>quiet(()=>{const e=spawn(k,[pos.x,pos.z-6]);bossDomain(e);frames(12)})]);
-let n=0;const done=()=>{try{menuScene()}catch(e){console.error(e)}window.PRELOADED=String(store.gfx);bootDone()};
+if(!light)for(const k of Object.keys(window.DOMAIN?.LIST||{}))steps.push(['Территории',()=>quiet(()=>{S.kind=k;openDomain();frames(6)})]);
+if(!light)for(const k of Object.keys(window.BOSS||(typeof BOSS!=='undefined'?BOSS:{})))if(KIND[k])steps.push(['Территории боссов',()=>quiet(()=>{const e=spawn(k,[pos.x,pos.z-6]);bossDomain(e);frames(12)})]);
+let n=0;// шейдеры и фактуры остаются готовыми, а формы того, чего нет на экране, из памяти видеокарты убираем: загрузятся за миг
+const trim=()=>{const live=new Set;scene.traverse(o=>{if(o.geometry)live.add(o.geometry)});const used=new Set;for(const g of live)for(const k in g.attributes)used.add(g.attributes[k]);
+ for(const g of baked)if(!live.has(g)&&!Object.values(g.attributes).some(a=>used.has(a)))g.dispose();baked.clear()};
+const done=()=>{try{menuScene()}catch(e){console.error(e)}try{trim()}catch(e){console.error(e)}window.PRELOADED=String(store.gfx);try{delete localStorage.antidot_boot}catch(e){}bootDone()};
 // между шагами даём экрану нарисовать полосу
 const next=()=>{if(n>=steps.length||window.PRELOAD_STOP)return done();const[name,fn]=steps[n];bootProgress(n/steps.length,`${name}… ${Math.round(n/steps.length*100)}%`);
- requestAnimationFrame(()=>setTimeout(()=>{try{fn()}catch(e){console.error('preload',name,e)}n++;next()},0))};
+ requestAnimationFrame(()=>setTimeout(()=>{try{fn();if(n%4===3)trim()}catch(e){console.error('preload',name,e)}n++;next()},0))};
 if(document.readyState==='complete')next();else addEventListener('load',next);
 })();

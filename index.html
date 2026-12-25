@@ -48,7 +48,7 @@ let loaded=0,shown=0,warm=0;
 window.bootProgress=(k,t)=>{const b=e.querySelector('.bar b');b.style.animation='none';b.style.transform='scaleX('+Math.max(.04,k)+')';go.textContent=t};
 window.bootDone=()=>{warm=1;const b=e.querySelector('.bar b');b.style.animation='none';b.style.transform='none';ready()};
 // если что-то пойдёт не так, заставка всё равно пустит в игру
-setTimeout(()=>{window.PRELOAD_STOP=1},40000);setTimeout(()=>window.bootDone(),50000);
+setTimeout(()=>{window.PRELOAD_STOP=1},90000);setTimeout(()=>window.bootDone(),100000);
 const ready=()=>{if(loaded&&shown&&warm){e.classList.add('ready');go.textContent='Нажмите, чтобы начать'}};
 addEventListener('load',()=>{loaded=1;ready()});setTimeout(()=>{shown=1;ready()},2200);
 e.addEventListener('click',()=>{if(!e.classList.contains('ready'))return;clearInterval(t);e.classList.add('out');setTimeout(()=>e.remove(),650)});})()</script>
