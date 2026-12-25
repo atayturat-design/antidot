@@ -600,7 +600,7 @@ const SH=[// сдвиг [вбок, вниз] каждого перекрёстк
  [[10,-10],[-6,12],[9,2],[-12,14],[5,6],[-14,-6]]];
 function shift(x,z,n){let i=0,j=0;while(i<4&&x>GX[i+1])i++;while(j<4&&z>GZ[j+1])j++;
  const a=clamp((x-GX[i])/(GX[i+1]-GX[i]),0,1),b=clamp((z-GZ[j])/(GZ[j+1]-GZ[j]),0,1);
- return lerp(lerp(SH[j][i][n],SH[j][i+1][n],a),lerp(SH[j+1][i][n],SH[j+1][i+1][n],a),b)}
+ return 1.08*lerp(lerp(SH[j][i][n],SH[j][i+1][n],a),lerp(SH[j+1][i][n],SH[j+1][i+1][n],a),b)}
 const wx=(x,z)=>x+shift(x,z,0)+5*Math.sin(z/17+1)*Math.cos(x/61)+1.8*Math.sin(z/8.5+x/23),wz=(x,z)=>z+shift(x,z,1)+5*Math.sin(x/19)*Math.cos(z/53)+1.8*Math.sin(x/9+z/29);
 const unwarp=(u,v)=>{let x=u,z=v;for(let i=0;i<40;i++){const a=u-wx(x,z),b=v-wz(x,z);x+=a*.7;z+=b*.7}return[x,z]};
 const MX=()=>-BOUNDS.x-PAD,MZ=()=>BOUNDS.z0-PAD;
@@ -620,8 +620,9 @@ function drawStatic(){const X_=BOUNDS.x,z0=BOUNDS.z0,z1=BOUNDS.z1,c=document.cre
   return{cu,cv,path(){x.beginPath();const m=i=>[(p[i%14][0]+p[(i+1)%14][0])/2,(p[i%14][1]+p[(i+1)%14][1])/2];x.moveTo(...m(13));for(let i=0;i<14;i++)x.quadraticCurveTo(...p[i],...m(i));x.closePath()}}});
  for(const n of isles){land(n.path,'#3a4a2c');for(let i=0;i<9;i++){x.fillStyle=R()<.5?'#2f5a34':'#5f9a52';x.beginPath();x.arc(n.cu+(R()-.5)*22,n.cv+(R()-.5)*18,2.5+R()*3,0,TAU);x.fill()}}
  // районы — пятна с мягкими краями
- for(const d of D){const open=unlocked(d);line(ring(d.x0+1,d.x1-1,d.z0+1,d.z1-1),true);x.fillStyle=open?d.col:'#2c1a1c';x.strokeStyle=x.fillStyle;x.lineWidth=16;x.stroke();x.fill();
+ for(const d of D){const open=unlocked(d);line(ring(d.x0+1,d.x1-1,d.z0+1,d.z1-1),true);x.fillStyle=d.col;x.strokeStyle=x.fillStyle;x.lineWidth=16;x.stroke();x.fill();
   for(let i=0;i<26;i++){const[u,v]=toMap(d.x0+4+R()*(d.x1-d.x0-8),d.z0+4+R()*(d.z1-d.z0-8)),r=3+R()*9;x.fillStyle=R()<.5?'#00000026':'#ffffff10';x.beginPath();for(let k=0;k<7;k++){const a=k/7*TAU,l=r*(.6+R()*.7);x[k?'lineTo':'moveTo'](u+Math.cos(a)*l,v+Math.sin(a)*l)}x.fill()}}
+ window.MAPART?.(x,D,unlocked,toMap,(d,m)=>line(ring(d.x0+m,d.x1-m,d.z0+m,d.z1-m),true));
  // улицы
  const roads=[...[-77,-24,24,77].map(v=>seg([v,z0-2],[v,z1+2])),...[-85,-27,27,85].map(v=>seg([-X_-2,v],[X_+2,v]))];
  for(const[col,w,dash]of[['#0c0b0a',27],['#4a4438',20],['#b8a878',2,[9,11]]]){x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);for(const r of roads){line(r);x.stroke()}}x.setLineDash([]);
@@ -630,7 +631,7 @@ function drawStatic(){const X_=BOUNDS.x,z0=BOUNDS.z0,z1=BOUNDS.z1,c=document.cre
   if(o.hx&&hx>.9&&hz>.9){line(ring(o.x-hx+.8,o.x+hx-.8,o.z-hz+.8,o.z+hz-.8),true);x.fillStyle=x.strokeStyle='#d8cfc4';x.lineWidth=4.5;x.stroke();x.fill();x.fillStyle='#00000038';line(ring(o.x-hx*.45,o.x+hx*.45,o.z-hz*.45,o.z+hz*.45),true);x.fill()}
   else if(o.hx){line(ring(o.x-hx,o.x+hx,o.z-hz,o.z+hz),true);x.fillStyle=x.strokeStyle='#a89c8a';x.lineWidth=1.5;x.stroke();x.fill()}
   else{const[u,v]=toMap(o.x,o.z),r=clamp(Math.max(hx,hz)*MS*1.15,1.8,9);x.fillStyle=o.top>3?'#4f7a48':'#8a8478';x.beginPath();x.arc(u,v,r,0,TAU);x.fill()}}
- x.globalAlpha=1;window.MAPART?.(x,D,unlocked,toMap,(d,m)=>line(ring(d.x0+m,d.x1-m,d.z0+m,d.z1-m),true));
+ x.globalAlpha=1;
  x.strokeStyle='#8affb077';x.lineWidth=2.5;const[u,v]=toMap(...HUB);x.beginPath();x.arc(u,v,SAFE*MS,0,TAU);x.stroke();
  mapImg=c}
 function goalTarget(){const o=data();if(o.way)return{p:o.way,way:1};
