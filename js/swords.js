@@ -26,14 +26,6 @@ const pct=(e,small,big)=>e.k.big?big:e.max*small;
 // ================= ПРИЁМЫ БОССОВ: украденные и из «меча хозяина» =================
 const BNAME={alpha:'Вожак стаи',butcher:'Мясник',driver:'Машинист',chief:'Главврач',boss:'Страж',zarubin:'Зарубин',lynx:'Рысь',kai:'Кай',inga:'Инга',gromov:'Громов',mark:'Марк',sablin:'Саблин'};
 const bossColor=k=>{const v=window.BOSS?.[k]||(typeof BOSS!=='undefined'?BOSS[k]:null);return v?parseInt(v.c.slice(1),16):0xffd24a};
-const bossType=k=>(typeof BOSS!=='undefined'&&BOSS[k]?.hz?.[0])||({brute:'ring',spitter:'circle',runner:'lane'})[k]||'circle';
-function technique(k,power=1){const c=bossColor(k),type=bossType(k),dmg=e=>pct(e,.55,150*power);SFX.cast();S.shake=Math.max(S.shake,.6);
- if(type==='ring'){let r=1;const got=new Set,m=new THREE.Mesh(new THREE.RingGeometry(.9,1,48).rotateX(-Math.PI/2),clear(c,.95));m.position.set(pos.x,.3,pos.z);
-  add(m,.7,(q,t,dt)=>{r+=dt*19;m.scale.setScalar(r);m.material.opacity=1-t;for(const e of live(r,m.position))if(!got.has(e)){got.add(e);e.stun=Math.max(e.stun||0,e.k.big?.4:1.2);hit(e,dmg(e),{color:c})}},()=>{m.geometry.dispose();m.material.dispose()})}
- else if(type==='lane'){const f=fwd(),from=pos.clone(),got=new Set,g=new THREE.Group();for(const s of[-.8,0,.8]){const q=new THREE.Mesh(planeG,clear(c,.8,{blending:THREE.AdditiveBlending}));q.scale.set(.5,2.4,1);q.position.x=s;g.add(q)}g.position.copy(from).setY(1.2);g.rotation.y=S.yaw;
-  add(g,.75,(q,t)=>{g.position.set(from.x+f.x*t*24,1.2,from.z+f.z*t*24);for(const e of live(2.6,g.position))if(!got.has(e)){got.add(e);e.stun=1;hit(e,dmg(e),{color:c})}})}
- else{const list=live(20).slice(0,6),got=new Set;for(let i=0;i<Math.max(3,list.length);i++){const e=list[i],p=e?e.m.g.position:new V3(pos.x+rnd(7,-7),0,pos.z+rnd(7,-7)),m=new THREE.Mesh(new THREE.ConeGeometry(.26,1.9,5),basic(c));m.rotation.x=Math.PI;m.position.set(p.x,11+i,p.z);
-   let done=false;add(m,.9,(q,t)=>{if(e&&foes.includes(e)){m.position.x=p.x;m.position.z=p.z}m.position.y=Math.max(1,11+i-q.t*q.t*55);if(!done&&m.position.y<=1){done=true;shock(a.set(m.position.x,.12,m.position.z),c,3,.35,true);burst(a.set(m.position.x,.4,m.position.z),12,c,5,.1);SFX.slam();for(const o of live(1.9,m.position))if(!got.has(o)){got.add(o);hit(o,dmg(o),{color:c})}}},()=>{m.geometry.dispose();m.material.dispose()})}}}
 
 // ================= ТЕХНИКИ МЕЧЕЙ =================
 const TECH={
@@ -73,11 +65,12 @@ Object.assign(TECH,{
  moon:{n:'Лунный серп',u:3,col:0xc8b0ff,d:'три летящих серпа режут насквозь',use(){const base=S.yaw;for(const[off,delay]of[[0,0],[-.32,.16],[.32,.32]])later(delay+.01,()=>{const an=base+off,fx_=Math.sin(an),fz=Math.cos(an),g=new THREE.Group(),mats=[[1.5,2.6,0xc8b0ff,.55],[2.3,2.55,0xffffff,.95],[2.55,3,0x7040ff,.4]].map(([r0,r1,c,o])=>{const m=clear(c,o,{blending:THREE.AdditiveBlending});g.add(new THREE.Mesh(new THREE.RingGeometry(r0,r1,32,1,-Math.PI/2-1.15,2.3).rotateX(Math.PI/2),m));return m}),from=pos.clone(),got=new Set;g.position.copy(from).setY(1.2);g.rotation.set(0,an,off*1.4,'YXZ');SFX.slash();S.shake=Math.max(S.shake,.35);
    add(g,.85,(q,k)=>{const dist_=1+k*24;g.position.set(from.x+fx_*(dist_-2.4),1.2,from.z+fz*(dist_-2.4));g.scale.setScalar(.7+k*.6);mats.forEach(m=>m.opacity*=k>.7?.86:1);if(Math.random()<.7)burst(a.set(g.position.x+fx_*2.4,rnd(1.8,.3),g.position.z+fz*2.4),2,0xc8b0ff,2,.07);
      a.set(from.x+fx_*dist_,0,from.z+fz*dist_);for(const e of live(2.4,a))if(!got.has(e)){got.add(e);e.stun=Math.max(e.stun||0,e.k.big?.2:.8);hit(e,pct(e,.45,50),{color:0xc8b0ff})}},()=>{for(const c of g.children)c.geometry.dispose();for(const m of mats)m.dispose()})})}}});
-const master=k=>({n:'Меч хозяина: '+(BNAME[k]||k),u:2,col:bossColor(k),boss:k,d:'приём побеждённого босса',use(){technique(k)}});
+const master=k=>({n:'Меч хозяина: '+(BNAME[k]||k),u:2,col:bossColor(k),boss:k,d:'приём побеждённого босса',use(){window.STEAL.use(k)}});
 
 // теневые бойцы
 const shades=[],shadeM=clear(0x2a0c58,.85,{side:THREE.FrontSide});
 function shadow(p){if(shades.length>=3)return;const h=makeHero(),kill=[];h.g.traverse(o=>{if(o.isSprite||o.userData.noflash)kill.push(o);else if(o.isMesh)o.material=shadeM});for(const o of kill)o.parent?.remove(o);h.fl.visible=false;h.g.position.copy(p);h.g.position.y=0;scene.add(h.g);shades.push({h,t:9,cd:.6});shock(a.set(p.x,.1,p.z),0x9a6aff,2.4,.5,true)}
+window.SHADOW=shadow;
 function shadeTick(dt){for(const q of[...shades]){q.t-=dt;q.cd-=dt;const p=q.h.g.position,e=live(14,p)[0];let sp=0;if(e){const x=e.m.g.position.x-p.x,z=e.m.g.position.z-p.z,d=Math.hypot(x,z)||1;q.h.g.rotation.y=Math.atan2(x,z);if(d>1.4){sp=5.5;p.x+=x/d*sp*dt;p.z+=z/d*sp*dt}else if(q.cd<=0){q.cd=.9;hit(e,pct(e,.34,35),{color:0x9a6aff});SFX.slash()}}
   heroAnim(q.h,dt,sp,false,{...S,act:null,punch:null,dash:null,fin:null,w:'knife',air:0,ground:true,recoil:0,reloadT:0,dead:0,flinch:0,land:0});if(q.t<=0){burst(a.set(p.x,1,p.z),20,0x2a0c58,4,.14);scene.remove(q.h.g);shades.splice(shades.indexOf(q),1)}}}
 
@@ -235,8 +228,8 @@ function endArmor(){if(!armor)return;scene.remove(armor.m);armor=null}
 function unglass(g){const i=glassed.indexOf(g);if(i<0)return;glassed.splice(i,1);g.e.glass=null;if(foes.includes(g.e))for(const[o,m]of g.mats)o.material=m;g.e.mats=g.mats}
 const DO={
  pause(){paused=3;for(const e of foes)e.held=0;veil.className='stop';veil.style.animationName='gstop';veil.style.animationDuration='3000ms';SFX.gong();cd('pause')},
- steal(){if(stolen){technique(stolen);say('Приём: '+(BNAME[stolen]||'заражённого'),900);stolen=null;cd('steal');return}
-   const t=live(22).find(e=>e.k.big)||aim(.3)||live(12)[0];if(!t){say('Не у кого красть',700);return}stolen=t.kind;line(center(t,new V3),new V3(pos.x,pos.y+1.3,pos.z),bossColor(t.kind),.3,.5);burst(center(t,a),20,bossColor(t.kind),5,.1);SFX.zap();say(`Украдено: ${t.k.big?BNAME[t.kind]||t.k.name:'приём заражённого'}. Нажмите ещё раз`,2000);cd('steal',1)},
+ steal(){if(stolen){const k=stolen;stolen=null;cd('steal');window.STEAL.use(k);return}
+   const t=aim(.3)||live(22).find(e=>e.k.big)||live(14)[0];if(!t){say('Не у кого красть',700);return}stolen=t.kind;line(center(t,new V3),new V3(pos.x,pos.y+1.3,pos.z),bossColor(t.kind),.3,.5);burst(center(t,a),20,bossColor(t.kind),5,.1);SFX.zap();say(`Украдено: ${window.STEAL.name(t.kind)}. Нажмите ещё раз`,2200);cd('steal',1)},
  armor(){if(armor){shatter();cd('armor');return}const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,1),clear(0xb00818,.28,{wireframe:false}));m.scale.y=1.3;scene.add(m);armor={hp:40,t:12,m};SFX.heal();shock(a.set(pos.x,.1,pos.z),0xb00818,3,.4,true);cd('armor',1)},
  rope(){const t=aim(.3);const l=(t&&!t.k.fixed?[t,...live(14).filter(e=>e!==t)]:live(14)).slice(0,3);if(!l.length){say('Некого связать',700);return}for(const e of l){const m=new THREE.Mesh(cube,basic(0x05020e));scene.add(m);roped.push({e,m,t:e.k.big?1.5:4})}SFX.twang();cd('rope')},
  glass(){const e=aim(.3)||live(14)[0];if(!e){say('Некого',700);return}if(e.glass)return;if(e.flash>0){e.flash=0;setFlash(e,false)}const g={e,mats:e.mats,t:e.k.big?2.5:5};for(const[o]of e.mats)o.material=glassM;e.mats=e.mats.map(([o])=>[o,glassM]);e.glass=g;glassed.push(g);shock(a.set(e.m.g.position.x,.1,e.m.g.position.z),0xbfefff,2.2,.4,true);SFX.block();cd('glass')},
@@ -304,5 +297,5 @@ const css=document.createElement('style');css.textContent=`
 #awheel{position:fixed;inset:0;z-index:30;background:#0008;touch-action:none}
 #awheel button{position:absolute;transform:translate(-50%,-50%);width:78px;height:78px;border-radius:50%;border:2px solid #7a1828;background:#14080c;color:#fff;font:700 12px system-ui,sans-serif;padding:2px}
 #awheel button.on{border-color:#ff3048;background:#4a0c18}`;document.head.append(css);
-window.SWORDS={bladeG,blade,ART,TECH,use,technique,hit,get G(){return G},swing,beaten,live};
+window.SWORDS={bladeG,blade,ART,TECH,use,hit,get G(){return G},swing,beaten,live};
 })();

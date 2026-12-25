@@ -13,7 +13,7 @@ TH.memory={c:[0x4a3624,0x0c0805,0xffe0b0,0x241808,0xffc070],d:.028};
 const col=c=>parseInt(c.slice(1),16),basic=(color,o={})=>new THREE.MeshBasicMaterial({color,fog:false,...o}),clear=(color,op,o={})=>basic(color,{transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,...o});
 const box=(g,m,x,y,z,sx,sy,sz)=>{const q=new THREE.Mesh(cube,m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);g.add(q);return q};
 const circG=new THREE.CircleGeometry(1,28).rotateX(-Math.PI/2),ringG=new THREE.RingGeometry(.93,1,48).rotateX(-Math.PI/2),planeG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),coneG=new THREE.ConeGeometry(.16,1.2,6),ballG=new THREE.SphereGeometry(1,16,12);
-const root=new THREE.Group();root.visible=false;scene.add(root);let shown=null,hz=[],timer=1.5,n=0;
+const root=new THREE.Group();root.visible=false;scene.add(root);let shown=null,hz=[],timer=1.5,n=0;const mine=[]; // mine — украденные героем атаки: бьют заражённых
 
 // ---- вид территории ----
 const DECOR={
@@ -29,36 +29,43 @@ function show(k){hide();shown=k;const v=BOSS[k],g=new THREE.Group(),p=S.bossE.m.
 function hide(){if(shown)BOSS[shown].hide?.();shown=null;root.visible=false;while(root.children.length)root.remove(root.children[0]);for(const h of hz)scene.remove(h.g);hz=[]}
 
 // ---- атаки: сначала метка на земле, потом удар ----
-function add(h){h.g=new THREE.Group();h.t=0;const c=col(BOSS[shown].c);h.g.position.set(h.x,.13,h.z);
+function add(h){h.k??=shown;h.g=new THREE.Group();h.t=0;const c=col(BOSS[h.k].c);h.g.position.set(h.x,.13,h.z);
  h.mark=new THREE.Mesh(h.type==='lane'?planeG:h.type==='ring'?ringG:circG,clear(c,.25));h.edge=h.type==='circle'?new THREE.Mesh(ringG,clear(c,.95)):null;
- if(h.type==='lane'){h.mark.scale.set(h.w,1,30);h.g.rotation.y=h.an}else h.mark.scale.setScalar(h.type==='ring'?1.5:h.r);if(h.edge){h.edge.scale.setScalar(h.r);h.g.add(h.edge)}h.g.add(h.mark);scene.add(h.g);hz.push(h)}
+ if(h.type==='lane'){h.mark.scale.set(h.w,1,30);h.g.rotation.y=h.an}else h.mark.scale.setScalar(h.type==='ring'?1.5:h.r);if(h.edge){h.edge.scale.setScalar(h.r);h.g.add(h.edge)}h.g.add(h.mark);scene.add(h.g);(h.own?mine:hz).push(h)}
 function prop(k,h){const g=new THREE.Group();if(k==='alpha'){const m=KIND.dog.make();m.g.scale.multiplyScalar(1.5);g.add(m.g);h.m=m}
  else if(k==='driver'){const dark=basic(0x1c1a14),win=basic(0xffe890);for(let i=0;i<3;i++){box(g,dark,0,1.6,-i*5.2,2.8,2.6,4.8);for(const s of[-1.42,1.42])for(let j=-1;j<=1;j++)box(g,win,s,2,-i*5.2+j*1.4,.05,.8,.9)}box(g,win,-.8,1,2.45,.5,.4,.1);box(g,win,.8,1,2.45,.5,.4,.1)}
  else if(k==='zarubin'||BOSS[k].beam)box(g,basic(k==='zarubin'?0xff2a3a:col(BOSS[k].c)),0,.9,0,BOSS[k].beam?h.w*.35:h.w,.12,BOSS[k].beam?9:1.2);
  return g}
-function strike(h,k){const v=BOSS[shown],c=col(v.c),p=new V3(h.x,.15,h.z);h.hit=false;SFX.boom();S.shake=Math.max(S.shake,.3);
+function strike(h,k){const v=BOSS[k],c=col(v.c),p=new V3(h.x,.15,h.z);h.hit=false;SFX.boom();S.shake=Math.max(S.shake,.3);
  if(h.type==='circle'){const fall=new THREE.Group();if(k==='butcher'){box(fall,basic(0xd8d8e0),0,.9,0,.1,1.3,.9);box(fall,basic(0x4a2410),0,1.9,0,.14,.8,.2)}else if(k==='chief'){for(let i=0;i<5;i++){const s=new THREE.Mesh(coneG,basic(0xe0ffc0));s.position.set(rnd(h.r*.7,-h.r*.7),.6,rnd(h.r*.7,-h.r*.7));s.rotation.x=Math.PI;fall.add(s)}}else{const s=new THREE.Mesh(coneG,basic(0xff2a3a));s.scale.set(3,3,3);s.position.y=1.6;s.rotation.x=Math.PI;fall.add(s)}
-  fall.position.y=8;h.g.add(fall);h.fall=fall;h.life=BOSS[shown].gas?3.5:.6;shock(p,c,h.r*2.2,.35,true);if(BOSS[shown].gas){h.mark.material.opacity=.55;h.dot=0}}
+  fall.position.y=8;h.g.add(fall);h.fall=fall;h.life=v.gas?3.5:.6;shock(p,c,h.r*2.2,.35,true);if(v.gas){h.mark.material.opacity=.55;h.dot=0}}
  else if(h.type==='lane'){h.prop=prop(k,h);h.prop.position.z=-15;h.g.add(h.prop);h.life=.75;if(k==='alpha')SFX.growl()}
  else{h.life=1.6;h.R=1.5;h.mark.material.opacity=.95}}
-const near=(h)=>{const dx=pos.x-h.x,dz=pos.z-h.z;if(h.type==='circle')return Math.hypot(dx,dz)<h.r&&pos.y-(S.by||0)<1.4;if(h.type==='ring')return Math.abs(Math.hypot(dx,dz)-h.R)<.55&&pos.y-(S.by||0)<.45;
- const s=Math.sin(h.an),co=Math.cos(h.an),side=dx*co-dz*s,along=dx*s+dz*co;return Math.abs(side)<h.w/2+.2&&Math.abs(along-h.prop.position.z)<2.2&&pos.y-(S.by||0)<1.4};
+const near=(h,P=pos,r=0)=>{const dx=P.x-h.x,dz=P.z-h.z,low=P!==pos||pos.y-(S.by||0)<(h.type==='ring'?.45:1.4);if(!low)return false;if(h.type==='circle')return Math.hypot(dx,dz)<h.r+r;if(h.type==='ring')return Math.abs(Math.hypot(dx,dz)-h.R)<.55+r;
+ const s=Math.sin(h.an),co=Math.cos(h.an),side=dx*co-dz*s,along=dx*s+dz*co;return Math.abs(side)<h.w/2+.2+r&&Math.abs(along-h.prop.position.z)<2.2};
+// удар метки: по герою (босс) или по каждому заражённому один раз (украденный приём)
+function touch(h,d,again){if(!h.own){if((again||!h.done)&&near(h)){h.done=true;hurt(d)}return}
+ h.got??=new Set;for(const e of[...foes]){if(e.sleep||!again&&h.got.has(e)||!near(h,e.m.g.position,e.k.r||.4))continue;h.got.add(e);if(!e.k.big&&!again)e.stun=Math.max(e.stun||0,.6);
+  damage(e,again?(e.k.big?18:e.max*.15):(e.k.big?110:Math.max(60,e.max*.6)),{black:true,dir:e.m.g.position.clone().sub(pos).setY(0).normalize()})}}
+function step(h,dt,list){h.t+=dt;if(h.t<h.warn){h.mark.material.opacity=.15+.35*(h.t/h.warn);if(h.type==='ring')h.mark.scale.setScalar(1.5+Math.sin(h.t*30)*.15);return}
+ if(h.life===undefined)strike(h,h.k);const q=h.t-h.warn;
+ if(h.type==='circle'){h.fall.position.y=Math.max(0,8-q*q*260);if(!h.hitG&&q>.17){h.hitG=true;burst(a.set(h.x,.3,h.z),10,col(BOSS[h.k].c),5,.1);touch(h,11)}if(h.dot!==undefined&&h.hitG&&(h.dot+=dt)>.7){h.dot=0;touch(h,5,true)}}
+ else if(h.type==='lane'){h.prop.position.z=-15+q*(30/.75);h.m?.anim({ph:0,aim:0,bite:0},dt,9);touch(h,h.k==='driver'?16:11)}
+ else{h.R=1.5+q*9;h.mark.scale.setScalar(h.R);touch(h,12)}
+ if(q>h.life){scene.remove(h.g);list.splice(list.indexOf(h),1)}}
 function spawnHz(){const v=BOSS[shown],type=v.hz[n++%v.hz.length],e=S.bossE.m.g.position;
  if(type==='ring')add({type,x:e.x,z:e.z,warn:1});
  else if(type==='lane'){const an=rnd(6.28),lines=shown==='driver'?1:shown==='alpha'?2:1;for(let i=0;i<lines;i++){const off=i*4*(Math.random()<.5?1:-1);add({type,an,x:pos.x+Math.cos(an)*off,z:pos.z-Math.sin(an)*off,w:(v.wide||1)*1.5,warn:1.1})}}
  else for(let i=0;i<3;i++)add({type,x:pos.x+(i?rnd(5,-5):0),z:pos.z+(i?rnd(5,-5):0),r:1.7,warn:1+i*.18})}
 function tick(dt){BOSS[shown].tick?.(S.bossE,dt,root);if(BOSS[shown].hz.length&&(timer-=dt)<0){timer=BOSS[shown].every;spawnHz()}
- for(const h of[...hz]){h.t+=dt;if(h.t<h.warn){h.mark.material.opacity=.15+.35*(h.t/h.warn);if(h.type==='ring')h.mark.scale.setScalar(1.5+Math.sin(h.t*30)*.15);continue}
-  if(h.life===undefined)strike(h,shown);const q=h.t-h.warn;
-  if(h.type==='circle'){h.fall.position.y=Math.max(0,8-q*q*260);if(!h.done&&q>.17){h.done=true;burst(a.set(h.x,.3,h.z),10,col(BOSS[shown].c),5,.1);if(near(h))hurt(11)}if(h.dot!==undefined&&h.done&&(h.dot+=dt)>.7){h.dot=0;if(near(h))hurt(5)}}
-  else if(h.type==='lane'){h.prop.position.z=-15+q*(30/.75);h.m?.anim({ph:0,aim:0,bite:0},dt,9);if(!h.done&&near(h)){h.done=true;hurt(shown==='driver'?16:11)}}
-  else{h.R=1.5+q*9;h.mark.scale.setScalar(h.R);if(!h.done&&near(h)){h.done=true;hurt(12)}}
-  if(q>h.life){scene.remove(h.g);hz.splice(hz.indexOf(h),1)}}}
+ for(const h of[...hz])step(h,dt,hz)}
+window.HAZARD={add:h=>add({...h,own:true}),mine};
 const alive=()=>S.bossE&&foes.includes(S.bossE);
 bossDomain=function(e){const v=BOSS[e.kind];S.bossE=e;S.bossDom=15;applyTheme('b_'+e.kind);SFX.cast();S.shake=.6;chat([[v.who,v.dom]])};
 const updPrev=update;update=function(dt){updPrev(dt);if(S.mode!=='play')return;
+ for(const h of[...mine])step(h,dt,mine);
  const e=S.bossE;if(e&&e.form===3&&!e.said&&alive()){e.said=true;chat([[BOSS[e.kind].who,BOSS[e.kind].low]])}
  if(S.bossDom>0&&alive()){if(shown!==e.kind){show(e.kind);applyTheme('b_'+e.kind)}if(!(S.castT>0||S.clash||S.fin||S.domain>0))tick(dt)}else if(shown)hide()};
 const dmgPrev=damage;damage=function(e,d,o={}){const was=e.hp;dmgPrev(e,d,o);if(was>0&&e.hp<=0&&BOSS[e.kind]&&!S.surv){S.bossE=null;S.bossDom=0;applyTheme(levelTheme());chat(BOSS[e.kind].end)}};
-const clearPrev=resetCombat;resetCombat=function(){hide();S.bossE=null;clearPrev()};
+const clearPrev=resetCombat;resetCombat=function(){hide();for(const h of mine.splice(0))scene.remove(h.g);S.bossE=null;clearPrev()};
 })();

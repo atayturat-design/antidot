@@ -164,7 +164,7 @@ const css=document.createElement('style');css.textContent=`
 #pinv h4{margin:6px 0 0;width:min(100%,660px);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8fa0b8}
 #pinv .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;width:min(100%,660px)}
 #pinv .it{text-align:left;display:grid;gap:2px;align-content:start;padding:9px 12px;border-radius:12px;background:#141b28;box-shadow:inset 0 0 0 1px #ffffff1e;font-size:12px;color:#aab6c8}
-#pinv .it b{font-size:14px;color:#fff}#pinv .it em{font-style:normal;font-weight:800;color:#ffd66a}#pinv button.it:disabled{opacity:.45}#pinv .it.sel{box-shadow:inset 0 0 0 2px #ffd66a}
+#pinv .it b{font-size:14px;color:#fff}#pinv .it em{font-style:normal;font-weight:800;color:#ffd66a}#pinv button.it[aria-disabled]{opacity:.45}#pinv .it.sel{box-shadow:inset 0 0 0 2px #ffd66a}
 #pinv .it i{display:block;height:6px;border-radius:3px}
 #pinv .it.rare{background:linear-gradient(135deg,#2a0c1c,#141b28 70%);box-shadow:inset 0 0 0 1px #ff507088}#pinv .it.ready{opacity:1;box-shadow:inset 0 0 0 2px #6aff9a}
 #bag.ready{box-shadow:inset 0 0 0 2px #6aff9a,0 0 10px #6aff9a}
@@ -177,7 +177,7 @@ body:has(#dfinal:not([hidden])) #medq{bottom:calc(env(safe-area-inset-bottom,0px
 document.head.append(css);
 const el=(tag,cls,t,par)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(t!==undefined)e.textContent=t;par?.append(e);return e};
 const ov=el('div','','',document.body);ov.id='pinv';ov.hidden=true;let tab='bag',resume=false;
-function card(par,title,text,extra,on,off,sel){const c=el(on||off?'button':'div','it'+(sel?' sel':''),undefined,par);el('b','',title,c);if(text)el('span','',text,c);if(extra)el('em','',extra,c);if(off)c.disabled=true;if(on)c.onclick=()=>{audio();on();draw()};return c}
+function card(par,title,text,extra,on,off,sel){const c=el(on||off?'button':'div','it'+(sel?' sel':''),undefined,par);el('b','',title,c);if(text)el('span','',text,c);if(extra)el('em','',extra,c);if(off)c.setAttribute('aria-disabled','true');else if(on)c.onclick=()=>{audio();on();draw()};return c}
 const head=t=>el('h4','',t,ov),grid=()=>el('div','grid','',ov);
 function draw(){const v=inv(),y=ov.scrollTop;ov.replaceChildren();const top=el('div','top','',ov);
  for(const[k,n]of[['bag','Рюкзак'],['craft','Крафт'],['skin','Облики']]){const b=el('button',tab===k?'on':'',n,top);b.onclick=()=>{tab=k;draw();ov.scrollTop=0}}
