@@ -267,9 +267,9 @@ function flash(x,y,z,c=0xffa850,r=9,dur=.1,k=1){if(flashT>0&&flashL.k>k)return;f
 
 // ---- всё вместе ----
 const themePrev=applyTheme;applyTheme=function(n,to,k){themePrev(n,to,k);mood()};
-// страховка от лагов: если телефон долго держит меньше 25 кадров, фактура и лучи гаснут до следующей главы
-let prevT=0,avg=16,slowT=0,tired=false;
-function watch(){const now=performance.now(),d=now-prevT;prevT=now;if(S.mode!=='play'||document.hidden||d>250){slowT=0;return}avg+=(d-avg)*.05;if(avg>30){if((slowT+=d)>3000)tired=true}else slowT=0}
+// страховка от лагов: если телефон долго держит меньше 40 кадров, до следующей главы гаснут фактура и лучи, потом половина крови
+let prevT=0,avg=16,slowT=0,tired=false,low=false;
+function watch(){const now=performance.now(),d=now-prevT;prevT=now;if(S.mode!=='play'||document.hidden||d>250){slowT=0;return}avg+=(d-avg)*.05;if(avg>24){if((slowT+=d)>2500){if(tired)low=true;tired=true;slowT=0}}else slowT=0}
 function tick(dt){U.uT.value+=dt;watch();const q=!lite()&&!tired;U.uQ.value=q?1:0;
  if(theme!==curName)mood();
  if(levelG.children.length!==dressN||levelG!==dressG){dressN=levelG.children.length;dressG=levelG;dressT=0}
@@ -288,9 +288,9 @@ function tick(dt){U.uT.value+=dt;watch();const q=!lite()&&!tired;U.uQ.value=q?1:
 let dressT=0,dressN=-1,dressG=null;
 rain.material.opacity=.36;rain.material.color.set(0xbcd4ea);
 const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);tick(dt)};
-const loadPrev=loadLevel;loadLevel=function(i){tired=false;avg=16;slowT=0;loadPrev(i);dressWorld();lightHero();mood()};
+const loadPrev=loadLevel;loadLevel=function(i){tired=false;low=false;avg=16;slowT=0;loadPrev(i);dressWorld();lightHero();mood()};
 dressWorld();lightHero();mood();
-window.GFX3={flash,U,get tired(){return tired}};
+window.GFX3={flash,U,get tired(){return tired},get low(){return low}};
 })();
 // пепел и искры круглые: без картинки частица у самой камеры выглядела оранжевым квадратом
 {const a=scene.getObjectByName('ash');if(a){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'#fff');gr.addColorStop(.55,'#fffc');gr.addColorStop(1,'#fff0');x.fillStyle=gr;x.fillRect(0,0,32,32);a.material.map=new THREE.CanvasTexture(c);a.material.transparent=true;a.material.depthWrite=false;a.material.needsUpdate=true}}

@@ -27,7 +27,7 @@ function lod(g){let l=lods.get(g);if(l!==undefined)return l;l=null;const p=g.att
 
 // 3. всё это только на время кадра: игра видит прежние формы и ничего не теряет
 const swapped=[],hidden=[],p=new V3,draw=renderer.render.bind(renderer);
-function simplify(o){if(o.isMesh&&!o.isSkinnedMesh&&!o.isInstancedMesh){const l=lod(o.geometry);if(l){swapped.push(o,o.geometry);o.geometry=l}}}
+function simplify(o){if(o.isMesh&&!o.userData.batched&&!o.isSkinnedMesh&&!o.isInstancedMesh){const l=lod(o.geometry);if(l){swapped.push(o,o.geometry);o.geometry=l}}}
 function fogged(o,far){const g=o.geometry;if(!o.visible||!o.isMesh||o.isInstancedMesh||!o.frustumCulled||!o.material.fog)return;
  if(!g.boundingSphere)g.computeBoundingSphere();const e=o.matrixWorld.elements,r=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis();
  p.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);if(Math.hypot(p.x-camera.position.x,p.z-camera.position.z)-r>far){o.visible=false;hidden.push(o)}}
