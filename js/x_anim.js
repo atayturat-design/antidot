@@ -155,7 +155,7 @@ function heroLegs(h,x,dt,sp,aiming,s,melee,swing,air){const w=1-Math.max(x.air,x
   let z=i?P[0]:P[1],la=P[2],yw=i?.06:-.32;if(lunge){z=lerp(z,i===lead?.36:-.3,lunge);la=lerp(la,.18,lunge)}
   // стойка: в осях бёдер
   const cy=Math.cos(byaw),sy=Math.sin(byaw);T[i].set(sd*la*cy+z*sy,box.s,-sd*la*sy+z*cy);yawF[i]=byaw+yw;pit[i]=0;stW[i]=1;
-  if(m>.01&&moving){const F=footAt(((x.cyc+i*.5)%1+1)%1,G,.08,.27+.09*(h.hm?.r||0),fwd,FT[i]),A_=ankle(box,F.pitch,AK),lat=sd*(.115+.06*side),fx=Math.sin(byaw),fz=Math.cos(byaw);
+  if(m>.01&&moving){const F=footAt(((x.cyc+i*.5)%1+1)%1,G,.08,.27+.13*(h.hm?.r||0),fwd,FT[i]),A_=ankle(box,F.pitch,AK),lat=sd*(.115+.06*side),fx=Math.sin(byaw),fz=Math.cos(byaw);
    T[i].lerp(ik1.set(dx*F.x+cy*lat+fx*A_.z,A_.y+F.lift,dz*F.x-sy*lat+fz*A_.z),m);yawF[i]=lerp(yawF[i],byaw+sd*.06,m);pit[i]=F.pitch*m;stW[i]=lerp(1,F.st,m)}}
  if(m>.01&&moving){const c=Math.cos(2*TAU*(x.cyc-G.d/2));hy=lerp(hy,lerp(.915+.012*c,.93-.012*c,G.r),m)}
  if(lunge)hy=lerp(hy,.83,lunge);
