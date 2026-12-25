@@ -39,6 +39,7 @@ function release(){if(!D||!D.hung.size)return;const l=[...D.hung],k=1+.08*Math.m
  try{for(const[e,h]of l)if(foes.includes(e)){const q=center(e,new V3);for(let i=0;i<Math.min(4,h.n);i++){b.set(q.x+rnd(2.4,-2.4),q.y+rnd(1.4,-.4),q.z+rnd(2.4,-2.4));tracer(b,q)}shock(q,0xffc070,2.4,.3);damage(e,h.d*k,{black:true})}}finally{rel=false}
  S.shake=Math.max(S.shake,1);S.stop=.12;SFX.shot();SFX.boom();buzz([50,30,160])}
 // финал рассвета: время идёт дальше
+DOMAIN.release=()=>release();
 DOMAIN.wake=()=>{finK=D?POWER[D.stage]:1;rel=true;try{for(const e of[...foes])if(!e.k.fixed&&dist(e)<DR){const q=center(e,new V3);shock(q,0xffc070,3,.4);damage(e,60,{black:true})}rel=false;release()}finally{rel=false;finK=1}shock(a.set(pos.x,.12,pos.z),0xffc070,DR*1.6,.9,true);S.domain=Math.min(S.domain,.8)};
 const dmgPrev=damage;damage=function(e,d,o={}){
  if(D&&!rel){if(S.domain>0&&!o.black&&!o.summon&&!e.k.fixed&&(o.dir||o.melee)&&e.hp>0){hang(e,d,o);return}
