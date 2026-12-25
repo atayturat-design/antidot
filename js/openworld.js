@@ -734,6 +734,8 @@ function start(at){audio();SFX.jump();if(Cine.on){Cine.done=null;Cine.stop()}
  // шейдеры готовим сразу, под экраном загрузки, чтобы не было рывков в пути
  renderer.compile(scene,camera)}
 openBtn.onclick=()=>start();
+// заранее построить город под заставкой: модели, фактуры и карта готовы до первого выхода
+OPENW.warm=()=>{const was=S.open;S.open=true;try{buildWorld();NAV.build();applyTheme('ow_hub');drawStatic();for(const id in NPC){const p=person(id,NPC[id]);p.g.visible=true}renderer.compile(scene,camera)}finally{for(const id in NPC)if(actors[id])actors[id].g.visible=false;S.open=was}};
 function cleanup(){S.open=false;S.ow=null;document.body.classList.remove('owmode');for(const id in actors)actors[id].g.visible=false;for(const id in icons)icons[id].visible=false;
  for(const m of marks)removeObj(m.g);marks=[];for(const c of caches)removeObj(c.g);caches=[];if(def)removeObj(def.g);def=null;esc=null;boss={};groups=[];goal=null;dlg.hidden=bigm.hidden=true;
  for(const d of Object.values(nameTags))d.style.display='none';

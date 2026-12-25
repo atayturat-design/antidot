@@ -34,7 +34,7 @@ const comp=sm({t:{value:null},a:{value:null},b:{value:null},T:{value:0},z:{value
 float lz(vec2 p){return nf.x*nf.y/(nf.y-texture2D(z,p).r*(nf.y-nf.x));}
 float n(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 q=v-.5;float r=dot(q,q);
- vec3 c;c.r=texture2D(t,v+q*r*.002).r;c.g=texture2D(t,v).g;c.b=texture2D(t,v-q*r*.002).b;
+ vec3 c=texture2D(t,v).rgb;
  // резкость и чёрный контур по перепадам глубины — «нарисованный» вид
  vec2 ox=vec2(px.x*1.25,0.),oy=vec2(0.,px.y*1.25);
  c+=clamp(c-(texture2D(t,v+ox).rgb+texture2D(t,v-ox).rgb+texture2D(t,v+oy).rgb+texture2D(t,v-oy).rgb)*.25,-.08,.08)*.7;

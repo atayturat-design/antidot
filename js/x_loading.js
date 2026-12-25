@@ -18,7 +18,7 @@ function hide(){on=false;el.classList.add('out');timer=setTimeout(()=>{el.hidden
 // show: если экран уже висит, только ждём его конца
 function show(title){if(off()||on)return;on=true;clearTimeout(timer);h.textContent=title;p.innerHTML='<b>Совет</b>';p.append(TIPS[n++%TIPS.length]);
  if(art){const tall=innerHeight>innerWidth;art.setAttribute('viewBox',tall?'110 0 600 400':'0 0 844 400');art.setAttribute('preserveAspectRatio',tall?'xMidYMax meet':'xMidYMax slice')}
- el.classList.remove('out');el.hidden=false;const b=el.querySelector('.bar b');b.style.animation='none';void b.offsetWidth;b.style.animation='';timer=setTimeout(hide,1200)}
+ el.classList.remove('out');el.hidden=false;const b=el.querySelector('.bar b');b.style.animation='none';void b.offsetWidth;b.style.animation='';timer=setTimeout(hide,window.PRELOADED?450:1200)}
 window.LOADING={show,get on(){return on}};
 // пока идёт загрузка, игра стоит: никто не нападёт за картинкой
 const updPrev=update;update=function(dt){if(!on)updPrev(dt)};

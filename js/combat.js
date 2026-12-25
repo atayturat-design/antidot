@@ -148,4 +148,5 @@ function warm(){const tmp=new THREE.Group(),made=[];tmp.add(glow(1,{color:0xffff
  scene.traverse(o=>{if(o.isLight)return;const u=[o,o.visible,o.frustumCulled,o.count,o.geometry?.instanceCount];undo.push(u);if(!o.visible&&!lit(o))o.visible=true;o.frustumCulled=false;
   if(o.isInstancedMesh&&!o.count)o.count=1;if(o.geometry?.instanceCount===0)o.geometry.instanceCount=1});
  try{renderer.render(scene,camera)}finally{for(const[o,v,c,n,i]of undo){o.visible=v;o.frustumCulled=c;if(o.isInstancedMesh)o.count=n;if(i!==undefined)o.geometry.instanceCount=i}scene.remove(tmp)}}
-const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);if(S.mode!=='play'||S.fin)return;const k=[S.open?'o':S.ch,S.surv?1:0,store.gfx].join();if(k!==was){was=k;warm()}}})();
+const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);if(S.mode!=='play'||S.fin)return;const k=[S.open?'o':S.ch,S.surv?1:0,store.gfx].join();if(k!==was){was=k;if(window.PRELOADED!==String(store.gfx))warm()}};
+window.WARM=warm})();

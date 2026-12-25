@@ -93,11 +93,11 @@ const prev=heroAnim;heroAnim=function(h,dt,sp,aiming,s=S){
  h.b.rotation.y=hip;h.t.rotation.y-=hip;h.b.rotation.z+=drop*q.w;h.t.rotation.z-=drop*q.w*1.4;
  if(!moving&&!air&&!busy){const k=br*(aiming?.35:1);h.b.position.x+=k*.022;h.b.rotation.z+=k*.022;h.t.rotation.z-=k*.035;h.head.rotation.z+=k*.02}
  if(R>.01){const aim=aiming&&!melee,k=R*w,c=Math.sin(ph-Math.PI/2+1.1);
-  h.t.rotation.x=lerp(h.t.rotation.x,aim?.16:.34,k);h.head.rotation.x=lerp(h.head.rotation.x,aim?-.1:-.22,k);h.t.rotation.y+=c*.16*k*(aim?.3:1);h.head.rotation.y-=c*.14*k*(aim?.3:1);
+  h.t.rotation.x=lerp(h.t.rotation.x,aim?.08:.16,k);h.head.rotation.x=lerp(h.head.rotation.x,aim?-.05:-.12,k);h.t.rotation.y+=c*.09*k*(aim?.3:1);h.head.rotation.y-=c*.08*k*(aim?.3:1);
   const wn=s.w||'pistol';if(!aim&&!s.act&&!(s.reloadT>0)&&ONE[wn]){
-   // руки качаются навстречу ногам, оружие остаётся в ладони
-   for(let i=0;i<2;i++){const sd=i?1:-1,sw=clamp((th[1-i]-.2)/.75,-1,1),H=h.arm[i].h.position,tx=lerp(H.x,sd*.34,k),ty=lerp(H.y,.2+.17*sw,k),tz=lerp(H.z,.04+.28*sw,k);
-    if(!i){h.wp.position.x+=tx-H.x;h.wp.position.y+=ty-H.y;h.wp.position.z+=tz-H.z;h.wp.rotation.x+=(.5-.45*sw)*k}
+   const bob=Math.sin(2*ph)*.018,sway=Math.sin(ph)*.025,knife=wn==='knife';
+   for(let i=0;i<2;i++){const H=h.arm[i].h.position,sd=i?1:-1,free=knife&&i,tx=lerp(H.x,free?.27:sd*.1+sway,k),ty=lerp(H.y,(free?.24:.27-i*.03)+bob,k),tz=lerp(H.z,free?.1+Math.sin(ph)*.14:.25-i*.02,k);
+    if(!i){h.wp.position.x+=tx-H.x;h.wp.position.y+=ty-H.y;h.wp.position.z+=tz-H.z;h.wp.rotation.x+=.28*k;h.wp.rotation.y+=.3*k}
     ik(h.arm[i],tx,ty,tz,sd)}}}
  h.t.rotation.x+=sq*.28+(air?clamp(-vy*.025,-.1,.18):0);h.head.rotation.x-=sq*.15;
  // отдача уходит в плечо и колени
