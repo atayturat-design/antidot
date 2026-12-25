@@ -62,12 +62,10 @@ function plasma(t){if(!ammo('plasma'))return;S.recoil=2;S.shake=Math.max(S.shake
  const d=aimDir(t).clone();const q=fx('plasma',ballMake,1.3,(q,k,dt)=>{const p=q.o.position,n=24*dt,hitWall=ray(p,d,n+.3).t<n+.25;p.addScaledVector(d,n);q.o.scale.setScalar(1+Math.sin(k*60)*.15);burst(p,1,0x8aff50,1.5,.09);
    if(hitWall||p.y<(S.by||0)+.15||foes.some(e=>{center(e,C);return C.distanceTo(p)<.55+e.k.hit}))q.t=q.life},q=>boom(q.o.position.clone()));q.o.position.copy(muzzle).addScaledVector(d,.6);after('plasma')}
 // ---- бензопила ----
-let sawSnd=0;
 function saw(){S.cool=wRate();S.sawT=S.t+.2;S.lastSwing=S.t;S.shake=Math.max(S.shake,.08);
- if(S.t>sawSnd){sawSnd=S.t+.14;snd('sawtooth',130,95,.16,.14);snd('square',62,55,.16,.08);snd('noise',1800,900,.14,.08,1)}
- const fx_=Math.sin(S.face),fz=Math.cos(S.face);P.set(pos.x+fx_*1.15,pos.y+1.15,pos.z+fz*1.15);if(Math.random()<.5)burst(P,2,0xffd060,6,.05);let n=0;
+  const fx_=Math.sin(S.face),fz=Math.cos(S.face);P.set(pos.x+fx_*1.15,pos.y+1.15,pos.z+fz*1.15);if(Math.random()<.5)burst(P,2,0xffd060,6,.05);let n=0;
  for(const e of[...foes]){const dx=e.m.g.position.x-pos.x,dz=e.m.g.position.z-pos.z,d=Math.hypot(dx,dz);if(d>WPN.saw.range+e.k.r||d>e.k.r+.6&&Math.acos(clamp((dx*fx_+dz*fz)/d,-1,1))>WPN.saw.arc)continue;n++;const was=e.hp;damage(e,wDmg(),{melee:'saw',dir:D.set(fx_,0,fz).clone()});burst(center(e,C),3,0x8a0a14,5,.11);if(was>0&&e.hp<=0&&S.hp>0)S.hp=Math.min(st.max,S.hp+st.max*.02)}
- if(n)buzz(12)}
+ if(n){buzz(12);S.sawBite=S.t+.18}}
 const firePrev=fire;fire=function(t){const w=S.w,held=window.SWORDS?.G&&(SWORDS.G.held||SWORDS.G.pull);
  if(NEW.includes(w)&&!held&&!(window.XNET?.N.on&&XNET.N.mode==='duel'))return w==='rail'?rail(t):w==='plasma'?plasma(t):saw();return firePrev(t)};
 

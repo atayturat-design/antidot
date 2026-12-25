@@ -37,6 +37,9 @@ function scan(root,B){const groups=new Map;let sig='';
  for(const g of groups.values())if(g.length>2){for(let i=0;i<g.length;i+=900){B.list.push(build(g.slice(i,i+900)))}for(const o of g)r=Math.max(r,a.setFromMatrixPosition(o.matrixWorld).distanceTo(c))}
  B.r=root===scene?1e4:r*1.3+2.5}
 let frame=0;
+// положения скрытого не пересчитываем: в городе это большая часть объектов (появится — пересчитается в тот же кадр)
+function fresh(o,force){if(o.matrixAutoUpdate)o.updateMatrix();if(o.matrixWorldNeedsUpdate||force){if(o.parent)o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);else o.matrixWorld.copy(o.matrix);o.matrixWorldNeedsUpdate=false;force=true}
+ const c=o.children;for(let i=0;i<c.length;i++){const q=c[i];if(!q.visible)continue;if(q.isSkinnedMesh||q.isCamera||q.isLOD)q.updateMatrixWorld(force);else fresh(q,force)}}
 function prepare(s,c){frame++;
  for(const[root,B]of batches)if(root!==s&&root.parent!==s){free(B);batches.delete(root)}
  frustum.setFromProjectionMatrix(pv.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
@@ -55,7 +58,7 @@ function prepare(s,c){frame++;
 renderer.render=(s,c)=>{if(s!==scene||c!==camera||window.NO_BATCH)return draw(s,c);
  const d=S.dom2,off=[];
  if(d&&d.t>.6&&DOMAIN.LIST[d.k]&&!DOMAIN.LIST[d.k].open&&!S.fin)for(const o of[levelG,...s.children.filter(o=>/^w2/.test(o.name))])if(o.visible){o.visible=false;off.push(o)}
- s.updateMatrixWorld();prepare(s,c);s.add(box);
+ window.NO_PRUNE?s.updateMatrixWorld():fresh(s,false);prepare(s,c);s.add(box);
  const au=s.autoUpdate;s.autoUpdate=false;for(const o of box.children)o.updateMatrixWorld(true);
  try{draw(s,c)}finally{s.autoUpdate=au;for(const o of off)o.visible=true;for(let i=0;i<hid.length;i+=2)hid[i].layers.mask=hid[i+1];hid.length=0;s.remove(box);for(let i=box.children.length;i--;)box.remove(box.children[i])}};
 window.BATCH={batches};

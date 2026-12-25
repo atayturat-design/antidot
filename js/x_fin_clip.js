@@ -29,7 +29,7 @@ function solve(f,dt){weight(f);const w=f.K.w||f.K.wp||(f.K.gun?null:'knife');if(
   for(let i=0;i<16&&held();i++)want.addScaledVector(D2,.06);
   // клинок вышел с другой стороны — оттягиваем, чтобы острие осталось в теле
   let s1=-1,s2=-1;for(let s=.08;s<=L;s+=.07)if(inside(P.copy(G).add(want).addScaledVector(D,s),B)){if(s1<0)s1=s;s2=s}
-  if(s1>=0&&L-s2>.14)want.addScaledVector(D,-clamp(L-s1-.2,0,.75))}
+  if(w!=='saw'&&s1>=0&&L-s2>.14)want.addScaledVector(D,-clamp(L-s1-.2,0,.75))}
  // сразу отходим, плавно возвращаемся
  off.lerp(want,want.lengthSq()>off.lengthSq()?Math.min(1,dt*30):Math.min(1,dt*7));
  if(off.lengthSq()>1e-5){R.copy(G).add(off);h.t.worldToLocal(P.copy(R));ik(A,P.x,P.y,P.z,-1);h.wp.position.copy(A.h.position);h.g.updateMatrixWorld(true);h.wp.getWorldPosition(G);
@@ -55,7 +55,7 @@ function trim(f,dt){const w=f.K.w||f.K.wp||(f.K.gun?null:'knife');if(!w||f.K.gun
  G0.copy(G);
  const pull=v=>{R.copy(G0).addScaledVector(D,-v);h.t.worldToLocal(P.copy(R));ik(A,P.x,P.y,P.z,-1);h.wp.position.copy(A.h.position);h.g.updateMatrixWorld(true);h.wp.getWorldPosition(G);
   R.sub(G);R.y=0;const l=R.length();if(l>.02){R.multiplyScalar(Math.min(1,.5/l));h.g.getWorldQuaternion(Qp).invert();R.applyQuaternion(Qp);h.b.position.x+=R.x;h.b.position.z+=R.z;h.g.updateMatrixWorld(true);h.wp.getWorldPosition(G)}};
- const need=()=>{let v=0;if(B)while(v<.45&&through(B,L,v))v+=.025;return v};
+ const need=()=>{let v=0;if(B&&w!=='saw')while(v<.45&&through(B,L,v))v+=.025;return v};
  const n0=need();let v=n0>=(f.trim||0)?n0:Math.max(n0,f.trim-dt*.8);
  if(v>.005){pull(v);
   // рука дошла не точно туда — доводим

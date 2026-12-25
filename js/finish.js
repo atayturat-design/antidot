@@ -33,7 +33,7 @@ const N={w:[-.24,.24,.3],r:[0,0,0],o:[.34,.12,.14],t:[0,0,0],y:-.03,z:0,l:[-.2,0
 const P=(t,o={})=>{const q={...N,...o};return[t,[...q.w,...q.r,...q.o,...q.t,q.y,q.z,...q.l,q.g,q.h]]};
 // стопы всегда на полу: ноги решаются по двум костям от таза до точки опоры
 function leg(h,i,z,lift){const l=h.legs[i],k=l.userData.k,by=h.b.position.y,dz=z-h.b.position.z,dy=.07+Math.max(0,lift)-(.92+by),d=clamp(Math.hypot(dz,dy),.2,.848),a_=Math.acos(clamp((.43*.43+d*d-.42*.42)/(.86*d),-1,1)),th=-(Math.atan2(dz,-dy)+a_),kn=Math.PI-Math.acos(clamp((.43*.43+.42*.42-d*d)/(2*.43*.42),-1,1));l.rotation.x=th;k.rotation.x=kn;l.userData.f.rotation.x=-(th+kn)}
-const GRIP={pistol:[.05,-.04,0],rifle:[.02,0,.4],shotgun:[.02,-.01,.42],katana:[0,0,-.17],axe:[0,0,.24],knife:[.02,0,-.06]},gp=new V3;
+const GRIP={pistol:[.05,-.04,0],rifle:[.02,0,.4],shotgun:[.02,-.01,.42],katana:[0,0,-.17],axe:[0,0,.24],knife:[.02,0,-.06],saw:[0,.14,0]},gp=new V3;
 const posing=(frames,fix)=>(f,h,t)=>{let v=key(frames,t);if(fix)v=fix(v.slice(),t);const[R,L]=h.arm;
  h.t.rotation.set(v[9],v[10],v[11]);h.b.position.y=v[12];h.b.position.z=v[13];
  h.wp.rotation.set(v[3],v[4],v[5],'YXZ');ik(R,v[0],v[1],v[2],-1);h.wp.position.copy(R.h.position);
@@ -131,11 +131,11 @@ function kneel(e){const j=e.m.j,y=e.m.g.position.y;if(y>=0||!j||!j.l0)return;con
 const lethalPrev=damage;damage=function(e,d,o={}){const f=S.fin;if(f&&f.e===e&&!f.hit)return;
  if(!f&&store.fin!==false&&S.mode==='play'&&S.ground!==false&&!(S.domain>0)&&!S.dom2&&!S.clash&&!(S.castT>0)&&!S.punch&&!S.dash&&!S.ride&&!o.black&&!o.summon&&!o.plasma&&S.w!=='rail'&&S.w!=='plasma'&&(o.melee||o.dir)&&e.m.j&&!e.k.big&&!e.k.fixed&&!e.k.fly&&e.kind!=='riot'&&e.kind!=='bloater'&&e.m.style!=='crawl'&&e.hp>0&&Math.round(d)>=e.hp&&e.m.g.position.distanceTo(pos)<3.6){if(o.melee&&FIN.isBehind?.(e)&&back(e,o))return;if(S.t>=next&&Math.random()<.35){start(e,o);return}}
  lethalPrev(e,d,o)};
-function back(e,o){if(store.fin===false||S.fin||S.mode!=='play'||S.domain>0||S.dom2||S.clash||S.castT>0||S.ride||S.ground===false||!e.m.j||e.k.big||e.k.fixed||e.k.fly||e.kind==='riot'||e.kind==='bloater'||e.m.style==='crawl')return false;
+function back(e,o){if(S.w==='saw'||store.fin===false||S.fin||S.mode!=='play'||S.domain>0||S.dom2||S.clash||S.castT>0||S.ride||S.ground===false||!e.m.j||e.k.big||e.k.fixed||e.k.fly||e.kind==='riot'||e.kind==='bloater'||e.m.style==='crawl')return false;
  const fw=window.FINW?.[S.w]||S.w,w=fw==='katana'||fw==='axe'?fw:'knife',list=KINDS.map((q,i)=>i).filter(i=>KINDS[i].back&&KINDS[i].wp===w&&i!==lastBack);if(!list.length)return false;lastBack=list[Math.floor(Math.random()*list.length)];start(e,o,lastBack);return true}
 let lastBack=-1;
 function start(e,o,fixed){next=S.t+18;// у топора, катаны и дробовика почти всегда свой приём
- const fw=window.FINW?.[S.w]||S.w,own=KINDS.map((q,i)=>i).filter(i=>KINDS[i].wp===fw&&!KINDS[i].back&&i!==last),gen=KINDS.map((q,i)=>i).filter(i=>!KINDS[i].wp&&!KINDS[i].back&&i!==last),l_=own.length&&(fw!==S.w||Math.random()<.88)?own:gen;let k=fixed??l_[Math.floor(Math.random()*l_.length)];last=k;const K=KINDS[k];
+ const fw=KINDS.some(q=>q.wp===S.w)?S.w:window.FINW?.[S.w]||S.w,own=KINDS.map((q,i)=>i).filter(i=>KINDS[i].wp===fw&&!KINDS[i].back&&i!==last),gen=KINDS.map((q,i)=>i).filter(i=>!KINDS[i].wp&&!KINDS[i].back&&i!==last),l_=own.length&&(fw!==S.w||S.w==='saw'||Math.random()<.88)?own:gen;let k=fixed??l_[Math.floor(Math.random()*l_.length)];last=k;const K=KINDS[k];
  const p=e.m.g.position,dx=p.x-pos.x,dz=p.z-pos.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
  const mid=new V3(p.x,pos.y,p.z),room=s=>{const q=new V3(mid.x+uz*s*3.4,pos.y,mid.z-ux*s*3.4),x=q.x,z=q.z;collide(q,.4);return Math.hypot(q.x-x,q.z-z)};
  S.fin={k,K,e,o,t:0,hit:false,i:0,from:pos.clone(),base:p.clone(),an:0,rad:-1,cam:-1,co:0,coT:0,cr:0,look:new V3(p.x,0,p.z),ux,uz,mid,side:room(1)<=room(-1)?1:-1,w:S.w,jerk:0,freeze:0,react:{x:0,z:0,k:0,weak:0},gt:0,done:false};
