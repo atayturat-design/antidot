@@ -76,7 +76,7 @@ function bagged(e,f){const p=e.m.g.position;sack={};try{f()}finally{const b=sack
 function drop(e){bagged(e,()=>loot_(e))}
 function loot_(e){const k=e.kind,boss=!!BOSS[k];
  if(boss||e.k.big||e.owBoss){find(3);give('med');if(boss){give('core');give('heart')}else{if(Math.random()<.45)give('core');if(Math.random()<.2)give('heart')}if(Math.random()<.25)give('steel');if(BONE[k]||!boss)give('bone')}
- else{if(Math.random()<.2)find(1);if(Math.random()<.004)give('core');if(Math.random()<(BONE[k]||0))give('bone');if(Math.random()<(VENOM[k]||0))give('venom')}}
+ else{if(Math.random()<.04)find(1);if(Math.random()<.0008)give('core');if(Math.random()<(BONE[k]||0)*.2)give('bone');if(Math.random()<(VENOM[k]||0)*.2)give('venom')}}
 // ядовитые клинки и второе дыхание
 const poisoned=new Map;let inShot=false;
 const firePrev=fire;fire=function(t){inShot=true;try{firePrev(t)}finally{inShot=false}};
@@ -89,7 +89,7 @@ const dmgPrev=damage;damage=function(e,d,o={}){const was=e.hp,boss=!!BOSS[e.kind
  if(e.hp<=0&&(!e.k.fixed||BOSS[e.kind])){drop(e);if(relic().breath&&S.hp>0&&S.hp<st.max*.35)S.hp=Math.min(st.max,S.hp+st.max*.05)}};
 window.CRAFT={give,find,inv,roll,name:k=>JUNK[k]?.[0]||k,open:t=>open_(t),make:id=>make(recOf(id)),claim:i=>claim(i),queue:()=>queue(),recipes:()=>recipes()};
 
-(window.FINKILL||[]).push(e=>{if(duel()||!e)return;bagged(e,()=>{loot_(e);if(Math.random()<.04)give('soul')})});
+(window.FINKILL||[]).push(e=>{if(duel()||!e)return;bagged(e,()=>{loot_(e);if(Math.random()<.008)give('soul')})});
 
 // кучи хлама на земле
 const piles=[];let wait=3,far=null;const rust=mat(0x6a4020,.6),grey=mat(0x5a6470,.4),rag=mat(0x8a7a5a,.8);

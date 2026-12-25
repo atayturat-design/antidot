@@ -51,7 +51,7 @@ function damage(e,d,o={}){if(e.hp<=0)return;if(S.domain>0&&!o.black)d*=.65;if(e.
  num(c.clone().setY(c.y+.5),d,o.black?'bf':o.crit?'crit':'');
  if(e.hp<=0){foes.splice(foes.indexOf(e),1);setFlash(e,false);e.t=0;e.atk=0;e.leap=null;e.dk=undefined;if(e.kind==='bloater')setTimeout(()=>{if(dying.includes(e)){dying.splice(dying.indexOf(e),1);scene.remove(e.m.g);bloat(e)}},450);dying.push(e);SFX.die();if(e.k.fixed){burst(c,40,TH[theme].c[4],4,.09);S.gone.push(e.id)}else{bleed(c,true);puddle(e.m.g.position,e.k.big?2.2:rnd(1.1,.7))}
   const pay=e.k.big?80:PAY[e.kind]||3;coins(pay);num(c,'+'+pay,'coin');if(e.k.big){track('boss');meta.gren++;for(let i=0;i<6;i++)puddle(a.copy(e.m.g.position).add(b.set(rnd(3,-3),0,rnd(3,-3))),rnd(1.4,.6));explode(c,6,200,true);S.shake=.8;S.slow=1.1}
-  else if(e.k.fixed){explode(c,6,200,true);S.shake=.8;S.slow=1.1}else{track('kills');if(o.melee)track('melee');if(Math.random()<.07)drop(e.m.g.position);if(e.kind==='zombie'&&!e.risen&&!o.crit&&!o.black&&Math.random()<.12)e.revive=2.4}}}
+  else if(e.k.fixed){explode(c,6,200,true);S.shake=.8;S.slow=1.1}else{track('kills');if(o.melee)track('melee');if(Math.random()<.007)drop(e.m.g.position);if(e.kind==='zombie'&&!e.risen&&!o.crit&&!o.black&&Math.random()<.12)e.revive=2.4}}}
 const heal=v=>S.hp=Math.min(st.max,S.hp+v);
 function drop(p){const g=new THREE.Group();mk(g,cube,M.white,0,.5,0,.5,.38,.3);mk(g,cube,M.red,0,.5,0,.28,.1,.32);mk(g,cube,M.red,0,.5,0,.1,.28,.32);const l=glow(1.6,{color:0x9affb0,opacity:.6});l.position.y=.5;g.add(l);g.position.set(p.x,0,p.z);scene.add(g);packs.push({g,t:90,y:p.y})}
 // аптечка берётся кнопкой и только когда есть что лечить

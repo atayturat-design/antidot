@@ -152,7 +152,7 @@ function tick(dt){const cx=camera.position.x,cz=camera.position.z;let now=null;
   if(inside){now=t;
    if(lvl>0&&S.ow)S.ow.spawnT=Math.max(S.ow.spawnT,2); // наверх с улицы никто не лезет
    if(t.roof&&(lvl===2||lvl===4)&&!t.residents.some(p=>p.f===lvl)&&!t.woke[lvl]&&Math.abs(t.hy-lvl*FH)<.1){t.woke[lvl]=1;const[x,z]=W(t,0,-1.6),e=spawn(lvl===4?'runner':'zombie',[x,z]);e.cd=1.5;e.bite=1.2;SFX.growl()}
-   if(lvl===t.top&&!t.looted&&(t.roof||t.top>1)){const[x,z]=t.roof?W(t,1,1):W(t,0,-.8);if(Math.hypot(pos.x-x,pos.z-z)<1.5){t.looted=true;if(t.chestG)t.chestG.visible=false;const c=Math.round(t.roof?rnd(320,200):rnd(90,50));meta.coins+=c;meta.res.pistol=(meta.res.pistol||0)+(t.roof?24:8);if(t.roof)S.hp=st.max;say(t.roof?`Крыша! Тайник: ${c} монет, патроны, здоровье полное`:`Нашлась заначка: ${c} монет и патроны`,2600);SFX.coin();burst(new V3(x,t.hy+.9,z),30,0xffd040,5,.1);save()}}
+   if(lvl===t.top&&!t.looted&&(t.roof||t.top>1)){const[x,z]=t.roof?W(t,1,1):W(t,0,-.8);if(Math.hypot(pos.x-x,pos.z-z)<1.5){t.looted=true;if(t.chestG)t.chestG.visible=false;const c=Math.round(t.roof?rnd(320,200):rnd(90,50));meta.coins+=c;meta.res.pistol=(meta.res.pistol||0)+(t.roof?24:8);if(t.roof)S.hp=st.max;window.CRAFT?.find(t.roof?8:4);say(t.roof?`Крыша! Тайник: ${c} монет, патроны, здоровье полное`:`Нашлась заначка: ${c} монет и патроны`,2600);SFX.coin();burst(new V3(x,t.hy+.9,z),30,0xffd040,5,.1);save()}}
    if(!t.inside&&t.top)say(t.roof?'Высотка: лестницы у боковых стен, на крыше тайник':'Подъезд: лестницы у боковых стен',2200)}
   t.inside=inside}
  S.by=now?now.hy:0;S.room=now?roomBox(now):null;

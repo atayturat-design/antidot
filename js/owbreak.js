@@ -118,7 +118,7 @@ function tick(dt){if(!S.open)return;const t=S.t,cx=camera.position.x,cz=camera.p
   for(const w of h.walls){w.q.visible=true;for(const m of w.q.children)if(m.userData.lining)m.visible=dx*dx+dz*dz<90}
   if(inside&&!h.inside&&!h.woke){h.woke=true;say('Дом. Осмотритесь: тут может быть тайник',2200);if(Math.random()<.3&&foes.length<9){const e=spawn(Math.random()<.5?'zombie':'crawler',[h.x-dx*.6,h.z-h.front*1.6]);e.cd=Math.max(e.cd,1.2);e.bite=1;SFX.growl()}}
   h.inside=inside;
-  if(!h.looted&&Math.hypot(pos.x-h.chest.position.x,pos.z-h.chest.position.z)<1.3){h.looted=true;const c=Math.round(rnd(140,70));meta.coins+=c;meta.res.pistol=(meta.res.pistol||0)+8;say(`Тайник: ${c} монет и патроны`,2000);SFX.coin();burst(V(h.chest.position.x,.9,h.chest.position.z),24,0xffd040,4,.09);save()}
+  if(!h.looted&&Math.hypot(pos.x-h.chest.position.x,pos.z-h.chest.position.z)<1.3){h.looted=true;const c=Math.round(rnd(140,70));meta.coins+=c;meta.res.pistol=(meta.res.pistol||0)+8;window.CRAFT?.find(4);say(`Тайник: ${c} монет, патроны и хлам`,2000);SFX.coin();burst(V(h.chest.position.x,.9,h.chest.position.z),24,0xffd040,4,.09);save()}
   h.lid.rotation.x+=((h.looted?-1.7:0)-h.lid.rotation.x)*Math.min(1,dt*7)}}
 const updPrev=update;update=function(dt){updPrev(dt);if(S.mode==='play')tick(dt)};
 

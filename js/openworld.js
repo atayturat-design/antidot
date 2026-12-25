@@ -803,7 +803,7 @@ function defendTick(dt){if(!def)return;const q=Q[def.q],s=stage(q),d=Math.hypot(
  if(def.hp<=0){def.on=false;def.left=s.time;def.hp=100;say('Не удержали. Подойдите и начните снова',2400);Music.play('tense');return}
  if(def.left<=0){for(const e of[...foes])if(!e.k.big&&!e.owBoss&&e.m.g.position.distanceTo(pos)<16)damage(e,200);removeObj(def.g);def=null;Music.play('tense');advance(q)}}
 function pickups(dt){for(const m of[...marks]){m.g.rotation.y+=dt*1.4;if(Math.hypot(m.x-pos.x,m.z-pos.z)<1.6){removeObj(m.g);marks.splice(marks.indexOf(m),1);const q=Q[m.q],s=stage(q),p=qs(m.q);p.got.push(m.i);SFX.pick();burst(a.set(m.x,.8,m.z),14,0xffe0a0,3,.07);if(p.got.length>=s.at.length)advance(q);else{say(`${s.txt}: ${p.got.length} из ${s.at.length}`,1400);save()}}}
- for(const c of[...caches])if(Math.hypot(c.x-pos.x,c.z-pos.z)<1.4){removeObj(c.g);caches.splice(caches.indexOf(c),1);data().cache[c.i]=Date.now();const r=Math.random();SFX.pick();burst(a.set(c.x,.6,c.z),16,0xffd040,3,.07);
+ for(const c of[...caches])if(Math.hypot(c.x-pos.x,c.z-pos.z)<1.4){removeObj(c.g);caches.splice(caches.indexOf(c),1);data().cache[c.i]=Date.now();const r=Math.random();window.CRAFT?.find(3);SFX.pick();burst(a.set(c.x,.6,c.z),16,0xffd040,3,.07);
   say('Припасы: '+give(r<.4?{ammo:12}:r<.65?{coins:Math.round(rnd(70,30))}:r<.8?{gren:1}:r<.92?{ammo:8,coins:20}:{med:1}),1600);save()}}
 
 // главный кадр открытого мира — вместо глав и волн
