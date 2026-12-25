@@ -42,7 +42,9 @@ const TECH={
  last:{n:'Последний взмах',u:1,col:0xff3040,d:'всё чернеет, потом все враги разом получают разрез',use(){const l=live(17);flashVeil('black',900);S.inv=Math.max(S.inv,1.2);for(const e of l)e.stun=Math.max(e.stun||0,1.1);SFX.gong();
    add(new THREE.Group(),.75,null,()=>{for(const e of l)hit(e,pct(e,.55,240),{black:true});S.shake=1.3;S.stop=.14;SFX.boom();SFX.slash();buzz([80,40,200])})}}};
 // ---- новые техники ----
-const ghost=(col,scale,op=.9)=>{const g=blade(col,false);g.scale.setScalar(scale);bare(g);for(const m of g.children)if(m.isMesh&&m.material===steel){m.material=clear(col,op,{blending:THREE.AdditiveBlending});g.userData.own=m.material}return g};
+// весь призрачный клинок — одна фигура и один вызов отрисовки
+let ghostG=null;
+const ghost=(col,scale,op=.9)=>{ghostG??=join([[bladeG,0,0,0],[edges2,0,0,0],[hiltG,0,0,0]]);const g=new THREE.Group(),m=new THREE.Mesh(ghostG,clear(col,op,{blending:THREE.AdditiveBlending}));m.userData.noflash=true;g.add(m);g.scale.setScalar(scale);g.userData.own=m.material;return g};
 // призрачные клинки без мелочей рукояти и свечения: десятки таких не должны тормозить телефон
 const bare=g=>{for(const m of[...g.children])if(m.isSprite||m.geometry===ringG_||m.geometry===gripG)g.remove(m)},thin=()=>document.body.classList.contains('lite');
 const later=(t,f)=>add(new THREE.Group(),t,null,f);

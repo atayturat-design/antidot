@@ -163,7 +163,7 @@ function frame(dt){
  if(ringFx){ringFx.t+=dt;if(ringFx.t>.7)ringFx=null;else{const k=ringFx.t/.7;for(let i=0;i<3;i++)ring(pos.x,pos.y+.2+k*2-i*.3,pos.z,1.2-k*.5,.06,ringFx.c,18,k*6+i)}}
  showTick(dt);heatTick(dt);partTick(dt);
  for(const p of parts)dot(p.x,p.y,p.z,p.s*(1-p.t/p.life*.6),p.c,p.t*9,p.home?1.8:1);
- BARS.count=nb;DOTS.count=nd;for(const m of[BARS,DOTS])if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
+ BARS.count=nb;DOTS.count=nd;for(const m of[BARS,DOTS])if(m.count){const x=m.instanceMatrix,c=m.instanceColor;x.updateRange.count=m.count*16;c.updateRange.count=m.count*3;x.needsUpdate=c.needsUpdate=true}// отправляем только занятое
  let t='';for(const k in FX)t+=`${DEF[k].n} ${Math.ceil(FX[k].t)}с|`;const g=SWORDS.G;if(g?.lent>0&&g.held)t+=`${g.held.t.n} ${Math.ceil(g.lent)}с|`;if(S.weakT>S.t)t+=`Слабость ${Math.ceil(S.weakT-S.t)}с|`;
  if(t!==shown){shown=t;chips.replaceChildren(...t.split('|').filter(Boolean).map(s=>{const b=document.createElement('b');b.textContent=s;const k=Object.keys(DEF).find(k=>s.startsWith(DEF[k].n));b.style.setProperty('--c',k?DEF[k].c:s.startsWith('Слаб')?'#888':'#d8d0e8');return b}))}}
 const updPrev=update;update=function(dt){
