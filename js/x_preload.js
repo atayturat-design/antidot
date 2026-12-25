@@ -16,10 +16,11 @@ const kinds=Object.keys(KIND);
 for(let i=0;!light&&i<kinds.length;i+=4)steps.push(['Заражённые и боссы',()=>{const g=new THREE.Group();for(const k of kinds.slice(i,i+4)){try{const m=KIND[k].make();if(m?.g)g.add(m.g)}catch(e){}}scene.add(g);try{bake()}finally{scene.remove(g)}}]);
 // территории (свои и боссов) раскрываются один раз под заставкой: шейдеры и фактуры готовятся сейчас, а не в бою.
 // Ничего не сохраняется и не пишется на экран.
-function quiet(fn){const keep=[say,chat],mode=S.mode,m=JSON.stringify(meta),{meta:_,...rest}=store,st=JSON.stringify(rest),disk=localStorage.antidot;say=()=>{};chat=()=>{};
+function quiet(fn){const keep=[say,chat],mode=S.mode,m=JSON.stringify(meta),{meta:_,...rest}=store,st=JSON.stringify(rest),disk=localStorage.antidot,hero_={...S};say=()=>{};chat=()=>{};
  try{S.mode='play';fn()}catch(e){console.error('preload territory',e)}finally{
   try{window.DOMAIN?.stop(true);if(S.domain>0){S.domain=0;endDomain(true)}S.bossDom=0;clearAll()}catch(e){console.error(e)}
   S.mode=mode;[say,chat]=keep;
+  for(const k in S){const v=S[k];if(v===null||typeof v!=='object')S[k]=hero_[k]}
   // всё, что успело записаться, возвращаем как было
   const{meta:__,...now}=store;if(JSON.stringify(now)!==st){for(const k in now)delete store[k];Object.assign(store,JSON.parse(st))}
   if(JSON.stringify(meta)!==m){for(const k in meta)delete meta[k];Object.assign(meta,JSON.parse(m))}store.meta=meta;
