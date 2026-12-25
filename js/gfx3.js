@@ -96,13 +96,14 @@ if(uQ>.5){
  acc/=1.+dot(acc,vec3(.5));
  gl_FragColor.rgb=col+acc*(col*.6+.04+.045*gTx)*(1.+gPud*.5);
  // мокрая земля: фонари отражаются вытянутыми дорожками
- if(up>.5&&vGw.y<.14&&uWet>0.){
+ float wd_=length(vGw-cameraPosition);
+ if(up>.5&&vGw.y<.14&&uWet>0.&&wd_<30.){
   vec3 vv=normalize(vGw-cameraPosition),rr=vec3(vv.x,-vv.y,vv.z);
   rr=normalize(rr+vec3((gTx-.5)*.09,0.,(texture2D(uTex,vGw.xz*.9).r-.5)*.09));
   vec3 ref=vec3(0.);
   for(int i=0;i<${N_LAMP};i++){vec3 d=uLP[i].xyz-vGw;float t=max(dot(d,rr),0.);vec3 q=d-rr*t;
    ref+=uLC[i]*exp(-(dot(q.xz,q.xz)*5.+q.y*q.y*.35));}
-  float fr=.3+.7*pow(1.-clamp(-vv.y,0.,1.),3.);
+  float fr=(.3+.7*pow(1.-clamp(-vv.y,0.,1.),3.))*(1.-smoothstep(20.,30.,wd_));
   gl_FragColor.rgb+=ref*fr*uWet*(.7+gPud*2.2+gTx*.5);
   gl_FragColor.rgb+=uSky*fr*uWet*.1*(.4+gPud);
  }

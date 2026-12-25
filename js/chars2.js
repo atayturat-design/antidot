@@ -55,6 +55,7 @@ function rig(){const map=new Map(),f=(bone,lit)=>{let r=map.get(bone);if(!r)map.
   if(key&&!got)cache[key]=made};
  f.map=map;return f}
 
+window.RIG=rig;
 // ореолы вокруг глаз
 const plane=new THREE.PlaneGeometry(1,1),haloMs={};
 function haloM(color){const k=color??'eye';if(haloMs[k])return haloMs[k];const m=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,opacity:.85});if(color===undefined)m.color=eyeMat.color;else m.color.setHex(color);return haloMs[k]=m}

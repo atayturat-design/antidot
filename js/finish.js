@@ -5,12 +5,16 @@ const css=document.createElement('style');css.textContent='#finbars{position:fix
 const lines=bars.firstChild,title=bars.lastChild,H=Math.PI/2;
 let spd=0,inv=0,next=0,last=-1;
 const impact=(t=.09)=>{inv=Math.min(t,.07);$('c').style.filter='brightness(1.5) contrast(1.15)'};
+// ближнее оружие бьёт тяжело: долгая пауза удара, проседание, глухой звук
+const steel=f=>!f.K.gun&&WPN[f.w]?.melee;
+SFX.heavy=(k=1)=>{snd('sine',95,28,.42,.55*k);snd('triangle',60,24,.5,.35*k);snd('noise',520,70,.3,.45*k,1)};
 const chest=f=>center(f.e,new V3);
 const side=(f,k)=>new V3(f.uz*k,0,-f.ux*k); // вбок от линии удара
 const cut=(f,ang,len=2.4,mat=boltRed)=>{const c=chest(f),s=side(f,Math.cos(ang)),u=Math.sin(ang);bolt(c.clone().addScaledVector(s,len/2).setY(c.y+u*len/2),c.clone().addScaledVector(s,-len/2).setY(c.y-u*len/2),mat,.05,.3,.03);bolt(c.clone().addScaledVector(s,len/2.4).setY(c.y+u*len/2.4),c.clone().addScaledVector(s,-len/2.4).setY(c.y-u*len/2.4),boltBlue,.02,.22,.02)};
 const hit=(f,power,dir,head)=>{const c=chest(f);if(head)c.y+=f.e.k.h*.32;GORE.spray(c,dir,16*power|0,7);GORE.cloud(c,.22*power);if(S.w==='shotgun')shock(c,0xffffff,1.1*power,.18);S.shake=Math.max(S.shake,.25*power);spd=Math.max(spd,.55);buzz(30*power|0);SFX.flesh();if(foes.includes(f.e)){f.e.flash=0;setFlash(f.e,false);f.jerk=1;
   // куда согнуться: вбок и назад от удара, с каждым ударом слабее держится на ногах
   const sx=dir.x*f.uz-dir.z*f.ux,bk=dir.x*f.ux+dir.z*f.uz,R=f.react;R.x=clamp(bk||rnd(1,-1)*.6,-1,1);R.z=clamp(sx||rnd(1,-1),-1,1);R.k=1;R.weak=Math.min(1,R.weak+.2*power);f.freeze=.055*power;
+  if(steel(f)){f.freeze=.13*power;f.heave=Math.min(1,.65*power);S.shake=Math.max(S.shake,.42*power);SFX.heavy(.5*power);buzz([55*power|0,25,45*power|0])}
   GORE.splat(f.base.x+dir.x*rnd(1.8,.8),0,f.base.z+dir.z*rnd(1.8,.8),.2,.8,Math.atan2(dir.x,dir.z))}};
 // поза врага поверх его обычной анимации
 function react(f,e,dt){const j=e.m.j,R=f.react;if(!j)return;R.k=Math.max(0,R.k-dt*3.4);const k=Math.sin(Math.min(1,R.k)*1.57),w=R.weak,sh=Math.sin(S.t*31)*k*.25;
@@ -21,7 +25,8 @@ function react(f,e,dt){const j=e.m.j,R=f.react;if(!j)return;R.k=Math.max(0,R.k-d
 const ghostM=Array.from({length:5},()=>{const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xff2848,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});const add=(geo,x,y,sx,sy,sz)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,0);q.scale.set(sx,sy,sz);g.add(q)};add(sph,0,1.62,.17,.19,.17);add(sph,0,1.12,.27,.42,.19);add(cube,-.13,.42,.13,.8,.16);add(cube,.13,.42,.13,.8,.16);g.visible=false;scene.add(g);return{g,m,t:1}});let gk=0;
 const ghost=()=>{return;const q=ghostM[gk++%ghostM.length];q.g.position.copy(pos);q.g.rotation.y=S.face;q.g.visible=true;q.t=0};
 const fwd=f=>new V3(f.ux,0,f.uz);
-function lethal(f,melee){f.hit=true;if(!foes.includes(f.e))return;lethalPrev(f.e,f.e.hp+1,{dir:fwd(f),crit:true,melee});S.stop=.1;const big=S.w==='shotgun';S.shake=big?1:.45;spd=1;buzz([60,30,140]);big?SFX.boom():SFX.flesh();screenBlood(3)}
+function lethal(f,melee){f.hit=true;if(!foes.includes(f.e))return;lethalPrev(f.e,f.e.hp+1,{dir:fwd(f),crit:true,melee});S.stop=.1;const big=S.w==='shotgun';S.shake=big?1:.45;spd=1;buzz([60,30,140]);big?SFX.boom():SFX.flesh();screenBlood(3);
+ if(melee&&WPN[melee]?.melee){f.freeze=Math.max(f.freeze,.16);f.heave=1;S.shake=Math.max(S.shake,.6);SFX.heavy(.8);buzz([90,30,160])}}
 // ---- позы героя по ключевым кадрам ----
 // кадр: [t, оружие xyz, наклон xyz, левая рука xyz, корпус xyz, таз высота, таз вперёд, правая стопа (вперёд, подъём), левая стопа, хват левой за оружие, взгляд]
 const N={w:[-.24,.24,.3],r:[0,0,0],o:[.34,.12,.14],t:[0,0,0],y:-.03,z:0,l:[-.2,0,.2,0],g:0,h:0};
@@ -141,6 +146,7 @@ function end(){const f=S.fin;if(!f)return;for(const q of ghostM)q.g.visible=fals
 const to=new V3;
 const updPrev=update;update=function(dt){const f=S.fin;if(!f){updPrev(dt);return}
  const K=f.K,u=f.t-K.T,slow=f.freeze>0?.04:u>-.06&&u<.04?.25:u>=.04&&u<.45?.38:1;f.freeze=Math.max(0,f.freeze-dt);S.t+=dt;f.t+=dt*slow;const t=f.t,e=f.e;
+ f.heave=Math.max(0,(f.heave||0)-dt*slow*2.4);
  if(inv>0&&(inv-=dt)<=0)$('c').style.filter='';spd=Math.max(0,spd-dt*2.6);lines.style.opacity=spd*.7;lines.style.transform=`rotate(${Math.floor(performance.now()/45)*7}deg)`;
  // место героя вокруг врага: идём по дуге (угол и расстояние отдельно), чтобы не пройти сквозь жертву
  let[an,r]=K.at(t);if(r<0){an+=Math.PI;r=-r}
@@ -154,7 +160,7 @@ const updPrev=update;update=function(dt){const f=S.fin;if(!f){updPrev(dt);return
  // оружие всегда в руке: если поза просит дальше, чем достаёт рука, оружие остаётся в кулаке
  {const h=hero.arm[0].h.position;if(hero.wp.position.distanceToSquared(h)>.0009)hero.wp.position.copy(h)}floorFeet(hero);
  if(K.flick&&!f.done&&t>K.T+.66){f.done=true;const d=a.set(f.uz,0,-f.ux).clone();GORE.spray(a.set(pos.x+d.x*.5,pos.y+1,pos.z+d.z*.5),d,14,4)}
- if(foes.includes(e)){e.m.g.rotation.y=Math.atan2(-f.ux,-f.uz);e.m.anim(e,dt*slow,0);react(f,e,dt*slow);f.jerk=Math.max(0,f.jerk-dt*7);e.m.g.position.x=f.base.x+f.ux*f.jerk*.16+rnd(f.jerk,-f.jerk)*.06;e.m.g.position.z=f.base.z+f.uz*f.jerk*.16+rnd(f.jerk,-f.jerk)*.06;e.m.g.rotation.x=-f.jerk*.2;if(e.flash>0&&(e.flash-=dt)<=0)setFlash(e,false);K.lift?.(f,t);kneel(e)}
+ if(foes.includes(e)){e.m.g.rotation.y=Math.atan2(-f.ux,-f.uz);e.m.anim(e,dt*slow,0);react(f,e,dt*slow);f.jerk=Math.max(0,f.jerk-dt*7);e.m.g.position.x=f.base.x+f.ux*f.jerk*.16+rnd(f.jerk,-f.jerk)*.06;e.m.g.position.z=f.base.z+f.uz*f.jerk*.16+rnd(f.jerk,-f.jerk)*.06;e.m.g.rotation.x=-f.jerk*.2;if(f.heave>0&&e.m.j){e.m.j.chest.rotation.x+=.24*f.heave;e.m.j.head.rotation.x+=.3*f.heave}if(e.flash>0&&(e.flash-=dt)<=0)setFlash(e,false);K.lift?.(f,t);kneel(e)}
  while(f.i<K.ev.length&&t>=K.ev[f.i][0]){burst(a.set(pos.x,.1,pos.z),7,0x6a5a4a,3,.09);if(f.i===K.ev.length-1&&!K.lie&&foes.includes(e))e.m.g.rotation.x=0;K.ev[f.i++][1](f)}
  if(f.fly&&!e.rag){const q=t-K.T,far=Math.min(2.1,(e.kb?Math.hypot(e.kb.x,e.kb.z):8)*.17),k=1-(1-clamp(q/.65,0,1))**2,w=a.set(f.base.x+f.ux*far*k,0,f.base.z+f.uz*far*k);collide(w,.3);e.m.g.position.set(w.x,Math.max(0,q*6-q*q*9),w.z);e.m.g.rotation.x=-Math.sin(clamp(q/.65,0,1)*Math.PI)*.7; // заваливает тело сама анимация смерти
   if(Math.random()<.8)GORE.spray(chest(f),fwd(f),2,2)}
@@ -178,7 +184,9 @@ const camPrev=cam;cam=function(dt){const f=S.fin;if(!f||S.mode!=='play'){camPrev
  if(cutNow||!clear(f.coT))f.coT=OFF.find(clear)??OFF.reduce((b,o)=>Math.min(len,reach(o))+(open_(o)?len*.7:0)>Math.min(len,reach(b))+(open_(b)?len*.7:0)?o:b,0);f.co+=(f.coT-f.co)*(cutNow?1:Math.min(1,dt*9));
  const dir=base+f.co,k_=clamp(reach(f.co)/len,1.1/len,1);camera.position.set(f.look.x+Math.sin(dir)*r*k_,pos.y+f.look.y+rise*k_,f.look.z+Math.cos(dir)*r*k_);
  if(S.shake>0){S.shake=Math.max(0,S.shake-dt*3);camera.position.x+=rnd(S.shake,-S.shake)*.13;camera.position.y+=rnd(S.shake,-S.shake)*.13}
- camera.lookAt(f.look.x,pos.y+f.look.y,f.look.z);const want=fov+(spd>.8?6:0);if(Math.abs(camera.fov-want)>.1){camera.fov=want;camera.updateProjectionMatrix()}};
+ // камера проседает и наезжает вместе с ударом
+ const hv=f.heave||0;camera.position.y-=.14*hv;
+ camera.lookAt(f.look.x,pos.y+f.look.y-.09*hv,f.look.z);const want=fov+(spd>.8?6:0)-6*hv*hv;if(Math.abs(camera.fov-want)>.1){camera.fov=want;camera.updateProjectionMatrix()}};
 const clearPrev=resetCombat;resetCombat=function(){end();next=0;clearPrev()};
 window.FIN={back:e=>back(e,{melee:'knife'}),posing,P,leg,KINDS,cut,hit,chest,side,fwd,lethal,impact,start,speed:v=>spd=v};
 })();

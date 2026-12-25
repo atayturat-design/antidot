@@ -12,15 +12,17 @@ const STRIKE={
 // точки на самом теле: шея и макушка склонённой головы
 const hp=new V3,neck=(f,v)=>{const j=f.e.m.j;(j.chest||j.hips).getWorldPosition(v);v.y+=.2;j.head.getWorldPosition(hp);hp.y+=.04;return v.lerp(hp,.55)},
  skull=(f,v)=>{f.e.m.j.head.getWorldPosition(v);v.y+=.08;return v};
-const HITS={axe:T=>[S_(T,{p:skull,d:[0,-.75,.66],s:[0,-1],L:.58,in:.1,hold:.3,out:.2})],katana:T=>[S_(T,{p:neck,d:[.45,-.1,.88],s:[1,0],L:.95,in:.09,hold:.08,out:.14})],knife:T=>[S_(T,{p:neck,d:[0,-.72,.7],L:.49,in:.1,hold:.36,out:.16})]};
+const HITS={axe:T=>[S_(T,{p:skull,d:[0,-.75,.66],s:[0,-1],L:.58,in:.13,hold:.42,out:.22,push:.08})],katana:T=>[S_(T,{p:neck,d:[.45,-.1,.88],s:[1,0],L:.95,in:.11,hold:.17,out:.16})],knife:T=>[S_(T,{p:neck,d:[0,-.72,.7],L:.49,in:.13,hold:.48,out:.22,push:.12})]};
 // клинок вошёл: кровь и пауза, жертва ещё на месте; падает, когда его выдёргивают
-const PULL={knife:.34,axe:.28,katana:.07};
+const PULL={knife:.48,axe:.4,katana:.16};
 const DIST={knife:.82,katana:1.12,axe:1.08};
-function stab(f,w,at){const e=f.e,c=(at||(w==='axe'?skull:neck))(f,new V3);spurt(e,at?'chest':'head',fwd(f).multiplyScalar(-.6),1.3,8);impact(.07);f.freeze=.12;S.shake=.45;
- GORE.spray(c,fwd(f).multiplyScalar(-1),22,4);GORE.spray(c,new V3(0,1,0),14,4);f.react.k=1;f.react.x=1;f.react.weak=1;buzz([50,30,90]);SFX.flesh();SFX.crunch?.(1.2);
+function stab(f,w,at){const e=f.e,c=(at||(w==='axe'?skull:neck))(f,new V3);spurt(e,at?'chest':'head',fwd(f).multiplyScalar(-.6),1.3,8);impact(.07);f.freeze=.3;f.heave=1;S.shake=.75;SFX.heavy(1);
+ GORE.spray(c,fwd(f).multiplyScalar(-1),22,4);GORE.spray(c,new V3(0,1,0),14,4);f.react.k=1;f.react.x=1;f.react.weak=1;buzz([130,40,190]);SFX.flesh();SFX.crunch?.(1.2);
  if(w==='knife')SFX.slice?.(1.2);else if(w==='axe')SFX.thud?.(1.4)}
+// второй толчок: дослать клинок до упора
+function drive(f){const e=f.e;f.freeze=.13;f.heave=1;S.shake=Math.max(S.shake,.55);SFX.heavy(.75);SFX.crunch?.(1);buzz([90,30,60]);spurt(e,'chest',fwd(f).multiplyScalar(-.5),.9,6);GORE.spray(neck(f,new V3),new V3(0,1,0),12,3)}
 // жертва падает
-function blow(f,w){const e=f.e,c=neck(f,new V3);impact(.05);
+function blow(f,w){const e=f.e,c=neck(f,new V3);impact(.05);f.freeze=.11;f.heave=1;SFX.heavy(w==='knife'?.6:1);buzz([60,20,120]);
  const dir=w==='katana'?side(f,1).multiplyScalar(.8).addScaledVector(fwd(f),.6):fwd(f);
  if(w==='katana'){cut(f,.08,3.6);SFX.slice?.(1.6)}else if(w==='axe')cut(f,1.57,3.2);
  if(w!=='knife')rip(e,'head',side(f,w==='axe'?.4:1));
@@ -36,7 +38,7 @@ function clear(K){const w=kindW(K);if(!MELEE.includes(w)||K.back)return;const a0
  K.at=t=>t<a0?at(t):[0,DIST[w]];
  K.face=t=>t<a0?face?.(t):null;
  K.cams=[...K.cams.filter(c=>c[0]<a0),[a0,H*.9,3.5,1.3,1.1,48],[T+.42,H*.8,3.7,1.5,.8,48],[T+.95,H*.5,5,1,1,48]];
- K.ev=[...K.ev.slice(0,last),[a0,f=>{f.side=-1;hit(f,1.3,fwd(f));SFX.block();SFX.thud?.(1)}],[T-.3,f=>SFX.click()],[T,f=>stab(f,w)],[T+PULL[w],f=>blow(f,w)]];
+ K.ev=[...K.ev.slice(0,last),[a0,f=>{f.side=-1;hit(f,1.3,fwd(f));SFX.block();SFX.thud?.(1)}],[T-.3,f=>SFX.click()],[T,f=>stab(f,w)],...(w==='katana'?[]:[[T+.2,drive]]),[T+PULL[w],f=>blow(f,w)]];
  K.pose=(f,h,t)=>{if(t<a0){pose(f,h,t);return}h.b.rotation.y=0;mine(f,h,t);plant(h);ik(h.arm[0],h.wp.position.x,h.wp.position.y,h.wp.position.z,-1);h.wp.position.copy(h.arm[0].h.position);aim(f,h,t,hits);
   if(w!=='knife'&&t<T+.5){const A=h.arm[1],o=new V3(0,0,w==='axe'?.2:-.16).applyQuaternion(h.wp.quaternion).add(h.wp.position);ik(A,o.x,o.y,o.z,1)}};
  K.lift=(f,t)=>{if(t<a0){lift?.(f,t);return}bow(f,sm01((t-a0)/.22))}}
@@ -50,7 +52,7 @@ function back(w,n){const T=1.3,mine=posing([P(0,{w:[-.3,.3,.3],o:[.15,.45,.5],t:
  KINDS.push({n,wp:w,w,own:1,back:true,T,
   cams:[[0,H*1.2,3.2,1.5,1.1,48],[.62,H*.9,3.3,1.3,1.1,46],[T+.42,H*.7,3.6,1.6,.7,48],[T+.95,H*.5,5,1,1,48]],
   at:()=>[0,w==='knife'?.62:DIST[w]*.82],
-  ev:[[0,f=>{f.side=-1}],[.24,f=>{hit(f,.5,fwd(f).multiplyScalar(-1));SFX.thud?.(.7)}],[.62,f=>{f.react.k=1;f.react.x=-1;f.jerk=.7;SFX.gurgle?.(1)}],[T-.3,f=>SFX.click()],[T,f=>stab(f,w)],[T+PULL[w],f=>blow(f,w)]],
+  ev:[[0,f=>{f.side=-1}],[.24,f=>{hit(f,.5,fwd(f).multiplyScalar(-1));SFX.thud?.(.7)}],[.62,f=>{f.react.k=1;f.react.x=-1;f.jerk=.7;SFX.gurgle?.(1)}],[T-.3,f=>SFX.click()],[T,f=>stab(f,w)],...(w==='katana'?[]:[[T+.2,drive]]),[T+PULL[w],f=>blow(f,w)]],
   pose(f,h,t){h.b.rotation.y=0;mine(f,h,t);plant(h);ik(h.arm[0],h.wp.position.x,h.wp.position.y,h.wp.position.z,-1);h.wp.position.copy(h.arm[0].h.position);aim(f,h,t,hits)},
   // жертва стоит спиной и оседает
   lift(f,t){const e=f.e;e.m.g.rotation.y=Math.atan2(f.ux,f.uz);const j=e.m.j;bow(f,sm01((t-.5)/.5)*.85);if(j&&t<T){const k=sm01((t-.2)/.2);j.head.rotation.x-=.9*k;j.chest.rotation.x-=.3*k;for(const i of[0,1]){j['s'+i].rotation.x-=1.3*k;j['e'+i].rotation.x-=1.4*k}}}})}
@@ -71,7 +73,7 @@ for(const w of MELEE){
   mine:posing([P(0,{}),P(.14,{w:[-.34,.3,.3],y:-.04,l:[-.25,0,.2,.3]}),P(.28,{w:[-.36,.34,.2],t:[-.2,0,0],y:-.06,l:[-.25,0,.72,.32]}),P(.45,{w:[-.34,.34,.3],o:[.06,.55,.5],y:-.12,l:[-.3,0,.35,0]}),
    ...STRIKE[w==='knife'?'katana':w](.6,T1).slice(1),...calmAt(T1)]),
   hits:[S_(T1,{p:w==='axe'?neck:w==='knife'?skull:neck,d:w==='axe'?[.55,-.5,.66]:[.8,-.08,.6],s:[1,0],L:{knife:.44,katana:.95,axe:.6}[w],in:.1,hold:w==='katana'?.08:.34,out:.16})],
-  ev:[[.28,kick],[T1-.3,f=>SFX.click()],[T1,f=>stab(f,w)],[T1+PULL[w],f=>blow(f,w)]],
+  ev:[[.28,kick],[T1-.3,f=>SFX.click()],[T1,f=>stab(f,w)],...(w==='katana'?[]:[[T1+.2,drive]]),[T1+PULL[w],f=>blow(f,w)]],
   lift(f,t){turned(f);bow(f,sm01((t-.3)/.2)*.95)}});
  // 2. насквозь в спину, провернуть и отпихнуть
  const T2=1.35,d2={knife:.66,katana:.95,axe:1}[w];

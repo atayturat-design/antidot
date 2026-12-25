@@ -39,7 +39,7 @@ const SKINS={
   body(a){for(const s of[-1,1]){a(ball,tm(0x2a3448),s*.33,.54,0,.19,.12,.2);a(cube,tm(0x4a5870),s*.33,.65,0,.17,.035,.24);a(cube,gm(0x60c8ff),s*.42,.55,.0,.012,.03,.22);a(cyl,tm(0x2a3448),s*.14,.46,-.3,.06,.3,.06,.5);live(a(ball,gm(0x60e0ff),s*.14,.33,-.38,.04,.05,.04),{blink:9})}a(cube,tm(0x222c40),0,.3,.19,.36,.34,.07);a(cyl,gm(0xbff0ff),0,.33,.232,.065,.015,.065,1.57);halo(a,0x60c8ff,0,.33,.27,.55)}},
  night:{n:'Ночной охотник',d:'Горящие глаза, шипы и крылья тьмы',cost:{part:6,venom:4,soul:3},time:600,pal:P(0x0c0610,0x08050a,0x6a0a14,0x140a18),
   head(a){for(const s of[-1,1]){a(ball,gm(0xff2030),s*.062,.055,.175,.028,.018,.015);halo(a,0xff2030,s*.062,.055,.19,.2)}for(let i=0;i<3;i++)a(cube,tm(0x1a0c20),0,.23-i*.03,-.03-i*.09,.03,.14,.05,-.6-i*.3)},
-  body(a){for(const s of[-1,1]){for(let i=0;i<3;i++)a(cube,tm(0x1a0c20),s*(.27+i*.05),.58-i*.02,-.03,.035,.17-i*.02,.05,0,0,-s*.55);for(let i=0;i<5;i++)live(a(cone,tm(0x22082c),s*(.25+i*.11),.52-i*.04,-.3,.045,.42-i*.04,.012,.2,0,-s*(1+i*.2)),{flap:s*(.1+i*.04)})}a(cube,tm(0x3a0610),0,.0,-.24,.4,.6,.03,.18)}},
+  body(a){for(const s of[-1,1]){for(let i=0;i<3;i++)a(cube,tm(0x1a0c20),s*(.27+i*.05),.58-i*.02,-.03,.035,.17-i*.02,.05,0,0,-s*.55);for(let i=0;i<5;i++)live(a(cone,tm(0x22082c),s*(.25+i*.11),.52-i*.04,-.3,.045,.42-i*.04,.012,.2,0,-s*(1+i*.2)),{flap:s*(.1+i*.04)})}for(let i=-2;i<=2;i++)live(a(cube,tm(i%2?0x2a040c:0x1a0410),i*.085,.0-Math.abs(i)*.02,-.245,.075,.62-Math.abs(i)*.09,.018,.18,0,i*.06),{flap:.05*(i||1)})}},
  devour:{n:'Пожиратель тьмы',d:'Особый облик: рога, живые клинки за спиной и багровая аура',rare:1,aura:0xff1030,cost:{core:4,soul:5,steel:4,heart:2},time:900,pal:P(0x07040a,0x050306,0xff1830,0x1a040a,0x0a0206),
   head(a){for(const s of[-1,1]){a(cone,tm(0x1a060c),s*.14,.25,-.02,.055,.26,.055,-.3,0,-s*.55);a(cone,gm(0xff2030),s*.215,.37,-.06,.024,.13,.024,-.45,0,-s*.2);a(cube,gm(0xff3040),s*.064,.055,.178,.055,.016,.012,0,0,s*.35);halo(a,0xff1030,s*.064,.055,.2,.26,.8)}a(cube,tm(0x0a0206),0,-.05,.15,.2,.09,.08);for(let i=-2;i<=2;i++)a(cone,gm(0xe8d8d0),i*.035,-.04,.195,.012,.05,.012,3.14)},
   body(a){for(let i=0;i<6;i++){const k=i/6*6.283;live(a(cube,tm(0x14060a),Math.cos(k)*.5,.45,-.34+Math.sin(k)*.12,.035,.34,.012,0,0,k),{orbit:.52,k,v:.55,z:-.36,cy:.45,wheel:1});}
@@ -49,7 +49,7 @@ const cone=new THREE.ConeGeometry(1,1,6);
 function apply(h,id){const s=SKINS[id]||SKINS.base;for(const q of h.skinfx||[])q.parent?.remove(q);h.skinfx=[];
  window.BL?.dress?.(h,s.pal);
  const add=bone=>{const f=(geo,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{const q=mk(bone,geo,m,x,y,z,sx,sy,sz,rx,ry,rz);q.userData.keep=true;q.userData.noflash=true;h.skinfx.push(q);return q};f.bone=bone;f.list=h.skinfx;return f};
- if(h.head)s.head?.(add(h.head));if(h.t)s.body?.(add(h.t));h.skin=id}
+ if(h.head)s.head?.(add(h.head));if(h.t)s.body?.(add(h.t));window.SKINDETAIL?.(h,SKINS[id]?id:'base',h.skinfx);h.skin=id}
 const dressPrev=dress;dress=function(){dressPrev();apply(hero,meta.wear)};
 window.SKINS={list:SKINS,apply};
 let auraT=0;const skinPrev=fxTick;fxTick=function(dt){skinPrev(dt);const t=performance.now()*.001;

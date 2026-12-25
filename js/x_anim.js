@@ -145,7 +145,7 @@ function heroLegs(h,x,dt,sp,aiming,s,melee,swing,air){const w=1-Math.max(x.air,x
  let vx=s.vx||0,vz=s.vz||0;const ry=h.g.rotation.y,face=s.face||0;if(!vx&&!vz&&sp){vx=Math.sin(face)*sp;vz=Math.cos(face)*sp}
  const lx=vx*Math.cos(ry)-vz*Math.sin(ry),lz=vx*Math.sin(ry)+vz*Math.cos(ry),v=Math.hypot(lx,lz)/sc,dx=v>.01?lx/sc/v:0,dz=v>.01?lz/sc/v:1;
  const fwd=clamp(dx*Math.sin(byaw)+dz*Math.cos(byaw),0,1),side=Math.abs(dx*Math.cos(byaw)-dz*Math.sin(byaw));
- const moving=sp>.5&&v>.3;if(moving){stride(v,.66*(1-.3*side)*(.8+.2*fwd),G);x.cyc+=dt*G.f;h.ph=TAU*x.cyc+Math.PI/2}
+ const moving=sp>.5&&v>.3;if(moving){stride(v,(.66+.12*(h.hm?.r||0)*fwd)*(1-.3*side)*(.8+.2*fwd),G);x.cyc+=dt*G.f;h.ph=TAU*x.cyc+Math.PI/2}
  const P=STAND[melee?((s.w||'')==='knife'?'knife':'blade'):aiming?'gun':'idle'];
  let hy=P[3]+Math.sin(x.t*2.1)*.004;
  // выпад при ударе стоя
@@ -155,9 +155,9 @@ function heroLegs(h,x,dt,sp,aiming,s,melee,swing,air){const w=1-Math.max(x.air,x
   let z=i?P[0]:P[1],la=P[2],yw=i?.06:-.32;if(lunge){z=lerp(z,i===lead?.36:-.3,lunge);la=lerp(la,.18,lunge)}
   // стойка: в осях бёдер
   const cy=Math.cos(byaw),sy=Math.sin(byaw);T[i].set(sd*la*cy+z*sy,box.s,-sd*la*sy+z*cy);yawF[i]=byaw+yw;pit[i]=0;stW[i]=1;
-  if(m>.01&&moving){const F=footAt(((x.cyc+i*.5)%1+1)%1,G,.08,.27,fwd,FT[i]),A_=ankle(box,F.pitch,AK),lat=sd*(.115+.06*side),fx=Math.sin(byaw),fz=Math.cos(byaw);
+  if(m>.01&&moving){const F=footAt(((x.cyc+i*.5)%1+1)%1,G,.08,.27+.24*(h.hm?.r||0),fwd,FT[i]),A_=ankle(box,F.pitch,AK),lat=sd*(.115+.06*side),fx=Math.sin(byaw),fz=Math.cos(byaw);
    T[i].lerp(ik1.set(dx*F.x+cy*lat+fx*A_.z,A_.y+F.lift,dz*F.x-sy*lat+fz*A_.z),m);yawF[i]=lerp(yawF[i],byaw+sd*.06,m);pit[i]=F.pitch*m;stW[i]=lerp(1,F.st,m)}}
- if(m>.01&&moving){const c=Math.cos(2*TAU*(x.cyc-G.d/2));hy=lerp(hy,lerp(.915+.012*c,.93-.012*c,G.r),m)}
+ if(m>.01&&moving){const c=Math.cos(2*TAU*(x.cyc-G.d/2));hy=lerp(hy,lerp(.915+.012*c,.93-(.012+.02*(h.hm?.r||0))*c,G.r),m)}
  if(lunge)hy=lerp(hy,.83,lunge);
  // приземление: короткий присед
  const sq=h.hm?Math.sin(Math.min(1,h.hm.sq)*1.57):0;hy-=sq*.14;
@@ -174,7 +174,7 @@ function heroLegs(h,x,dt,sp,aiming,s,melee,swing,air){const w=1-Math.max(x.air,x
   qF.copy(qT).multiply(qK).invert().multiply(qI).multiply(q3.setFromAxisAngle(Y1,yawF[i])).multiply(q2.setFromAxisAngle(X1,pit[i]));f.quaternion.slerp(qF,w)});
  // корпус чуть вперёд, без «приседа»
  if(!s.dash){const fv=moving?dx*Math.sin(byaw)+dz*Math.cos(byaw):0,lean=(moving?clamp(.04+.024*v*fv,-.06,.17):.05)-(aiming&&!melee?(s.pitch||0)*.3:0),old=h.t.rotation.x,k=(swing?.25:.85)*w;
-  h.t.rotation.x=lerp(old,lean,k);h.head.rotation.x+=(old-h.t.rotation.x)*.6}}
+  h.t.rotation.x=lerp(old,lean+(aiming&&!melee?.04:.2)*(h.hm?.r||0),k);h.head.rotation.x+=(old-h.t.rotation.x)*.75}}
 
 // ---- заражённые на ногах: шаг и бег (поверх всех прежних слоёв, чтобы колено не сгибалось второй раз) ----
 function zombieLegs(e,dt,v){const m=e.m,j=m.j,g=m.g,p=g.position,x=m.xgait||(m.xgait={x:p.x,z:p.z,v:0,dx:0,dz:1,cyc:Math.random(),w:0,hy:.82});

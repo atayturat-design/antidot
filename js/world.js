@@ -173,9 +173,9 @@ const sets=new THREE.Group();scene.add(sets);
 
 // выталкивание из препятствий; возвращает высоту пола под ногами
 function collide(p,r,step=.65){let floor=0,hit=null;for(const o of SOL){if(o.on===false)continue;const dx=p.x-o.x,dz=p.z-o.z;
- if(o.hx){const cx=clamp(dx,-o.hx,o.hx),cz=clamp(dz,-o.hz,o.hz),ex=dx-cx,ez=dz-cz,d=Math.hypot(ex,ez);if(d>=r)continue;if(p.y>=o.top-step){if(d<r*.6)floor=Math.max(floor,o.top);continue}
+ if(o.hx){if(dx>=o.hx+r||dx<=-o.hx-r||dz>=o.hz+r||dz<=-o.hz-r)continue;const cx=clamp(dx,-o.hx,o.hx),cz=clamp(dz,-o.hz,o.hz),ex=dx-cx,ez=dz-cz,d=Math.hypot(ex,ez);if(d>=r)continue;if(p.y>=o.top-step){if(d<r*.6)floor=Math.max(floor,o.top);continue}
   hit=o;if(d>1e-4){p.x+=ex/d*(r-d);p.z+=ez/d*(r-d)}else{const a=o.hx-Math.abs(dx),b=o.hz-Math.abs(dz);if(a<b)p.x+=(dx<0?-1:1)*(a+r);else p.z+=(dz<0?-1:1)*(b+r)}}
- else{const d=Math.hypot(dx,dz)||1e-4;if(d>=o.r+r)continue;if(p.y>=o.top-step){if(d<o.r+r*.3)floor=Math.max(floor,o.top);continue}hit=o;p.x+=dx/d*(o.r+r-d);p.z+=dz/d*(o.r+r-d)}}
+ else{const R=o.r+r;if(dx>=R||dx<=-R||dz>=R||dz<=-R)continue;const d=Math.hypot(dx,dz)||1e-4;if(d>=R)continue;if(p.y>=o.top-step){if(d<o.r+r*.3)floor=Math.max(floor,o.top);continue}hit=o;p.x+=dx/d*(o.r+r-d);p.z+=dz/d*(o.r+r-d)}}
  p.x=clamp(p.x,-L.x,L.x);p.z=clamp(p.z,L.z0,L.z1);return{floor,hit}}
 // расстояние по лучу до ближайшего препятствия
 function ray(o,d,max,skip){let t=max,who=null;if(d.y<0){const g=-o.y/d.y;if(g<t)t=g}

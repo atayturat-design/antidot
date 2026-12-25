@@ -16,13 +16,13 @@ goalMark.material.opacity=.1;goalMark.material.color.setHex(0xffd9a0);goalMark.s
 
 // ---- конусы света в тумане под фонарями ----
 const coneG=new THREE.CylinderGeometry(.09,1,1,20,1,true);coneG.translate(0,-.5,0);
-const coneM=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false,uniforms:{col:{value:new THREE.Color},k:{value:0}},
+const coneM=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.FrontSide,fog:false,uniforms:{col:{value:new THREE.Color},k:{value:0}},
  vertexShader:'varying float vy;varying vec3 vn,vv;void main(){vy=-position.y;vec4 m=modelViewMatrix*vec4(position,1.);vn=normalize(normalMatrix*normal);vv=-m.xyz;gl_Position=projectionMatrix*m;}',
  fragmentShader:'uniform vec3 col;uniform float k;varying float vy;varying vec3 vn,vv;void main(){float e=abs(dot(normalize(vn),normalize(vv)));float a=k*e*e*(1.-vy*.85)*smoothstep(0.,.08,vy)*smoothstep(.6,3.5,length(vv));gl_FragColor=vec4(col*a,1.);}'});
 const cones=Array.from({length:4},()=>{const m=new THREE.Mesh(coneG,coneM());m.userData.noflash=true;m.visible=false;m.frustumCulled=false;scene.add(m);return m});
 const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);const U=GFX3.U,show=!lite()&&!document.body.classList.contains('mid')&&!GFX3.tired&&PLACE.test(theme)&&!(S.domain>0)&&!S.bossDom&&!S.fin;
  cones.forEach((m,i)=>{const p=U.uLP.value[i],l=U.uLC.value[i];m.visible=show&&p.y>2.6&&l.x+l.y+l.z>.05;if(!m.visible)return;
-  m.position.set(p.x,p.y,p.z);const r=Math.min(3.2,p.y*.55);m.scale.set(r,p.y,r);m.material.uniforms.col.value.setRGB(l.x,l.y,l.z);m.material.uniforms.k.value=.2})};
+  m.position.set(p.x,p.y,p.z);const r=Math.min(3.2,p.y*.55);m.scale.set(r,p.y,r);m.material.uniforms.col.value.setRGB(l.x,l.y,l.z);m.material.uniforms.k.value=.36})};
 
 // ---- свечение и цветокоррекция ----
 const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);quad.frustumCulled=false;qs.add(quad);
@@ -51,10 +51,10 @@ void main(){vec2 q=v-.5;float r=dot(q,q);
  c+=(n(v*vec2(1013.,761.)+fract(T))-.5)*.035;
  if(H>0.){float g=dot(c,vec3(.299,.587,.114)),rr=c.r-max(c.g,c.b);vec3 two=rr>.08?vec3(.95,.02,.06):g>.2?vec3(.96,.93,.9):vec3(.02,0.,.01);c=mix(c,two,H);}
  gl_FragColor=vec4(c,1.);}`);
-let rt,ba,bb,ca,cb,W=0,H=0,hitT=0;const H_=()=>H;const size=new THREE.Vector2;
+let rt,ba,bb,ca,cb,W=0,H=0,hitT=0,odd=0;const H_=()=>H;const size=new THREE.Vector2;
 const target=(w,h_,depth)=>{const r=new THREE.WebGLRenderTarget(w,h_,{depthBuffer:depth,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});if(depth&&renderer.capabilities.isWebGL2)r.depthTexture=new THREE.DepthTexture(w,h_,THREE.UnsignedIntType);return r};
 function fit(){renderer.getDrawingBufferSize(size);if(size.x===W&&size.y===H)return;W=size.x;H=size.y;for(const r of[rt,ba,bb,ca,cb])r?.dispose();
- const q=(k)=>target(Math.max(2,W/k|0),Math.max(2,H/k|0),false);rt=target(W,H,true);ba=q(4);bb=q(4);ca=q(10);cb=q(10)}
+ odd=0;const q=(k)=>target(Math.max(2,W/k|0),Math.max(2,H/k|0),false);rt=target(W,H,true);ba=q(4);bb=q(4);ca=q(10);cb=q(10)}
 const draw=renderer.render.bind(renderer);
 const pass=(m,to)=>{quad.material=m;renderer.setRenderTarget(to);draw(qs,qc)};
 const smear=(src,tmp,w,h_)=>{blur.uniforms.t.value=src.texture;blur.uniforms.d.value.set(1/w,0);pass(blur,tmp);blur.uniforms.t.value=tmp.texture;blur.uniforms.d.value.set(0,1/h_);pass(blur,src)};
@@ -62,7 +62,8 @@ renderer.render=function(s,cam_){
  if(s!==scene||cam_!==camera||lite()||GFX3.tired||renderer.getRenderTarget())return draw(s,cam_);
  fit();renderer.setRenderTarget(rt);draw(s,cam_);
  const glow=!document.body.classList.contains('mid');comp.uniforms.bl.value=glow?1:0;
- if(glow){bright.uniforms.t.value=rt.texture;bright.uniforms.px.value.set(1/W,1/H);pass(bright,ba);smear(ba,bb,ba.width,ba.height);
+ // свечение пересчитывается через кадр: глазу не видно, а видеокарте вдвое меньше проходов
+ if(glow&&(odd^=1)){bright.uniforms.t.value=rt.texture;bright.uniforms.px.value.set(1/W,1/H);pass(bright,ba);smear(ba,bb,ba.width,ba.height);
  bright.uniforms.t.value=ba.texture;bright.uniforms.px.value.set(1/ba.width,1/ba.height);pass(bright,ca);smear(ca,cb,ca.width,ca.height);smear(ca,cb,ca.width*.6,ca.height*.6)}
  comp.uniforms.t.value=rt.texture;comp.uniforms.z.value=rt.depthTexture||null;comp.uniforms.ink.value=rt.depthTexture?1:0;comp.uniforms.px.value.set(1/W,1/H_());comp.uniforms.nf.value.set(camera.near,camera.far);comp.uniforms.H.value=Math.min(1,Math.max(0,(hitT-performance.now())/90));comp.uniforms.a.value=ba.texture;comp.uniforms.b.value=ca.texture;comp.uniforms.T.value=performance.now()/97;
  pass(comp,null)};

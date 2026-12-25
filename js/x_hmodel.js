@@ -49,6 +49,8 @@ function coat(h,dt,m){const body=h.t.children.find(x=>x.userData.bl);if(!body)re
  for(const q of window.DRAWN?.tails||[])q.g.parent?.remove(q.g);moveCoat(h,h.coat,dt,m)}
 
 // ---------- движения ----------
+// бег: здесь руки и корпус, ноги считает слой походки (x_anim.js)
+const ONE={pistol:1,knife:1};
 const prev=heroAnim;heroAnim=function(h,dt,sp,aiming,s=S){
  const q=h.hm||(h.hm={w:0,l:[0,0],k:[0,0],yaw:0,y:0,sq:0,fall:0,kick:[0,0],rc:0,face:s.face||0,t:0,air:false});
  h.b.rotation.y=0;
@@ -67,13 +69,15 @@ const prev=heroAnim;heroAnim=function(h,dt,sp,aiming,s=S){
  // ноги смотрят туда, куда идём, а корпус с оружием — вперёд
  let yaw=0,back=1;if(moving){back=fw<-.6?-1:1;yaw=clamp(Math.atan2(side*back,Math.abs(fw)+.001),-1.15,1.15)*clamp(sp/1.5,0,1)}else if(!air&&aiming&&!melee)yaw=-.28;
  q.yaw=ease(q.yaw,busy?0:yaw,dt,11);
- const ph=h.ph,br=Math.sin(q.t*.62),lt=[0,0],kt=[0,0];
+ const ph=h.ph,br=Math.sin(q.t*.62),lt=[0,0],kt=[0,0],th=[0,0];
+ q.r=ease(q.r||0,moving&&back>0&&!busy&&!swing?clamp((sp-2.6)/2,0,1):0,dt,9);const R=q.r;
  for(let i=0;i<2;i++){const p=ph+i*Math.PI,c=Math.cos(p),sn=Math.sin(p);
   if(air){const up=clamp(vy/4+.5,0,1);lt[i]=i?lerp(-.55,-1.15,up):lerp(-.08,.22,up);kt[i]=i?lerp(.75,1.6,up):lerp(.3,.6,up)}
   else if(moving){const amp=(.34+.42*run)*(back<0?.72:1);
    // опора почти прямая, перенос — колено высоко сгибается вперёд
    lt[i]=-sn*amp-.06*run-Math.max(0,c)*.16*run;kt[i]=.07+Math.pow(Math.max(0,c),1.5)*(.55+.95*run)+Math.max(0,-c)*Math.max(0,sn)*.3}
   else{const lean=(i?1:-1)*br;lt[i]=(i?-.1:.06)-Math.max(0,lean)*.07;kt[i]=.1+Math.max(0,lean)*.17;if(aiming&&!melee){lt[i]=i?-.34:.2;kt[i]=i?.34:.2}}
+  if(R>0)th[i]=.22+.72*Math.cos(6.2832*((((ph-Math.PI/2)/6.2832+i*.5)%1+1)%1-.84));
   lt[i]-=sq*.62;kt[i]+=sq*1.25}
  let reach=0;
  h.legs.forEach((l,i)=>{const k=l.userData.k,ft=l.userData.f;
@@ -88,6 +92,13 @@ const prev=heroAnim;heroAnim=function(h,dt,sp,aiming,s=S){
  const tw=moving?Math.sin(ph)*.11*run:0,drop=moving?Math.cos(ph)*.045*run:0,hip=(q.yaw+tw)*q.w;
  h.b.rotation.y=hip;h.t.rotation.y-=hip;h.b.rotation.z+=drop*q.w;h.t.rotation.z-=drop*q.w*1.4;
  if(!moving&&!air&&!busy){const k=br*(aiming?.35:1);h.b.position.x+=k*.022;h.b.rotation.z+=k*.022;h.t.rotation.z-=k*.035;h.head.rotation.z+=k*.02}
+ if(R>.01){const aim=aiming&&!melee,k=R*w,c=Math.sin(ph-Math.PI/2+1.1);
+  h.t.rotation.x=lerp(h.t.rotation.x,aim?.16:.34,k);h.head.rotation.x=lerp(h.head.rotation.x,aim?-.1:-.22,k);h.t.rotation.y+=c*.16*k*(aim?.3:1);h.head.rotation.y-=c*.14*k*(aim?.3:1);
+  const wn=s.w||'pistol';if(!aim&&!s.act&&!(s.reloadT>0)&&ONE[wn]){
+   // руки качаются навстречу ногам, оружие остаётся в ладони
+   for(let i=0;i<2;i++){const sd=i?1:-1,sw=clamp((th[1-i]-.2)/.75,-1,1),H=h.arm[i].h.position,tx=lerp(H.x,sd*.34,k),ty=lerp(H.y,.2+.17*sw,k),tz=lerp(H.z,.04+.28*sw,k);
+    if(!i){h.wp.position.x+=tx-H.x;h.wp.position.y+=ty-H.y;h.wp.position.z+=tz-H.z;h.wp.rotation.x+=(.5-.45*sw)*k}
+    ik(h.arm[i],tx,ty,tz,sd)}}}
  h.t.rotation.x+=sq*.28+(air?clamp(-vy*.025,-.1,.18):0);h.head.rotation.x-=sq*.15;
  // отдача уходит в плечо и колени
  const rc=s.recoil||0;if(rc>q.rc+.3)q.kick[1]-=(s.w==='shotgun'?3.4:s.w==='rifle'?1.3:2.1);q.rc=rc;
@@ -99,8 +110,8 @@ const prev=heroAnim;heroAnim=function(h,dt,sp,aiming,s=S){
  if(swing&&!busy){const p=1-s.swing/s.swingD,dir=(s.comboN||0)%3===1?-1:1,wind=Math.sin(clamp(p/.3,0,1)*Math.PI),go=Math.sin(clamp((p-.18)/.6,0,1)*Math.PI);
   h.b.rotation.y+=dir*(-.22*wind+.36*go);h.t.rotation.y+=dir*(-.1*wind+.06*go);h.head.rotation.y-=dir*(-.25*wind+.3*go)}
  // нож: свободная рука машет в такт бегу
- if(moving&&s.w==='knife'&&!swing&&!s.act&&!busy&&!(s.reloadT>0))ik(h.arm[1],.34,.14+Math.max(0,Math.sin(ph))*.12,.05+Math.sin(ph)*.24*run,1);
+ if(R<.3&&moving&&s.w==='knife'&&!swing&&!s.act&&!busy&&!(s.reloadT>0))ik(h.arm[1],.34,.14+Math.max(0,Math.sin(ph))*.12,.05+Math.sin(ph)*.24*run,1);
  cloth()};
 
-const clear=resetCombat;resetCombat=function(){clear();const h=hero,q=h.hm;if(q){q.w=q.yaw=q.sq=q.fall=0;q.air=false}h.b.rotation.y=0;if(h.coat){h.coat.th.fill(0);h.coat.v.fill(0);h.coat.sw=null}};
+const clear=resetCombat;resetCombat=function(){clear();const h=hero,q=h.hm;if(q){q.w=q.yaw=q.sq=q.fall=q.r=0;q.air=false}h.b.rotation.y=0;if(h.coat){h.coat.th.fill(0);h.coat.v.fill(0);h.coat.sw=null}};
 })();

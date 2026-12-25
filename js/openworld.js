@@ -840,7 +840,7 @@ function worldTick(dt){const c=camera.position,t=performance.now()/1000;
   if(n){if(d<13&&!mine&&a_.g.visible&&(!n.room||Math.abs(p.y-pos.y)<1.5))tag(nameTags[id],p.x,p.y+(n.s?1.3:2.05),p.z,n.n);else nameTags[id].style.display='none'}}
  if(esc&&esc.a.g.visible)tag(nameTags._esc,esc.a.g.position.x,esc.a.gait<1?1.45:2.2,esc.a.g.position.z,esc.name,esc.hp);else nameTags._esc.style.display='none';
  if(def&&def.on)tag(nameTags._def,def.x,2.9,def.z,'Цель',def.hp);else nameTags._def.style.display='none';
- if(S.mode==='play'&&(miniT-=dt)<0){miniT=.18;drawMini();const d=distAt(pos.x,pos.z),g=goal?` · ${Math.round(Math.hypot(goal.p[0]-pos.x,goal.p[1]-pos.z))} м`:'';const s=d.n+g.replace(' · ','\n');if(distEl.textContent!==s)distEl.textContent=s}
+ if(S.mode==='play'&&(miniT-=dt)<0){miniT=.25;drawMini();const d=distAt(pos.x,pos.z),g=goal?` · ${Math.round(Math.hypot(goal.p[0]-pos.x,goal.p[1]-pos.z))} м`:'';const s=d.n+g.replace(' · ','\n');if(distEl.textContent!==s)distEl.textContent=s}
  if(S.mode!=='play')for(const d of Object.values(nameTags))d.style.display='none'}
 const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);if(S.open)worldTick(Math.min(.05,dt))};
 

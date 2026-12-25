@@ -3,9 +3,9 @@
 WPN.hammer={n:'Молот',melee:1,dmg:72,rate:.92,range:2.5,arc:2,cost:380};
 WPN.flamer={n:'Огнемёт',dmg:6,rate:.07,mag:60,re:2.1,pack:60,price:40,cost:520};
 WPN.scythe={n:'Коса жнеца',melee:1,dmg:50,rate:.56,range:3.5,arc:2.7};
-window.FORGE={scythe:{d:'Огромный взмах по кругу, убийства лечат. Только из редких материалов',cost:{core:6,soul:8,steel:6,heart:2},t:900},
- hammer:{d:'Тяжёлый: сбивает с ног и бьёт волной',cost:{scrap:12,bone:6,steel:3},t:600},
- flamer:{d:'Жжёт всех перед собой, враги горят',cost:{scrap:8,chem:8,wire:3,venom:4,core:2},t:720}};
+window.FORGE={scythe:{d:'Жатва: каждое попадание немного лечит. Огромный взмах по кругу',cost:{core:6,soul:8,steel:6,heart:2},t:900},
+ hammer:{d:'Стойкость: после попадания 2 с урон по тебе меньше на 30%. Сбивает с ног',cost:{scrap:12,bone:6,steel:3},t:600},
+ flamer:{d:'Пожар: огонь с погибшего перекидывается на соседей',cost:{scrap:8,chem:8,wire:3,venom:4,core:2},t:720}};
 window.FINW={hammer:'axe',scythe:'katana'};
 TIP.hammer=.75;TIP.scythe=1.2;TIP.flamer=.8;
 const c_=a_=>a_.slice();
@@ -35,12 +35,12 @@ const animPrev=heroAnim;heroAnim=function(h,dt,sp,aiming,s=S){animPrev(h,dt,sp,a
 // добивание убивает в обход обёрток damage — считаем такое убийство отдельно
 window.FINKILL=[];
 const updPrev=update;update=function(dt){updPrev(dt);const f=S.fin;if(!f||!f.hit||f.counted||foes.includes(f.e))return;f.counted=true;for(const q of FINKILL)q(f.e,f.w);
- if(f.w==='scythe'&&S.hp<st.max)S.hp=Math.min(st.max,S.hp+st.max*.04)};
+ if(f.w==='scythe'&&S.hp<st.max)S.hp=Math.min(st.max,S.hp+st.max*.03)};
 
 // свойства ударов
 const dmgPrev=damage;damage=function(e,d,o={}){const w=o.melee;if(!FINW[w])return dmgPrev(e,d,o);const was=e.hp;dmgPrev(e,d,{...o,melee:FINW[w]});if(!(was>0))return;
  if(w==='hammer'&&foes.includes(e)){e.stun=Math.max(e.stun||0,e.k.big?.1:.7);if(!e.k.big&&!e.k.fixed&&o.dir)e.kb={x:o.dir.x*9,z:o.dir.z*9}}
- if(w==='scythe'){const p=center(e,a);burst(p,6,0xb060ff,4,.09);if(e.hp<=0&&!e.k.fixed&&S.hp<st.max){S.hp=Math.min(st.max,S.hp+st.max*.04)}}};
+ if(w==='scythe'){const p=center(e,a);burst(p,6,0xb060ff,4,.09)}};
 const firePrev=fire;fire=function(t){const w=S.w,c0=S.cool;
  const sword=window.SWORDS?.G,held=sword&&(sword.held||sword.pull);
  if(w==='flamer'&&!held&&!(window.XNET?.N.on&&XNET.N.mode==='duel'))return flame_(t);
@@ -67,5 +67,6 @@ const fxPrev=fxTick;fxTick=function(dt){fxPrev(dt);
  for(const[e,b]of burning){b.t-=dt;if(b.t<=0||!foes.includes(e)){burning.delete(e);continue}
   if(Math.random()<dt*22){const p=e.m.g.position;tongue(a.set(p.x+rnd(.3,-.3),p.y+rnd(e.k.h||1.6,.3),p.z+rnd(.3,-.3)),new V3(rnd(.4,-.4),rnd(2.2,.9),rnd(.4,-.4)),.28)}
   if((b.next-=dt)<=0){b.next=.5;damage(e,WPN.flamer.dmg*1.2*(1+.2*(meta.lv.flamerD||0)),{burn:true})}}};
+window.IGNITE=e=>{if(!burning.has(e))burning.set(e,{t:2.6,next:.5})};
 const clearPrev=resetCombat;resetCombat=function(){burning.clear();for(const q of tongues)q.m.visible=false;clearPrev()};
 })();

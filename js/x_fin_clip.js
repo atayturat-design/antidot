@@ -13,7 +13,7 @@ const inside=(p,l)=>l.some(s=>s.m.geometry.boundingBox.containsPoint(q.copy(p).a
 const lens={};function length(){if(lens[S.w])return lens[S.w];const inv=hero.wp.matrixWorld.clone().invert(),m4=new THREE.Matrix4;let z=0;
  hero.wp.traverse(o=>{if(o.isMesh&&!o.material.transparent&&o.material.side!==THREE.BackSide&&vis(o,hero.wp.parent)){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));z=Math.max(z,b.max.z)}});return lens[S.w]=clamp(z,.3,1.8)}
 // вес удара: в момент попадания герой садится на колени и вкладывает корпус
-function weight(f){const j=clamp(f.jerk||0,0,1),h=hero;if(j<=0)return;h.t.rotation.x+=.2*j;h.head.rotation.x-=.1*j;h.b.position.y-=.055*j;for(const l of h.legs){l.rotation.x-=.22*j;l.userData.k.rotation.x+=.45*j;l.userData.f.rotation.x-=.22*j}}
+function weight(f){const j=clamp(Math.max(f.jerk||0,(f.heave||0)*1.15),0,1),h=hero;if(j<=0)return;h.t.rotation.x+=.2*j;h.head.rotation.x-=.1*j;h.b.position.y-=.055*j;for(const l of h.legs){l.rotation.x-=.22*j;l.userData.k.rotation.x+=.45*j;l.userData.f.rotation.x-=.22*j}}
 const R=new V3,G0=new V3;
 function solve(f,dt){weight(f);const w=f.K.w||f.K.wp||(f.K.gun?null:'knife');if(!w||f.K.gun||!WPN[S.w]?.melee)return;const h=hero,A=h.arm[0];
  h.g.updateMatrixWorld(true);const L=length()*h.wp.getWorldScale(P).z;

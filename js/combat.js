@@ -139,9 +139,11 @@ function hudCombat(){for(const id of BTN){const e=$('ab-'+id),on=id==='gren'||!!
 function restart(el,c){el.classList.remove(c);requestAnimationFrame(()=>el.classList.add(c))}
 // прогрев: при входе в уровень один раз рисуем всё скрытое (оружие, кровь, вспышки, модели),
 // чтобы телефон готовил шейдеры не посреди первого выстрела или добивания
-(()=>{let was='';
+(()=>{let was='',all=false;
 function warm(){const tmp=new THREE.Group(),made=[];tmp.add(glow(1,{color:0xffffff,opacity:.01}),glow(1,{color:0xffffff,opacity:.01,fog:true}));
- for(const k of['zombie','runner','brute']){try{const m=KIND[k]?.make();if(m){tmp.add(m.g);made.push(m.g)}}catch(e){}}
+ // в первый раз собираем всех обычных заражённых заранее, чтобы модели не строились посреди боя
+ const kinds=all?['zombie','runner','brute']:Object.keys(KIND).filter(k=>!(typeof BOSS!=="undefined"&&BOSS[k])&&!KIND[k].fixed&&!KIND[k].big);all=true;
+ for(const k of kinds){try{const m=KIND[k]?.make();if(m){tmp.add(m.g);made.push(m.g)}}catch(e){}}
  scene.add(tmp);const undo=[],lit=o=>{let l=false;o.traverse(q=>{if(q.isLight)l=true});return l};
  scene.traverse(o=>{if(o.isLight)return;const u=[o,o.visible,o.frustumCulled,o.count,o.geometry?.instanceCount];undo.push(u);if(!o.visible&&!lit(o))o.visible=true;o.frustumCulled=false;
   if(o.isInstancedMesh&&!o.count)o.count=1;if(o.geometry?.instanceCount===0)o.geometry.instanceCount=1});

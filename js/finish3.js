@@ -10,7 +10,9 @@ const S_=(t,o={})=>({t,u:0,h:0,d:[0,0,1],s:null,L:.45,in:.07,hold:.03,out:.11,..
 function aim(f,h,t,q){let w=0,m=null;for(const k of q){const v=t<k.t-k.in?0:t<k.t?sm01((t-k.t+k.in)/k.in):t<k.t+k.hold?1:1-sm01((t-k.t-k.hold)/k.out);if(v>w){w=v;m=k}}
  const e=f.e,j=e.m.j;if(!m||!j)return;hero.g.updateMatrixWorld(true);e.m.g.updateMatrixWorld(true);
  HX.set(Math.cos(S.face),0,-Math.sin(S.face));const hz=Z.set(Math.sin(S.face),0,Math.cos(S.face));
- if(m.p)m.p(f,TG);else{(j.chest||j.hips).getWorldPosition(TG);TG.y+=.26+m.h}TG.addScaledVector(HX,m.u);
+ if(m.p)m.p(f,TG);else{(j.chest||j.hips).getWorldPosition(TG);TG.y+=.26+m.h}
+ // клинок сначала входит не до конца, потом его с усилием досылают
+ if(m.push){const k=m.push*(1-sm01(clamp((t-m.t)/.24,0,1)));TG.addScaledVector(HX,-m.d[0]*k).addScaledVector(hz,-m.d[2]*k);TG.y-=m.d[1]*k}TG.addScaledVector(HX,m.u);
  const s=m.s||[0,-1];SW_.copy(HX).multiplyScalar(s[0]);SW_.y+=s[1];if(m.s)TG.addScaledVector(SW_,clamp((t-m.t)*3.5,-.22,.22));
  if(m.L){GR.copy(TG).addScaledVector(HX,-m.d[0]*m.L).addScaledVector(hz,-m.d[2]*m.L);GR.y-=m.d[1]*m.L;h.t.worldToLocal(GR);h.wp.position.lerp(GR,w);ik(h.arm[0],h.wp.position.x,h.wp.position.y,h.wp.position.z,-1);h.wp.position.copy(h.arm[0].h.position)}
  h.t.worldToLocal(TG);h.t.getWorldQuaternion(QT).invert();SW_.applyQuaternion(QT);

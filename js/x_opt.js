@@ -1,6 +1,8 @@
 // Экономия на дальнем: редкая анимация, упрощённые зомби, скрытие того, что целиком в тумане.
 // Чёткость не трогаем. Выключить: window.NO_OPT=1.
 (()=>{
+// без проверки журнала шейдеров телефон не ждёт компиляцию посреди кадра
+if(window.renderer!==null&&typeof renderer!=="undefined"&&renderer.debug)renderer.debug.checkShaderErrors=false;
 if(window.NO_OPT)return;
 const dist2=o=>(o.position.x-camera.position.x)**2+(o.position.z-camera.position.z)**2;
 
