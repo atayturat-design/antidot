@@ -4,13 +4,15 @@ WPN.axe={n:'Топор',melee:1,dmg:50,rate:.72,range:2.6,arc:1.9,cost:260};
 WPN.crossbow={n:'Арбалет',dmg:74,rate:.6,mag:1,re:.8,pack:6,price:20,cost:320};
 TIP.axe=.78;TIP.crossbow=.55;
 const c_=a_=>[...a_];
-REST.axe={w:[-.12,.14,.34,-1.15,-.1,0],fore:[0,0,-.14],low:[-.3,.04,.14,.7,.5,0]};
+REST.axe={w:[-.22,.09,.27,-.78,.92,0],fore:[0,0,-.15],low:[-.24,.13,.23,-.9,.98,0]};
 REST.crossbow={w:c_(REST.rifle.w),fore:c_(REST.rifle.fore),low:c_(REST.rifle.low)};
-SW.axe=[SW.katana[2],SW.katana[0],SW.katana[2]];
+SW.axe=[SW.katana[2],SW.katana[0].map(([t,v],i,a)=>[t,i&&i<a.length-1?[v[0],v[1],v[2],v[3],v[4],v[5]+Math.PI,v[6],v[7]]:v]),SW.katana[2]];
+// лезвие смотрит вниз по удару, а не назад (у молота обе стороны одинаковы)
+const flip=m=>{m.axe.rotation.z=Math.PI;return m};
 const extra=out=>{let g=out.axe=new THREE.Group();mk(g,cube,M.wood,0,0,.22,.05,.06,.86);mk(g,cube,M.gun,0,0,-.18,.065,.075,.14);mk(g,cube,M.metal,0,.1,.6,.05,.26,.2);mk(g,cube,M.white,0,.25,.6,.03,.08,.3);mk(g,cube,M.metal,0,-.07,.6,.045,.1,.08);
  g=out.crossbow=new THREE.Group();mk(g,cube,M.wood,0,0,.08,.07,.09,.5);mk(g,cube,M.gun,0,-.08,-.05,.05,.13,.07,-.3);for(const s of[-1,1])mk(g,cube,M.metal,s*.17,.04,.3,.32,.035,.045,0,s*.35,0);mk(g,cube,M.white,0,.06,.22,.008,.008,.34);mk(g,cube,M.red,0,.065,.36,.02,.02,.2);return out};
-const modelsPrev=weaponModels;weaponModels=function(){return extra(modelsPrev())};
-{const add=extra({});for(const k in add){add[k].visible=false;hero.wp.add(add[k]);hero.models[k]=add[k]}}
+const modelsPrev=weaponModels;weaponModels=function(){return flip(extra(modelsPrev()))};
+{const add=flip(extra({}));for(const k in add){add[k].visible=false;hero.wp.add(add[k]);hero.models[k]=add[k]}}
 
 // ---- прочность ----
 const WEAR_={knife:.2,katana:.45,axe:.7,pistol:.2,shotgun:.9,rifle:.1,crossbow:.8};

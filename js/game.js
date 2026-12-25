@@ -219,7 +219,8 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-prev)/1000;let dt=
  if(S.mode==='over'){heroDeath(dt);animFx(dt)}
  if(S.mode==='play')update(dt);else if(S.mode==='cine')Cine.frame(dt);else if(S.mode==='menu'||S.mode==='chapters'||S.mode==='credits'){Cine.T+=dt;Hero.update(dt);Girl.update(dt);for(const p of Cine.props)p.m.anim(p.e,dt,.12)}
  if(SET.drive){for(const m of[SET.mover,SET.mover2]){m.position.z+=SET.drive*dt;if(m.position.z>SET.road[1]+184)m.position.z-=368}SET.car.position.y=Math.sin(now/90)*.012}
- const held=['pause','pick','shop','map','records','count'].includes(S.mode);if(!held)effects(dt);if(!held)weather(dt);skyTick(dt);cam(dt);renderer.render(scene,camera);}
+ const held=['pause','pick','shop','map','records','count'].includes(S.mode);if(!held)effects(dt);if(!held)weather(dt);skyTick(dt);cam(dt);if(!held||now-drawn>100){drawn=now;renderer.render(scene,camera)}}
+let drawn=0;
 opts();resize();menuScene();if(fine)$('how').textContent='WASD — бежать, мышь — камера, левая кнопка — огонь, пробел — прыжок, Q — сменить оружие.';
 $('play').disabled=false;
 // при обновлении страницы игра продолжается с того же задания
