@@ -109,7 +109,7 @@ btn.addEventListener('pointerdown',v=>{v.preventDefault();if(editing)return;clea
 btn.addEventListener('pointerup',()=>{if(tm){clearTimeout(tm);tm=null;useAb('ten')}});
 btn.addEventListener('pointercancel',()=>{clearTimeout(tm);tm=null});
 btn.addEventListener('contextmenu',v=>v.preventDefault());
-addEventListener('keydown',e=>{if(e.code==='KeyT')wheel.hidden?open():close()});
+addEventListener('keydown',e=>{if(e.code==='KeyT'&&$('talk').hidden)wheel.hidden?open():close()});
 const hudPrev=hudCombat;hudCombat=function(){hudPrev();const t=SH.label();const s=btn.querySelector('span');if(s.textContent!==t)s.textContent=t};
 const clearPrev=resetCombat;resetCombat=function(){close();stolen.clear();S.order=null;mk_.visible=false;shut();wildT=35;clearPrev()};
 const chPrev=chapter;chapter=function(...q){dead.clear();return chPrev(...q)};

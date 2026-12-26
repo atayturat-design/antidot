@@ -214,7 +214,6 @@ DOMAIN.add('grave',{n:'Кладбище клинков',d:'Враги вязну
   final(){if(!G)return;const l=[...G.field];let n=0;for(const s of l){const e=live(18)[n++%Math.max(1,live(18).length)];if(!e)break;line(s.m.position.clone().setY(2.5),center(e,new V3),0xcfd8e4,.16,.5)}for(const e of live(18))hit(e,pct(e,.55,180),{black:true});S.shake=1.2;SFX.slash();SFX.boom()},
   end(){if(G&&G.lent>0&&G.held){for(const s of G.field)wipeSword(s.m);G.field=[];G.loose=true;G.pull=null;dropDecor();chains.count=0;document.body.classList.remove('grave')}else close()}},SKY,FLOOR);
 const firePrev=fire;fire=function(t){if(G?.held||G?.pull){swing();return}firePrev(t)};
-addEventListener('keydown',e=>{if(e.code==='KeyG'&&S.mode==='play')swing()});
 
 // ================= ТАЙНЫЕ ИСКУССТВА (колесо) =================
 const ART={

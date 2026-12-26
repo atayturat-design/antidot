@@ -17,7 +17,7 @@ const near=()=>{const out=[];for(const s of sources)for(const q of s())if(Math.h
 const busy=()=>S.mode!=='play'||S.castT>0||!!S.fin;
 function grab(){if(busy())return;const l=near();if(!l.length)return;for(const q of l)q.take();SFX.click();buzz(15);save();scan=0}
 btn.addEventListener('pointerdown',e=>{e.preventDefault();if(!editing)grab()});
-addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat)grab()});
+addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat)grab()});
 let scan=0;
 const updPrev=update;update=function(dt){updPrev(dt);
  for(const q of[...bags])if((q.t+=dt)>LIFE)drop(q);

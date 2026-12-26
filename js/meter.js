@@ -18,7 +18,7 @@ const have=()=>ALL.filter(k=>k==='gren'||meta.ab[k]);
 const cur=()=>{const l=have();return l.includes(store.sel)?store.sel:l[0]};
 const nb=document.createElement('button');nb.id='ab-next';nb.setAttribute('aria-label','Следующая способность');nb.innerHTML='<b>⇄</b>';$('hud').append(nb);
 nb.addEventListener('pointerdown',v=>{v.preventDefault();if(editing)return;const l=have();store.sel=l[(l.indexOf(cur())+1)%l.length];save();SFX.click();buzz(15);hudCombat()});
-addEventListener('keydown',e=>{if(e.code==='KeyE'&&S.mode==='play'){const l=have();store.sel=l[(l.indexOf(cur())+1)%l.length];save()}});
+addEventListener('keydown',e=>{if(e.code==='KeyX'&&S.mode==='play'){const l=have();store.sel=l[(l.indexOf(cur())+1)%l.length];save()}});
 const hudPrev=hudCombat;hudCombat=function(){hudPrev();const s=cur(),l=have();
  if(!editing)for(const id of ALL)$('ab-'+id).hidden=id!==s;
  nb.hidden=l.length<2&&!editing;
