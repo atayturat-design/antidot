@@ -119,3 +119,5 @@ h1{animation:glowin 4s ease-in-out infinite alternate}@keyframes glowin{from{tex
 #adm-p{display:flex;flex-direction:column;gap:6px;align-items:flex-end;max-height:calc(100vh - 170px);overflow:auto}#adm-p[hidden]{display:none}
 @media(max-height:480px){#bfx{top:10%}}
 @media(max-height:480px){#cast b,#castn{font-size:30px!important}#cast small{font-size:14px}#adm{top:calc(env(safe-area-inset-top,0px) + 22px);right:96px}}
+
+@media(orientation:portrait){html body #kid{top:var(--xkid,104px)}html body:has(#kid:not([hidden])) #chat{margin-top:40px}}

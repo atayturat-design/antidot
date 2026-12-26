@@ -51,6 +51,7 @@ const stains=Array.from({length:6},()=>{const c=document.createElement('canvas')
   oval(px,py,w,rnd(3.4,1.2),an,.85);if(i%3===0){x.lineWidth=w*.7;x.lineCap='round';x.beginPath();x.moveTo(80+Math.cos(an)*r*.25,66+Math.sin(an)*r*.22);x.lineTo(px,py);x.stroke()}}
  for(let i=0;i<3;i++){const px=66+rnd(28),l=rnd(74,20),w=rnd(4,1.6);ink(.75);x.beginPath();x.moveTo(px-w,68);x.lineTo(px+w,68);x.lineTo(px+w*.3,68+l);x.lineTo(px-w*.3,68+l);x.fill();oval(px,68+l,w*.8,1.25,1.57,.85)}
  return`url(${c.toDataURL()})`});
+window.STAINS=stains;// те же брызги — для плевка харкуна
 const spots=Array.from({length:14},()=>{const e=document.createElement('i');box.appendChild(e);return e});let spi=0;
 function lens(n,big=1){for(let i=0;i<n;i++){const e=spots[spi++%spots.length],s=rnd(34,14)*big,edge=Math.random();e.style.width=e.style.height=s+'vmin';
  e.style.left=(edge<.4?rnd(16,-10):edge<.8?rnd(92,68):rnd(80,10))+'%';e.style.top=(edge<.8?rnd(76,-6):Math.random()<.5?rnd(8,-8):rnd(80,62))+'%';e.style.backgroundImage=stains[rnd(6)|0];

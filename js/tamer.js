@@ -61,7 +61,7 @@ function challenge(i){if(S.mode!=='play'||foes.some(e=>e.kind==='wild')){say('Д
 const dmgPrev=damage;damage=function(e,d,o={}){if(o.summon&&dead.size)d*=1+.15*dead.size;const alive=e.hp>0;dmgPrev(e,d,o);
  if(alive&&e.hp<=0&&!e.k.fixed&&!o.summon&&S.mode==='play')S.colK=(S.colK||0)+1;
  if(alive&&e.kind==='wild'&&e.hp<=0&&e.stolen){stolen.delete(e.wild);say(`Тень «${nm(e.wild)}» отбита!`,2200);SFX.gong();shock(a.set(pos.x,.2,pos.z),0x7a58ff,7,.6,true);SH.paint()}
- else if(alive&&e.kind==='wild'&&e.hp<=0&&!data().own.includes(e.wild)){data().own.push(e.wild);data().sel=e.wild;save();say(`Тень «${nm(e.wild)}» теперь ваша!`,2600);SFX.gong();shock(a.set(pos.x,.2,pos.z),0x7a58ff,8,.7,true);SH.paint()}};
+ else if(alive&&e.kind==='wild'&&e.hp<=0&&TEN[e.wild]&&!data().own.includes(e.wild)){data().own.push(e.wild);data().sel=e.wild;save();say(`Тень «${nm(e.wild)}» теперь ваша!`,2600);SFX.gong();shock(a.set(pos.x,.2,pos.z),0x7a58ff,8,.7,true);SH.paint()}};
 
 // ---- гибель теней рядом с боссом ----
 function lose(q){const ids=q.ids.filter(i=>i>0&&i!==9&&!dead.has(i));if(!ids.length)return;const i=ids[0],p=q.g.position;dead.add(i);

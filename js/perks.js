@@ -38,8 +38,8 @@ function lob(e,mesh,dur,r,c,hit){const from=center(e,new V3),to=new V3(clamp(pos
 
 // ---- кровь на «камере» ----
 const spitEl=document.createElement('div');spitEl.id='spit';document.body.append(spitEl);let spitT=0;
-function splat(){spitEl.innerHTML='';for(let i=0;i<11;i++){const d=document.createElement('i'),s=rnd(46,16);d.style.cssText=`left:${rnd(88,-8)}%;top:${rnd(86,-6)}%;width:${s}vmin;height:${s*rnd(1.2,.7)}vmin;border-radius:${rnd(70,35)|0}% ${rnd(70,35)|0}% ${rnd(70,35)|0}% ${rnd(70,35)|0}%`;spitEl.append(d)}spitT=2.8;spitEl.style.opacity=1}
-const css=document.createElement('style');css.textContent='#spit{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden;opacity:0}#spit i{position:absolute;background:radial-gradient(circle at 45% 40%,#7a0410f5 0 46%,#5a020ccc 60%,#40000800 72%)}';document.head.append(css);
+function splat(){spitEl.innerHTML='';for(let i=0;i<11;i++){const d=document.createElement('i'),s=rnd(46,16);d.style.cssText=`left:${rnd(88,-8)}%;top:${rnd(86,-6)}%;width:${s}vmin;height:${s*rnd(1.2,.7)}vmin;rotate:${rnd(180,-180)|0}deg`;if(window.STAINS)d.style.backgroundImage=window.STAINS[i%window.STAINS.length];spitEl.append(d)}spitT=2.8;spitEl.style.opacity=1}
+const css=document.createElement('style');css.textContent='#spit{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden;opacity:0}#spit i{position:absolute;background-size:100% 100%}';document.head.append(css);
 
 // ---- хват и крюк действуют на героя ----
 let grab=null,pull=null;
