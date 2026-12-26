@@ -178,7 +178,10 @@ function collide(p,r,step=.65){let floor=0,hit=null;for(const o of SOL){if(o.on=
  else{const R=o.r+r;if(dx>=R||dx<=-R||dz>=R||dz<=-R)continue;const d=Math.hypot(dx,dz)||1e-4;if(d>=R)continue;if(p.y>=o.top-step){if(d<o.r+r*.3)floor=Math.max(floor,o.top);continue}hit=o;p.x+=dx/d*(o.r+r-d);p.z+=dz/d*(o.r+r-d)}}
  p.x=clamp(p.x,-L.x,L.x);p.z=clamp(p.z,L.z0,L.z1);return{floor,hit}}
 // расстояние по лучу до ближайшего препятствия
+// луч камеры и прицела: без временных массивов (в городе это был главный источник мусора)
+let SL=0,SH=0;
+function slab(p,v,c,h){if(Math.abs(v)<1e-6){if(Math.abs(p-c)>h){SL=1;SH=0}return}const u=(c-h-p)/v,w=(c+h-p)/v;if(u<w){if(u>SL)SL=u;if(w<SH)SH=w}else{if(w>SL)SL=w;if(u<SH)SH=u}}
 function ray(o,d,max,skip){let t=max,who=null;if(d.y<0){const g=-o.y/d.y;if(g<t)t=g}
- for(const s of SOL){if(s.on===false||s===skip||(s.noCam&&skip==='cam'))continue;let a;if(s.hx){let lo=0,hi=t;for(const[p,v,c,h]of[[o.x,d.x,s.x,s.hx],[o.z,d.z,s.z,s.hz],[o.y,d.y,s.top/2,s.top/2]]){if(Math.abs(v)<1e-6){if(Math.abs(p-c)>h){lo=1;hi=0}}else{const u=(c-h-p)/v,w=(c+h-p)/v;lo=Math.max(lo,Math.min(u,w));hi=Math.min(hi,Math.max(u,w))}}if(lo>hi)continue;a=lo}
+ for(const s of SOL){if(s.on===false||s===skip||(s.noCam&&skip==='cam'))continue;let a;if(s.hx){SL=0;SH=t;slab(o.x,d.x,s.x,s.hx);slab(o.z,d.z,s.z,s.hz);slab(o.y,d.y,s.top/2,s.top/2);if(SL>SH)continue;a=SL}
  else{const x=o.x-s.x,z=o.z-s.z,A=d.x*d.x+d.z*d.z,B=x*d.x+z*d.z,C=x*x+z*z-s.r*s.r,D=B*B-A*C;if(D<0||A<1e-6)continue;a=(-B-Math.sqrt(D))/A;if(a<0||o.y+d.y*a>s.top)continue}
  if(a<t){t=a;who=s}}return{t,who}}

@@ -702,7 +702,7 @@ const navBuild=NAV.build,navFlow=NAV.flow;
 NAV.build=function(){if(!S.open)return navBuild.call(this);this.x0=-L.x-1;this.z0=L.z0-1;const w=this.w=Math.ceil(L.x*2+3),h=this.h=Math.ceil(L.z1-L.z0+3),n=w*h;this.wall=new Uint8Array(n);this.f=new Int16Array(n);if(this.q.length<n)this.q=new Int32Array(n);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=this.x0+i+.5,z=this.z0+j+.5;if(Math.abs(x)>L.x+.3||z<L.z0-.3||z>L.z1+.3)this.wall[j*w+i]=1}
  for(const o of SOL){if(o.on===false||o.barrel||!(o.top>.9))continue;const ex=(o.hx||o.r)+.42,ez=(o.hz||o.r)+.42;for(let j=Math.max(0,Math.floor(o.z-ez-this.z0-.5));j<h&&this.z0+j+.5<o.z+ez;j++)for(let i=Math.max(0,Math.floor(o.x-ex-this.x0-.5));i<w&&this.x0+i+.5<o.x+ex;i++){const x=this.x0+i+.5,z=this.z0+j+.5;if(o.hx?Math.abs(x-o.x)<ex&&Math.abs(z-o.z)<ez:Math.hypot(x-o.x,z-o.z)<o.r+.42)this.wall[j*w+i]=1}}};
-NAV.flow=function(x,z,f=this.f){if(!S.open)return navFlow.call(this,x,z,f);f.fill(32000);const q=this.q,w=this.w,n=f.length;let a=0,b=0,s=this.id(x,z);f[s]=0;q[b++]=s;while(a<b){const c=q[a++],v=f[c]+1;if(v>(S.navMax||90))continue;for(const d of[1,-1,w,-w]){const t=c+d;if(t>=0&&t<n&&!this.wall[t]&&f[t]>v){f[t]=v;q[b++]=t}}}return f};
+NAV.flow=function(x,z,f=this.f){if(!S.open)return navFlow.call(this,x,z,f);f.fill(32000);const q=this.q,w=this.w,n=f.length;let a=0,b=0,s=this.id(x,z);f[s]=0;q[b++]=s;const near4=[1,-1,w,-w];while(a<b){const c=q[a++],v=f[c]+1;if(v>(S.navMax||90))continue;for(let k=0;k<4;k++){const d=near4[k],t=c+d;if(t>=0&&t<n&&!this.wall[t]&&f[t]>v){f[t]=v;q[b++]=t}}}return f};
 
 // ================= КОСТРЫ, ПЕРЕХОДЫ, МОТОЦИКЛ =================
 const CAMPS=D.map(d=>({id:d.id,n:d.n,at:d.id==='hub'?[-6,16]:[d.cx+(d.c<2?14:-14),d.cz+(d.r<2?15:-15)]}));

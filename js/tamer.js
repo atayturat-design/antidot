@@ -109,10 +109,12 @@ btn.addEventListener('pointerdown',v=>{v.preventDefault();if(editing)return;clea
 btn.addEventListener('pointerup',()=>{if(tm){clearTimeout(tm);tm=null;useAb('ten')}});
 btn.addEventListener('pointercancel',()=>{clearTimeout(tm);tm=null});
 btn.addEventListener('contextmenu',v=>v.preventDefault());
-addEventListener('keydown',e=>{if(e.code==='KeyT'&&$('talk').hidden)wheel.hidden?open():close()});
+addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&$('talk').hidden)wheel.hidden?open():close()});
 const hudPrev=hudCombat;hudCombat=function(){hudPrev();const t=SH.label();const s=btn.querySelector('span');if(s.textContent!==t)s.textContent=t};
 const clearPrev=resetCombat;resetCombat=function(){close();stolen.clear();S.order=null;mk_.visible=false;shut();wildT=35;clearPrev()};
 const chPrev=chapter;chapter=function(...q){dead.clear();return chPrev(...q)};
+// пауза, смерть или сцена поверх колеса: колесо закрываем, иначе оно остаётся поверх другого экрана
+const modeW=setMode;setMode=function(m){if(m!=='play'){close();shut()}modeW(m)};
 
 // ---- вторая жизнь: вернуть павшую тень за здоровье ----
 function revive(i){if(!dead.has(i))return;if(S.hp<=st.max*.25+1){say('Мало здоровья, чтобы вернуть тень',1200);return}

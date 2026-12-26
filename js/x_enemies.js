@@ -135,9 +135,9 @@ function takedown(e){const p=e.m.g.position;
  S.ride=true;damage(e,e.hp*30+999,{melee:'knife',crit:true,quiet:true});
  S.ride=ride;S.stop=.07;buzz(45);SFX.flesh();say('Тихо',700)}
 const actPrev=actionTick;actionTick=function(){mark=target();const b_=$('talk');
- if(mark&&!(S.open&&S.ow?.near)){if(b_.textContent!=='Тихо убить')b_.textContent='Тихо убить';if(b_.hidden)b_.hidden=false;return}
+ if(mark&&!(S.open&&S.ow?.near)){txt('talk','Тихо убить');if(b_.hidden)b_.hidden=false;return}
  // кнопку после себя возвращаем прежнему хозяину
- if(b_.textContent==='Тихо убить'){b_.textContent='';b_.hidden=true}
+ if(b_.textContent==='Тихо убить'){txt('talk','');b_.hidden=true}
  actPrev();if(S.open&&!b_.hidden&&b_.textContent===''){b_.hidden=true}};
 const doPrev=doAction;doAction=function(){if($('talk').textContent==='Тихо убить'){audio();if(mark&&foes.includes(mark))takedown(mark);return}doPrev()};
 
@@ -209,6 +209,6 @@ function follow(e,dt){const t=e.room,p=e.m.g.position;if(!t||e.idle||!t.top||!in
  if(hyp(x-pos.x,z-pos.z)<2.5)return;
  p.set(x,hy,z);p.fy=hy;delete p.sh;e.px=x;e.pz=z;e.up=0;e.stun=.3;e.bite=Math.max(e.bite,.8);num(a.set(x,hy+2,z),'!','crit');SFX.growl()}
 
-const clearPrev=resetCombat;resetCombat=function(){for(const g of meals)levelG.remove(g);meals.length=0;visited=new Set;backW=null;mark=null;if($('talk').textContent==='Тихо убить'){$('talk').textContent='';$('talk').hidden=true}clearPrev()};
+const clearPrev=resetCombat;resetCombat=function(){for(const g of meals)levelG.remove(g);meals.length=0;visited=new Set;backW=null;mark=null;if($('talk').textContent==='Тихо убить'){txt('talk','');$('talk').hidden=true}clearPrev()};
 window.ENEMIES={makeIdle,wake,noise,walled,canReach,otherFloor,get mark(){return mark}};
 })();

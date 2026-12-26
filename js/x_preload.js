@@ -18,6 +18,9 @@ if(!light)CH.forEach((c,i)=>steps.push([`Карта ${i+1} из ${CH.length}`,()
 if(!light)steps.push(['Город',()=>{window.OPENW?.warm?.();window.WARM?.();bake()}]);
 const kinds=Object.keys(KIND);
 for(let i=0;!light&&i<kinds.length;i+=4)steps.push(['Заражённые и боссы',()=>{const g=new THREE.Group();for(const k of kinds.slice(i,i+4)){try{const m=KIND[k].make();if(m?.g)g.add(m.g)}catch(e){}}scene.add(g);try{bake()}finally{scene.remove(g)}}]);
+// общие материалы (кровь, кость, желчь…) появляются только посреди боя — их шейдеры, и склеенные тоже, готовим заранее
+if(!light)steps.push(['Материалы',()=>{const g=new THREE.Group,box=new THREE.BoxGeometry(.1,.1,.1);for(const m of Object.values(M))if(m?.isMeshToonMaterial)for(let i=0;i<3;i++){const o=new THREE.Mesh(box,m);o.position.set(pos.x+i*.2,1,pos.z-3);g.add(o)}
+ scene.add(g);try{bake()}finally{scene.remove(g);box.dispose()}}]);
 // территории (свои и боссов) раскрываются один раз под заставкой: шейдеры и фактуры готовятся сейчас, а не в бою.
 // Ничего не сохраняется и не пишется на экран.
 function quiet(fn){const keep=[say,chat],mode=S.mode,m=JSON.stringify(meta),{meta:_,...rest}=store,st=JSON.stringify(rest),disk=localStorage.antidot,hero_={...S};say=()=>{};chat=()=>{};

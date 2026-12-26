@@ -10,20 +10,26 @@ const ok=o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||o.onBeforeRender!
  const p=g.attributes?.position;if(!p||p.count>6000||g.morphAttributes.position||g.drawRange.count!==Infinity||g.drawRange.start)return false;
  for(const k in g.attributes){const t=g.attributes[k];if(t.isInterleavedBufferAttribute||!(t.array instanceof Float32Array))return false}return true};
 // материалы, различающиеся только цветом, склеиваются вместе: цвет уходит в вершины
-const look=m=>[m.type,m.side,m.map?.uuid,m.gradientMap?.uuid,m.emissive?.getHex(),m.emissiveIntensity,m.vertexColors,m.flatShading,m.fog,m.toneMapped,m.depthWrite,m.depthTest,m.wireframe,m.alphaTest,m.opacity,m.roughness,m.metalness,m.userData.noPhoto,m.customProgramCacheKey?.(),m.onBeforeCompile.toString()].join('|');
+// тексты шейдерных функций длинные: в ключ идёт их короткий номер, иначе каждый просмотр сцены выделял мегабайты строк
+const ids=new Map,hooks=new WeakMap,own=THREE.Material.prototype.customProgramCacheKey;
+const id=t=>{let n=ids.get(t);if(n===undefined)ids.set(t,n=ids.size);return n};
+const hook=f=>{let n=hooks.get(f);if(n===undefined)hooks.set(f,n=id(f.toString()));return n};
+const look=m=>[m.type,m.side,m.map?.uuid,m.gradientMap?.uuid,m.emissive?.getHex(),m.emissiveIntensity,m.vertexColors,m.flatShading,m.fog,m.toneMapped,m.depthWrite,m.depthTest,m.wireframe,m.alphaTest,m.opacity,m.roughness,m.metalness,m.userData.noPhoto,m.customProgramCacheKey===own?'':id(String(m.customProgramCacheKey?.())),hook(m.onBeforeCompile)].join('|');
 const proxy=src=>{const k=look(src);let m=mats.get(k);if(!m){m=src.clone();m.skinning=true;m.vertexColors=true;m.color.setHex(0xffffff);m.onBeforeCompile=src.onBeforeCompile;m.customProgramCacheKey=src.customProgramCacheKey;mats.set(k,m)}return m};
 const glow=m=>m.emissive?m.emissive.getHex():0;
-function build(list){const src=list[0].material,first=list[0].geometry,names=Object.keys(first.attributes).filter(n=>n!=='color'),data={},idx=[],bone=[],parts=[];let base=0;
- for(const n of names)data[n]=[];const col=[];
+// массивы выделяются сразу нужного размера: склейка героя и толпы — это сотни тысяч чисел, по одному они давали рывок
+function build(list){const src=list[0].material,first=list[0].geometry,names=Object.keys(first.attributes).filter(n=>n!=='color'),data={},parts=[];let total=0,len=0;
+ for(const o of list){const g=o.geometry,n=g.attributes.position.count;total+=n;len+=Math.floor((g.index?g.index.count:n)/3)*3}
+ for(const n of names)data[n]=new Float32Array(total*first.attributes[n].itemSize);
+ const col=new Float32Array(total*3),bone=new Uint16Array(total*4),w=new Float32Array(total*4),idx=new(total>65535?Uint32Array:Uint16Array)(len);let base=0,at=0;
  list.forEach((o,i)=>{const g=o.geometry,m=o.material,c=m.color,own=m.vertexColors&&g.attributes.color,count=g.attributes.position.count,flip=o.matrixWorld.determinant()<0;
-  for(const n of names){const t=g.attributes[n].array;for(let k=0;k<t.length;k++)data[n].push(t[k])}
-  const ix=g.index,len=ix?ix.count:count;for(let k=0;k+2<len;k+=3){const x=ix?ix.getX(k):k,y=ix?ix.getX(k+1):k+1,z=ix?ix.getX(k+2):k+2;idx.push(base+x,base+(flip?z:y),base+(flip?y:z))}
-  for(let k=0;k<count;k++){bone.push(i,0,0,0);col.push(c.r*(own?own.getX(k):1),c.g*(own?own.getY(k):1),c.b*(own?own.getZ(k):1))}base+=count;
+  for(const n of names){const t=g.attributes[n];data[n].set(t.array,base*t.itemSize)}
+  const ix=g.index,a=ix&&ix.array,size=ix?ix.count:count;for(let k=0;k+2<size;k+=3){const x=ix?a[k]:k,y=ix?a[k+1]:k+1,z=ix?a[k+2]:k+2;idx[at++]=base+x;idx[at++]=base+(flip?z:y);idx[at++]=base+(flip?y:z)}
+  for(let k=0,v=base;k<count;k++,v++){bone[v*4]=i;w[v*4]=1;col[v*3]=c.r*(own?own.getX(k):1);col[v*3+1]=c.g*(own?own.getY(k):1);col[v*3+2]=c.b*(own?own.getZ(k):1)}base+=count;
   parts.push({o,g,m,r:c.r,gr:c.g,b:c.b,e:glow(m),ver:g.attributes.position.version,on:true});o.userData.batched=true});
- const geo=new THREE.BufferGeometry;for(const n of names)geo.setAttribute(n,new THREE.Float32BufferAttribute(data[n],first.attributes[n].itemSize));
- const w=new Float32Array(base*4);for(let i=0;i<base;i++)w[i*4]=1;
- geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
- geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(bone,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(w,4));geo.setIndex(idx);
+ const geo=new THREE.BufferGeometry;for(const n of names)geo.setAttribute(n,new THREE.BufferAttribute(data[n],first.attributes[n].itemSize));
+ geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+ geo.setAttribute('skinIndex',new THREE.BufferAttribute(bone,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(w,4));geo.setIndex(new THREE.BufferAttribute(idx,1));
  const mesh=new THREE.SkinnedMesh(geo,proxy(src));mesh.frustumCulled=false;mesh.raycast=()=>{};
  mesh.bind(new THREE.Skeleton(list.slice(),list.map(()=>new THREE.Matrix4)),I);
  return{mesh,parts}}
@@ -34,18 +40,20 @@ function scan(root,B){const groups=new Map;let sig='';
  for(const[k,g]of groups)if(g.length>2){sig+=k;for(const o of g)sig+=o.id+':'+o.geometry.id+':'+o.material.id+':'+o.material.color.getHex()+','}
  if(sig===B.sig)return;free(B);B.sig=sig;root.updateMatrixWorld(true);
  let r=0;const c=new V3().setFromMatrixPosition(root.matrixWorld);
- for(const g of groups.values())if(g.length>2){for(let i=0;i<g.length;i+=900){B.list.push(build(g.slice(i,i+900)))}for(const o of g)r=Math.max(r,a.setFromMatrixPosition(o.matrixWorld).distanceTo(c))}
+ for(const g of groups.values())if(g.length>2){for(let i=0;i<g.length;i+=900){B.list.push(build(g.slice(i,i+900)))}for(const o of g){r=Math.max(r,a.setFromMatrixPosition(o.matrixWorld).distanceTo(c));spent+=o.geometry.attributes.position.count}}
  B.r=root===scene?1e4:r*1.3+2.5}
-let frame=0;
+// не больше стольких вершин пересклеиваем за кадр: остальные подождут (пока рисуются по кускам, вид тот же)
+const BUDGET=60000;let frame=0,spent=0;
 // положения скрытого не пересчитываем: в городе это большая часть объектов (появится — пересчитается в тот же кадр)
 function fresh(o,force){if(o.matrixAutoUpdate)o.updateMatrix();if(o.matrixWorldNeedsUpdate||force){if(o.parent)o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);else o.matrixWorld.copy(o.matrix);o.matrixWorldNeedsUpdate=false;force=true}
  const c=o.children;for(let i=0;i<c.length;i++){const q=c[i];if(!q.visible)continue;if(q.isSkinnedMesh||q.isCamera||q.isLOD)q.updateMatrixWorld(force);else fresh(q,force)}}
-function prepare(s,c){frame++;
+function prepare(s,c){frame++;spent=0;
  for(const[root,B]of batches)if(root!==s&&root.parent!==s){free(B);batches.delete(root)}
  frustum.setFromProjectionMatrix(pv.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
- for(const root of[s,...s.children]){if(root===box||(root===levelG&&S.open)||(S.fin&&(root===s||root===hero.g||root===S.fin.e.m.g))||!root.visible||!root.children.length)continue;
+ const kids=s.children;for(let n=-1;n<kids.length;n++){const root=n<0?s:kids[n];if(root===box||(root===levelG&&S.open)||(S.fin&&(root===s||root===hero.g||root===S.fin.e.m.g))||!root.visible||!root.children.length)continue;
   let B=batches.get(root);if(!B){batches.set(root,B={list:[],sig:'',next:0,r:3})}
-  if(frame>=B.next){B.next=frame+30+(root.id%17);scan(root,B)}
+  // под заставкой (PRELOADED ещё нет) клеим всё сразу, чтобы шейдеры склеек были готовы
+  if(frame>=B.next&&(spent<BUDGET||window.PRELOADED===undefined)){B.next=frame+30+(root.id%17);scan(root,B)}
   if(!B.list.length)continue;
   ball.center.setFromMatrixPosition(root.matrixWorld);ball.radius=B.r;const seen=frustum.intersectsSphere(ball);
   for(const b of B.list){let any=false;const inv=b.mesh.skeleton.boneInverses;

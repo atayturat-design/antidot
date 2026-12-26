@@ -59,7 +59,7 @@ const clearPrev=resetCombat;resetCombat=function(){clearPrev();if(D_.on)end()};
 window.OWDROP={launch,state:D_,drop};
 
 // ================= ВЕРСИЯ И ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ =================
-const VER='25.24-00';window.VER=VER;
+const VER='25.25-00';window.VER=VER;
 const tag=document.createElement('div');tag.id='ver';tag.textContent='версия '+VER;tag.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 3px);transform:translateX(-50%);z-index:41;pointer-events:none;font:700 11px Rubik,sans-serif;color:#8fa0b0;display:none';document.body.appendChild(tag);
 setInterval(()=>tag.style.display=S.mode==='menu'||S.mode==='pause'?'block':'none',300);
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let had=false;
