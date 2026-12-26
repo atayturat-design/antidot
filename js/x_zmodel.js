@@ -16,12 +16,16 @@ const spawnPrev=spawn;spawn=function(kind,at){const e=spawnPrev(kind,at),m=e.m,j
 (()=>{
 if(!window.ZCITY)return;
 const raw=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),cache={};
-function geo(part,fat){const key=part+fat;if(cache[key])return cache[key];const[p,u,i,b]=ZCITY.parts[part],q=raw(p,Int16Array),t=raw(u,Int16Array),P=new Float32Array(q.length),U=new Float32Array(t.length);
+// на шве развёртки вершины раздвоены: усредняем нормали, чтобы не было граней
+function weld(g){const P=g.attributes.position.array,N=g.attributes.normal.array,at=new Map,key=k=>P[k].toFixed(4)+','+P[k+1].toFixed(4)+','+P[k+2].toFixed(4);
+ for(let k=0;k<P.length;k+=3){const id=key(k),a=at.get(id)||at.set(id,[0,0,0]).get(id);for(let n=0;n<3;n++)a[n]+=N[k+n]}
+ for(let k=0;k<P.length;k+=3){const a=at.get(key(k)),l=Math.hypot(...a)||1;for(let n=0;n<3;n++)N[k+n]=a[n]/l}}
+function geo(part,fat){const key=part+fat;if(cache[key])return cache[key];const[p,u,i,b,c]=ZCITY.parts[part],q=raw(p,Int16Array),t=raw(u,Int16Array),P=new Float32Array(q.length),U=new Float32Array(t.length);
  const torso=/^(hips|chest)$/.test(part),limb=/^[lkse]/.test(part),w=torso?fat:limb?1+(fat-1)*.6:1;
  for(let k=0;k<q.length;k++){const a=k%3;P[k]=(b[a]+q[k]/10000*(b[a+3]-b[a]))*(a===1?1:w)}for(let k=0;k<t.length;k++)U[k]=t[k]/10000;
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(raw(i,Uint16Array),1));g.computeVertexNormals();const n=g.toNonIndexed();g.dispose();return cache[key]=n}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(raw(i,Uint16Array),1));g.computeVertexNormals();weld(g);if(c){const sh=raw(c,Uint8Array),C=new Float32Array(sh.length*3);for(let k=0;k<sh.length;k++)C.fill(sh[k]/255,k*3,k*3+3);g.setAttribute('color',new THREE.BufferAttribute(C,3))}const n=g.toNonIndexed();g.dispose();return cache[key]=n}
 const tex=new THREE.TextureLoader().load(ZCITY.tex),mats={};
-const mat=c=>mats[c]||(mats[c]=new THREE.MeshToonMaterial({color:c,map:tex,gradientMap:M.zskin.gradientMap||null,side:THREE.DoubleSide}));
+const mat=c=>mats[c]||(mats[c]=new THREE.MeshToonMaterial({color:c,map:tex,gradientMap:M.zskin.gradientMap||null,side:THREE.DoubleSide,vertexColors:true}));
 const TINT=[0xffffff,0xb9c4ff,0xffc9b0,0xbfe0b4,0xd9d9d9];
 const own=m=>m.isMesh&&!m.userData.noflash&&!m.userData.keep&&m.material!==eyeMat&&!m.material.isMeshBasicMaterial;
 const prev=makeUndead;makeUndead=function(type,o,scale,style){const z=prev(type,o,scale,style);if(!['walker','runner','brute','crawler'].includes(type)||window.BL_OFF)return z;
