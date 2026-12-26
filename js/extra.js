@@ -84,7 +84,7 @@ function rideTick(dt){if(!S.ride)return;if(cur()?.t!=='goto'){S.ride=false;moto.
 
 // ---- действие рядом с предметом ----
 function actionTick(){let t='';if(trader.visible&&trader.position.distanceTo(pos)<3)t='Торговать';else if(S.ride)t='Слезть';else if(moto.visible&&moto.position.distanceTo(pos)<2.4)t='Сесть на мотоцикл';$('talk').hidden=!t;txt('talk',t)}
-function doAction(){audio();if($('talk').textContent==='Торговать')openShop('play',true);else toggleRide()}
+function doAction(){audio();if($('talk').textContent==='Торговать')openShop('play',true);else if(S.ride||moto.visible&&moto.position.distanceTo(pos)<3)toggleRide()}
 
 // ---- волны и выживание ----
 const SURV={t:'endless',txt:'Выживание',mus:'fight',foe:{max:8,rate:1,k:{zombie:6,spider:2,fly:1,soldier:1,ghost:.5,brute:.6}}};
