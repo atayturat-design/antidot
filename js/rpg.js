@@ -1,8 +1,10 @@
 // Накопления: монеты, магазин, сундук, рекорды, достижения, задания дня, выборы в сюжете, раскладка кнопок.
 let meta;
 const fresh=()=>({coins:0,own:{knife:1,pistol:1},w:'pistol',mag:{pistol:8},res:{pistol:16},gren:1,armor:0,lv:{},ab:{dash:1,pulse:1},abLv:{},wear:'base',wears:{base:1},skin:'steel',ach:{},rec:{},daily:null,sec:{},flags:{},layout:{}});
-function initMeta(){meta={...fresh(),...(store.meta||{})};store.meta=meta;S.w=meta.own[meta.w]?meta.w:'pistol';S.cds={};S.chainBF=0;S.dashAt=-9;heroGun(S.w);dress();daily()}
-const coins=n=>{meta.coins=Math.max(0,meta.coins+n)};
+function initMeta(){meta={...fresh(),...(store.meta||{})};store.meta=meta;
+ // сохранение, испорченное покупкой без цены (монеты стали NaN, после перезапуска null): возвращаем кошелёк
+ if(!Number.isFinite(meta.coins))meta.coins=5000;S.w=meta.own[meta.w]?meta.w:'pistol';S.cds={};S.chainBF=0;S.dashAt=-9;heroGun(S.w);dress();daily()}
+const coins=n=>{if(Number.isFinite(n))meta.coins=Math.max(0,meta.coins+n)};
 
 const WEAR={base:['Чёрная куртка',0,0x08090b,0xd01f2c],ash:['Пепельный плащ',120,0x34343c,0xd01f2c],blood:['Алая куртка',150,0x4a070c,0xf5f0e6],dawn:['Куртка рассвета',200,0x8a4a14,0x7dffb0]};
 const SKIN={steel:['Обычное оружие',0x050607,null],gold:['Золотое оружие',0xb8860b,'kills'],red:['Кровавое оружие',0x8a0a14,'flash5']};
@@ -25,14 +27,14 @@ function showRecords(){setMode('records');daily();const r=meta.rec,b=$('recb');b
 // ---- магазин ----
 let shopTab='ammo',shopBack='menu',atTrader=false,chestMsg='';
 function openShop(from,trader){shopBack=from;atTrader=trader;shopTab=trader?'ammo':'weapon';chestMsg='';setMode('shop');drawShop()}
-function item(title,text,price,buy,state){const b=el('button');b.append(el('b',title),el('span',text),el('em',state||`${price} монет`));b.disabled=!!state||meta.coins<price;b.onclick=()=>{if(meta.coins<price)return;audio();coins(-price);buy();SFX.coin();dress();save();drawShop()};return b}
+function item(title,text,price,buy,state){const b=el('button');b.append(el('b',title),el('span',text),el('em',state||`${price} монет`));b.disabled=!!state||!(meta.coins>=price);b.onclick=()=>{if(!(meta.coins>=price))return;audio();coins(-price);buy();SFX.coin();dress();save();drawShop()};return b}
 function drawShop(){const tabs=[['ammo','Припасы'],['weapon','Оружие'],['ab','Способности'],['wear','Защита и вид'],['chest','Сундук']];
  $('shopt').textContent=atTrader?'Старик у костра':'Магазин';$('purse').textContent=`Монет: ${meta.coins}`;
  $('tabs').replaceChildren(...tabs.map(([k,n])=>{const b=el('button',n,k===shopTab?'on':'');b.onclick=()=>{shopTab=k;chestMsg='';drawShop()};return b}));const L_=[];
  if(shopTab==='ammo'){if(!atTrader)L_.push(el('p','Патроны, гранаты и аптечки продаёт только старик у костра. Найдите его на карте.'));else{for(const k of owned()){const w=WPN[k];if(w.melee)continue;L_.push(item(`Патроны: ${w.n.toLowerCase()}`,`+${w.pack} шт. Сейчас ${(meta.mag[k]||0)+(meta.res[k]||0)}`,w.price,()=>meta.res[k]=(meta.res[k]||0)+w.pack))}L_.push(item('Граната',`+1. Сейчас ${meta.gren}`,25,()=>meta.gren++));L_.push(item('Перевязка',`Здоровье до полного. Сейчас ${Math.ceil(S.hp)}`,30,()=>S.hp=st.max,S.hp>=st.max?'Здоровы':''))}}
  if(shopTab==='weapon')for(const[k,w]of Object.entries(WPN)){if(!meta.own[k]){L_.push(item(w.n,w.melee?'Широкий взмах, рубит толпу':`Обойма ${w.mag}, патроны в подарок`,w.cost,()=>{meta.own[k]=1;if(w.mag){meta.mag[k]=w.mag;meta.res[k]=w.pack}setWeapon(k)}));continue}
   for(const[s,n,d]of[['D','урон','+20%'],['R',w.melee?'скорость':'скорострельность','+12%'],...(w.melee?[]:[['M','обойма','+25%']])]){const l=lv(k+s);L_.push(item(`${w.n}: ${n}`,`${d}. Уровень ${l} из 5`,60*(l+1),()=>meta.lv[k+s]=l+1,l>=5?'Максимум':''))}}
- if(shopTab==='ab')for(const[k,x]of Object.entries(AB)){if(k==='gren')continue;if(!meta.ab[k])L_.push(item(x.n,x.d,x.cost,()=>meta.ab[k]=1));else L_.push(item(`${x.n}: новый вид`,`Сильнее, ярче, перезарядка короче. ${x.d}`,300,()=>meta.abLv[k]=2,meta.abLv[k]>1?'Улучшено':''))}
+ if(shopTab==='ab')for(const[k,x]of Object.entries(AB)){if(k==='gren'||!x.cost)continue;if(!meta.ab[k])L_.push(item(x.n,x.d,x.cost,()=>meta.ab[k]=1));else L_.push(item(`${x.n}: новый вид`,`Сильнее, ярче, перезарядка короче. ${x.d}`,300,()=>meta.abLv[k]=2,meta.abLv[k]>1?'Улучшено':''))}
  if(shopTab==='wear'){const l=meta.armor;L_.push(item('Бронежилет',`Здоровье +25. Уровень ${l} из 4`,90*(l+1),()=>{meta.armor++;st=STAT();S.hp+=25},l>=4?'Максимум':''));
   for(const[k,w]of Object.entries(WEAR)){const have=meta.wears[k],b=item(w[0],have?'Куплено':'Одежда для героя',have?0:w[1],()=>{meta.wears[k]=1;meta.wear=k},meta.wear===k?'Надето':'');if(have&&meta.wear!==k)b.lastChild.textContent='Надеть';L_.push(b)}
   for(const[k,s]of Object.entries(SKIN)){const open=!s[2]||meta.ach[s[2]];L_.push(item(s[0],open?'Скин за достижение':`Откроется за достижение «${ACH[s[2]][0]}»`,0,()=>meta.skin=k,meta.skin===k?'Выбрано':open?'':'Закрыто'));if(open&&meta.skin!==k)L_[L_.length-1].lastChild.textContent='Выбрать'}}
