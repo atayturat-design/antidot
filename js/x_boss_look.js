@@ -71,17 +71,32 @@ const LOOKS={
  double:{c:0xc07aff,mini:1,d(K,J){orbit(K,J.chest,6,.6,.1,1.3,()=>K.add(J.chest,octa,clear(0xc07aff,.75),0,0,0,.035,.15,.015),.3);eyes(K,J.head,0xc07aff,.06,.05,.185);tails(K,J.chest,0x1a0a2a,3,.13,.75,.45,-.22,.22);K.aura(J.chest,0xc07aff,0,.3,-.25,1.2,.35)}}};
 
 // ---------- позы раскрытия территории ----------
-// руки: [вперёд-вверх (rx), в стороны (rz), сгиб локтя]; грудь и голова: наклон. Для людей — точки кистей.
-// k — вход в позу, t — секунды с начала
+// Боссы: замах → удар (1.45 с, вместе с волной) → тяжёлая стойка. Кадр:
+// [грудь x,y, голова x,z, пасть, нога0 бедро,колено, нога1 бедро,колено, рука0 вперёд,в стороны,локоть, рука1 ...]
+// плюс время и способ прихода в кадр: 0 — плавно, 1 — резкий удар
+const N0=[.2,0,0,0,.15, 0,.1,0,.1, -.3,.2,-.3, -.3,.2,-.3];
+const BK={
+ alpha:[[0,N0],[.55,[.85,0,.45,0,.1, -.9,1.5,-.6,1.2, .7,.55,-.5, .7,.55,-.5]],[1.2,[1,0,.6,0,0, -1.1,1.8,-.7,1.4, 1,.7,-.8, 1,.7,-.8]],
+  [1.45,[-.6,0,-1,0,.95, -.15,.15,.15,.1, .75,1.3,-.15, .75,1.3,-.15],1],[2.5,[-.5,0,-.85,0,.8, -.2,.2,.15,.1, .65,1.15,-.25, .65,1.15,-.25]]],
+ butcher:[[0,N0],[.5,[0,-.35,.1,0,.2, -.2,.4,.2,.2, -.9,.3,-.8, .5,.5,-1]],[1.2,[-.55,0,-.3,0,.3, -.55,.5,.35,.2, -3,.15,-.9, -2.9,.15,-.9]],
+  [1.45,[1,0,.1,0,.9, -1,1.3,.45,.7, -.55,.15,-.1, -.55,.15,-.1],1],[2.15,[.9,0,0,0,.6, -1,1.25,.45,.7, -.5,.2,-.15, -.5,.2,-.15]],[2.7,[-.15,.2,-.35,0,.85, -.2,.2,.15,.1, -1.3,.7,-1, -.2,.5,-.4]]],
+ driver:[[0,N0],[.55,[-.15,-.2,-.15,0,.1, 0,.15,0,.15, -3.05,.15,-.05, .15,.25,-.3]],[1.15,[-.35,0,-.2,0,.3, -.35,.7,.3,.5, -.2,1.55,-.2, -.2,1.55,-.2]],
+  [1.45,[.6,0,-.35,0,.85, -1,1,.65,.35, -1.55,-.15,0, -1.55,-.15,0],1],[2.5,[.45,0,-.25,0,.5, -.9,.9,.6,.3, -1.45,0,-.2, -1.45,0,-.2]]],
+ chief:[[0,N0],[.55,[-.1,0,.1,0,.1, 0,.05,0,.05, -1.15,.15,-1.95, -1.15,.15,-1.95]],[1.15,[.05,0,.25,.45,.2, 0,.05,0,.05, -1.3,.35,-1.9, -1.3,.35,-1.9]],
+  [1.45,[-.45,0,-.3,-.4,.8, -.1,.1,.1,.1, -1.6,1.3,-.25, -1.6,1.3,-.25],1],[2.5,[-.15,0,.05,.35,.35, 0,.05,0,.05, -1.15,.35,-1.55, -1.15,.35,-1.55]]],
+ zarubin:[[0,N0],[.6,[.5,0,.35,0,0, -.4,.6,.2,.4, -.9,-.2,-1.7, .3,.3,-.3]],[1.2,[.2,.25,.2,0,0, -.3,.3,.2,.2, -1.6,.1,-1.4, .4,.5,-.6]],
+  [1.45,[-.35,0,-.3,.2,.5, -.3,.2,.25,.1, -3.05,.12,-.05, .65,.55,-.4],1],[2.5,[-.2,0,-.15,.15,.25, -.3,.2,.25,.1, -3,.12,-.1, .55,.3,-.9]]],
+ boss:[[0,N0],[.55,[.55,0,.3,0,0, -.7,1.1,-.7,1.1, -.4,.7,-1.4, -.4,.7,-1.4]],[1.15,[-.4,0,-.4,0,0, -.1,.1,.1,.1, -2.8,.45,-.5, -2.8,.45,-.5]],
+  [1.45,[.85,0,-.2,0,0, -1.2,1.9,-.9,1.6, -.6,.35,0, -.6,.35,0],1],[1.9,[.8,0,-.2,0,0, -1.15,1.8,-.85,1.5, -.6,.4,0, -.6,.4,0]],[2.45,[-.25,0,-.3,0,0, 0,.1,0,.1, -.7,1.5,0, -.7,1.5,0]]],
+ bruiser:[[0,N0],[.5,[.45,0,.35,0,0, -1.2,1.7,.1,.2, -1.1,-.35,-1.9, -1.1,-.35,-1.9]],[.85,[.55,0,.35,0,.2, -.7,1,.2,.4, -1.1,-.35,-1.9, -1.1,-.35,-1.9]],
+  [1.45,[-.4,0,-.55,0,.85, -.6,.8,.35,.5, -.8,1.15,-1.7, -.8,1.15,-1.7],1],[2.5,[-.3,0,-.4,0,.7, -.55,.7,.3,.45, -.8,1.05,-1.7, -.8,1.05,-1.7]]]};
+const BV=new Array(N0.length);
+function boss(kind,t){const K=BK[kind]||BK.bruiser;let i=K.length-1;while(i>0&&K[i][0]>t)i--;const a=K[i],b=K[i+1];
+ if(!b)for(let n=0;n<BV.length;n++)BV[n]=a[1][n];else{let u=clamp((t-a[0])/(b[0]-a[0]),0,1);u=b[2]?u*u*u:u*u*(3-2*u);for(let n=0;n<BV.length;n++)BV[n]=lerp(a[1][n],b[1][n],u)}
+ // дрожь тела после удара
+ if(t>1.45){const q=Math.max(0,1-(t-1.45)/.9);BV[0]+=Math.sin(t*38)*.05*q;BV[2]+=Math.sin(t*31)*.06*q;BV[1]+=Math.sin(t*23)*.025}
+ return BV}
 const beat=(t,a,w=.18)=>sm01((t-a)/w);
-const POSE={
- alpha:t=>({chest:-.55,head:-.85,a0:[.7,1.15,-.2],a1:[.7,1.15,-.2],jaw:.8,sway:Math.sin(t*17)*.05}),
- butcher:t=>{const s=beat(t,1.5);return{chest:lerp(-.4,.65,s),head:lerp(-.3,.3,s),a0:[lerp(-3,-.5,s),.3,-.3],a1:[-.5,.8,-1.4],h:s}},
- driver:t=>{const s=beat(t,1.6,.12);return{chest:lerp(-.15,.25,s),head:.15,a0:[lerp(0,-1.5,s),lerp(1.55,-.15,s),0],a1:[lerp(0,-1.5,s),lerp(1.55,-.15,s),0]}},
- chief:t=>({chest:-.12,head:.05,tilt:Math.sin(t*2.6)*.35,a0:[-1.15,.35,-1.55],a1:[-1.15,.35,-1.55]}),
- zarubin:t=>({chest:-.2,head:-.15,tilt:.14,a0:[-3.05,.12,-.05],a1:[.55,.3,-.9]}),
- boss:t=>({chest:-.25,head:-.3,a0:[-.7,1.5+Math.sin(t*9)*.05,0],a1:[-.7,1.5+Math.sin(t*9)*.05,0]}),
- bruiser:t=>({chest:-.35,head:-.5,a0:[-.8,1.1,-1.7],a1:[-.8,1.1,-1.7],jaw:.7})};
 // люди: кисти [x,y,z] левой и правой руки
 const HPOSE={
  lynx:t=>({l:[-.2,.82,.24],r:[.1,.72,.3],chest:.3,head:-.2,turn:-.5}),
@@ -91,16 +106,27 @@ const HPOSE={
  mark:t=>{const a=Math.sin(t*6.3),b=Math.cos(t*6.3);return{l:[-.46-a*.16,.75+b*.22,.26],r:[.4+a*.2,.72-b*.26,.3],chest:-.1+a*.05,head:-.12,turn:a*.22}},
  sablin:t=>{const s=beat(t,1.4,.3);return{l:[lerp(-.06,-.82,s),lerp(.36,.72,s),lerp(.26,.1,s)],r:[lerp(-.3,.82,s),lerp(.1,.72,s),lerp(.1,.1,s)],chest:lerp(.28,-.3,s),head:lerp(.4,-.35,s),turn:0}},
  double:t=>({l:[-.75,.9,.1],r:[.75,.9,.1],chest:-.2,head:-.3,turn:0})};
-const DUR=2.9,env=t=>sm01(t/.45)*(1-sm01((t-DUR+.55)/.55));
+const DUR=3.1,env=t=>sm01(t/.45)*(1-sm01((t-DUR+.55)/.55));
 const mix=(o,x,y,z,k)=>{o.rotation.x=lerp(o.rotation.x,x,k);o.rotation.y=lerp(o.rotation.y,y,k);o.rotation.z=lerp(o.rotation.z,z,k)};
 const tmpA=new V3,tmpB=new V3;
 function pose(m,kind,t,k){
- const H=m.h||m.hero;if(H){const h=H,p=(HPOSE[kind]||HPOSE.double)(t);h.t.rotation.x=lerp(h.t.rotation.x,p.chest,k);h.t.rotation.y=lerp(h.t.rotation.y,p.turn,k);h.head.rotation.x=lerp(h.head.rotation.x,p.head,k);
-  h.arm.forEach((a_,i)=>{const q=i?p.r:p.l;tmpA.copy(a_.h.position);tmpB.set(q[0],q[1],q[2]);tmpA.lerp(tmpB,k);ik(a_,tmpA.x,tmpA.y,tmpA.z,i?1:-1)});h.wp.position.copy(h.arm[0].h.position);if(kind==='kai'){h.wp.rotation.x=lerp(h.wp.rotation.x,-.2,k);h.wp.rotation.y=lerp(h.wp.rotation.y,-1.4*sm01((t-1.3)/.12),k)}else if(kind==='gromov')h.wp.rotation.x=lerp(h.wp.rotation.x,-1.45,k);return}
- const p=(POSE[kind]||POSE.bruiser)(t),j=m.j;
- if(j){mix(j.chest,p.chest,0,p.sway||0,k);mix(j.head,p.head,0,p.tilt||0,k);if(j.jaw&&p.jaw)j.jaw.rotation.x=lerp(j.jaw.rotation.x,p.jaw,k);
-  [j.s0,j.s1].forEach((s,i)=>{const a_=i?p.a1:p.a0,side=Math.sign(s.position.x)||(i?1:-1);mix(s,a_[0],0,a_[1]*side,k);const e=i?j.e1:j.e0;mix(e,a_[2],0,0,k)})}
- else if(m.arms&&m.t){m.t.rotation.x=lerp(m.t.rotation.x,p.chest,k);m.head.rotation.x=p.head*k;m.arms.forEach((a_,i)=>{const q=i?p.a1:p.a0;mix(a_,q[0],0,q[1]*(i?1:-1),k)})}}
+ const H=m.h||m.hero;if(H){const h=H,p=(HPOSE[kind]||HPOSE.double)(t),
+   // сначала собраться (руки к груди, пригнуться), потом резко раскрыться
+   s=clamp((t-1.2)/.25,0,1),g=1-s*s*s,wind=sm01(t/.5);
+  h.t.rotation.x=lerp(h.t.rotation.x,lerp(p.chest,.5*wind,g),k);h.t.rotation.y=lerp(h.t.rotation.y,p.turn*(1-g),k);h.head.rotation.x=lerp(h.head.rotation.x,lerp(p.head,.45*wind,g),k);
+  h.arm.forEach((a_,i)=>{const q=i?p.r:p.l,sd=i?1:-1;tmpA.copy(a_.h.position);tmpB.set(lerp(q[0],sd*.1,g),lerp(q[1],.42,g),lerp(q[2],.32,g));tmpA.lerp(tmpB,k);ik(a_,tmpA.x,tmpA.y,tmpA.z,sd)});h.wp.position.copy(h.arm[0].h.position);if(kind==='kai'){h.wp.rotation.x=lerp(h.wp.rotation.x,-.2,k);h.wp.rotation.y=lerp(h.wp.rotation.y,-1.4*sm01((t-1.3)/.12),k)}else if(kind==='gromov')h.wp.rotation.x=lerp(h.wp.rotation.x,-1.45,k);return}
+ const v=boss(kind,t),j=m.j;
+ if(j){mix(j.chest,v[0],v[1],0,k);mix(j.head,v[2],0,v[3],k);if(j.neck)mix(j.neck,v[2]*.35,0,0,k);if(j.jaw)j.jaw.rotation.x=lerp(j.jaw.rotation.x,v[4],k);
+  // присед считаем по длине ног, чтобы стопы оставались на земле
+  const reach=()=>Math.max(...[0,1].map(i=>{const l=j['l'+i],kn=j['k'+i],f=j['f'+i];return l&&kn&&f?-kn.position.y*Math.cos(l.rotation.x)-f.position.y*Math.cos(l.rotation.x+kn.rotation.x):0})),was=reach();
+  for(const i of[0,1]){const l=j['l'+i],kn=j['k'+i],f=j['f'+i],th=v[5+i*2],bend=v[6+i*2];if(l&&kn){mix(l,th,0,(i?1:-1)*.12,k);mix(kn,bend,0,0,k);if(f)mix(f,-(th+bend)*.55,0,0,k)}}
+  if(j.hips)j.hips.position.y-=was-reach();
+  [j.s0,j.s1].forEach((s,i)=>{const n=9+i*3,side=Math.sign(s.position.x)||(i?1:-1);mix(s,v[n],0,v[n+1]*side,k);mix(i?j.e1:j.e0,v[n+2],0,0,k)})}
+ // Страж: своё тело из «труб» — торс, две руки и ноги с коленями
+ else if(m.arms&&m.head){const t=m.t||m.head.parent,legs=m.legs||[];t.rotation.x=v[0]*k;m.head.rotation.x=v[2]*k;
+  m.arms.forEach((a_,i)=>{const n=9+i*3;a_.rotation.x=lerp(a_.rotation.x,v[n],k);a_.rotation.z=v[n+1]*(i?1:-1)*k});
+  const reach=()=>Math.max(...legs.map(l=>1.2*Math.cos(l.rotation.x)+1.25*Math.cos(l.rotation.x+l.userData.k.rotation.x))),was=legs.length&&reach();
+  legs.forEach((l,i)=>{mix(l,v[5+i*2],0,0,k);mix(l.userData.k,v[6+i*2],0,0,k)});if(legs.length&&m.b)m.b.position.y-=was-reach()}}
 
 // ---------- сборка ----------
 function joints(m){if(m.j){const j=m.j;return{chest:j.chest,head:j.head,h0:j.h0,h1:j.h1}}
