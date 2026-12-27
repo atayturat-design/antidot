@@ -1,6 +1,6 @@
 // Топор и арбалет, прочность оружия и починка у торговца.
 (()=>{
-WPN.axe={n:'Топор',melee:1,dmg:50,rate:.72,range:2.6,arc:1.9,cost:260};
+WPN.axe={n:'Топор',melee:1,dmg:58,rate:.72,range:2.6,arc:1.9,cost:260};
 WPN.crossbow={n:'Арбалет',dmg:74,rate:.6,mag:1,re:.8,pack:6,price:20,cost:320};
 TIP.axe=.78;TIP.crossbow=.55;
 const c_=a_=>[...a_];

@@ -10,7 +10,16 @@ sun.position.set(-30,40,-60);scene.add(hemi,sun);
 
 // контровой свет: край фигуры подсвечен цветом тумана
 const rim={value:new THREE.Color(1,1,1)};
-const ramp=(()=>{const c=document.createElement('canvas');c.width=4;c.height=1;const x=c.getContext('2d');['#777','#aaa','#ddd','#fff'].forEach((k,i)=>{x.fillStyle=k;x.fillRect(i,0,1,1)});const t=new THREE.CanvasTexture(c);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;return t})();
+// блики на всех фигурах и предметах: мягкий широкий и узкий «влажный», от каждого источника света
+{const C=THREE.ShaderChunk,at='reflectedLight.directDiffuse += irradiance * BRDF_Diffuse_Lambert( material.diffuseColor );';
+ if(C.lights_toon_pars_fragment?.includes(at))C.lights_toon_pars_fragment=C.lights_toon_pars_fragment.replace(at,at+`
+ {float nh=saturate(dot(geometry.normal,normalize(directLight.direction+geometry.viewDir))),nl=saturate(dot(geometry.normal,directLight.direction));
+  float lum=dot(material.diffuseColor,vec3(.333));
+  reflectedLight.directSpecular+=directLight.color*nl*(pow(nh,46.)*(.085+lum*.34)+pow(nh,9.)*(.016+lum*.07));}`)}
+const ramp=(()=>{const c=document.createElement('canvas');c.width=64;c.height=1;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,64,0);
+ // мягкий переход света в тень вместо четырёх ступеней
+ for(const[p,k]of[[0,'#5c5c5c'],[.24,'#6e6e6e'],[.44,'#949494'],[.58,'#c4c4c4'],[.74,'#e8e8e8'],[1,'#ffffff']])g.addColorStop(p,k);x.fillStyle=g;x.fillRect(0,0,64,1);
+ const t=new THREE.CanvasTexture(c);t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;return t})();
 function mat(c,k=.12,o={}){const m=new THREE.MeshToonMaterial({gradientMap:ramp,color:c,...o});if(k)m.onBeforeCompile=s=>{s.uniforms.rimC=rim;s.fragmentShader='uniform vec3 rimC;\n'+s.fragmentShader.replace('#include <fog_fragment>',`float rk=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6)*(.45+.55*normal.y);gl_FragColor.rgb+=rimC*max(rk,0.)*${k.toFixed(2)};\n#include <fog_fragment>`)};m.customProgramCacheKey=()=>'r'+k;return m}
 const F=.75,M={
  ground:mat(0,0),path:mat(0,0),trunk:mat(0x0a0c0e),leaf:mat(0x0c0f10),rock:mat(0x0d1012,.2),wall:mat(0x0c0e10,.06),wood:mat(0x101214,.06),metal:mat(0x0b0d10,.3),glass:mat(0x33454c,.8),barrel:mat(0x141012,.3),

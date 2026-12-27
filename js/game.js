@@ -62,7 +62,7 @@ function canHit(e,d){const p=e.m.g.position;if(Math.abs(pos.y-p.y)>=Math.max(1.4
  hitD.set((pos.x-p.x)/d,0,(pos.z-p.z)/d);hitO.set(p.x,p.y+1,p.z);return ray(hitO,hitD,d).t>d-.45}
 // стрелка показывает, откуда пришёл удар
 function hurtFrom(at,d){window.HURT_FROM={x:at.x,z:at.z};hurt(d);window.HURT_FROM=null}
-function hurt(d){if(S.inv>0||S.mode!=='play'||S.castT>0)return;screenBlood(d>15?3:2);buzz(70);d*=1.15*(1+.09*(S.surv?S.wave/3:S.ch*.63))*Math.max(.4,1-.2*(S.fails||0));S.hp-=d;S.inv=.35;S.flinch=1;S.hurtT=0;S.shake=Math.max(S.shake,.2);$('hurt').style.opacity=.8;SFX.hurt();if(S.hp<=0){S.hp=0;end('Заражённые оказались быстрее.')}}
+function hurt(d){if(S.inv>0||S.mode!=='play'||S.castT>0)return;screenBlood(d>15?3:2);buzz(70);d*=1.15*(1+.09*(S.surv?S.wave/3:S.ch*.45))*Math.max(.4,1-.2*(S.fails||0));S.hp-=d;S.inv=.35;S.flinch=1;S.hurtT=0;S.shake=Math.max(S.shake,.2);$('hurt').style.opacity=.8;SFX.hurt();if(S.hp<=0){S.hp=0;end('Заражённые оказались быстрее.')}}
 function shootBall(from,sp,dmg,spread=0){const m=new THREE.Mesh(ball,ballMat);m.scale.setScalar(.17);m.add(glow(7,{color:0xff5040,opacity:.8}));m.position.copy(from);const v=new V3(pos.x+rnd(spread,-spread),pos.y+1.1,pos.z+rnd(spread,-spread)).sub(from).normalize().multiplyScalar(sp);scene.add(m);balls.push({m,v,dmg,t:4});SFX.spit()}
 
 // задания
@@ -81,7 +81,7 @@ function pickKind(k){let n=0;for(const i in k)n+=k[i];let r=Math.random()*n;for(
 function startStep(i,again){S.step=i;placeMoto();const s=cur();S.left=s.time||0;if(!again){S.fails=0;S.gone=[];S.bossHp=0}S.got=s.t==='get'?S.gone.length:0;S.spawnT=again?2:1;S.cp=again?S.cp:[pos.x,pos.z];for(const q of items)scene.remove(q.g);items.length=0;
  if(s.t==='get')s.items.forEach((a,i)=>S.gone.includes(i)||addItem(s.m,a[0],a[1],i));if(s.t==='cores')s.items.forEach((a,i)=>{if(!S.gone.includes(i))spawn('core',a).id=i});if(s.t==='kill'){const e=spawn(s.kind,s.at);if(S.bossHp)e.hp=Math.min(e.max,S.bossHp+e.max*.15);S.shake=.5;if(!e.k.human)SFX.growl()}
  if(s.give&&!meta.own.shotgun){meta.own.shotgun=1;meta.mag.shotgun=4;meta.res.shotgun=8;if(!again){setWeapon('shotgun');say('Дробовик');SFX.pick()}}Music.play(s.mus||CH[S.ch].mus);goalMark.visible=s.t==='goto'||s.t==='hold';if(goalMark.visible)goalMark.position.set(s.p[0],7,s.p[1]);if(!again&&s.say)chat(s.say);store.ch=S.ch;store.step=i;store.up=S.up;store.open=Math.max(store.open,S.ch);save()}
-function nextStep(){SFX.pick();coins(20);S.hp=Math.min(st.max,S.hp+25);if(S.step+1<CH[S.ch].steps.length)startStep(S.step+1);else chapterDone()}
+function nextStep(){SFX.pick();coins(20);S.hp=Math.min(st.max,S.hp+40);if(S.step+1<CH[S.ch].steps.length)startStep(S.step+1);else chapterDone()}
 function stepTick(dt){const s=cur();if(!s)return;let t=s.txt;const d=s.p?Math.hypot(pos.x-s.p[0],pos.z-s.p[1]):0;
  if(s.t==='goto'){if(s.time){S.left-=dt;const m=Math.max(0,Math.ceil(S.left));t+=` — ${m} с`;const k=1-S.left/s.time;S.themeT=(S.themeT||0)+dt;if(S.themeT>.5){S.themeT=0;applyTheme(CH[S.ch].th,CH[S.ch].to,clamp(k,0,1)*.9)}if(m<=10&&S.beat!==m){S.beat=m;SFX.heart()}if(S.left<=0)return end('Рассвет наступил раньше.')}if(d<s.r)return nextStep()}
  if(s.t==='hold'){if(d<s.r)S.left-=dt;else t='Вернись к отметке';t+=` — ${Math.ceil(S.left)} с`;if(S.left<=0){for(const e of[...foes])if(e.m.g.position.distanceTo(pos)<14)damage(e,60);return nextStep()}}

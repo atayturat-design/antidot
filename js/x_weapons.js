@@ -1,6 +1,6 @@
 // Новое оружие: молот, огнемёт и коса жнеца (косу можно только скрафтить).
 (()=>{
-WPN.hammer={n:'Молот',melee:1,dmg:72,rate:.92,range:2.5,arc:2,cost:380};
+WPN.hammer={n:'Молот',melee:1,dmg:84,rate:.92,range:2.5,arc:2,cost:380};
 WPN.flamer={n:'Огнемёт',dmg:6,rate:.07,mag:60,re:2.1,pack:60,price:40,cost:520};
 WPN.scythe={n:'Коса жнеца',melee:1,dmg:50,rate:.56,range:3.5,arc:2.7};
 window.FORGE={scythe:{d:'Жатва: каждое попадание немного лечит. Огромный взмах по кругу',cost:{core:6,soul:8,steel:6,heart:2},t:900},
