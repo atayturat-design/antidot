@@ -91,6 +91,7 @@ const HATS={cap:1,flat:1,ushanka:1,helmet:1,beanie:1,kerchief:1,hood:1,policecap
 function accessories(list){const a=Bag();for(const[n,...p]of list||[])if(!SHELL.has(n)&&A_[n])A_[n](a,...p);return a}
 // ---------- причёски, шапки, одежда, вещи. Голова: центр (0,.03,0), радиус ~.17, лицо z=+.16 ----------
 const A_={
+ pendant(a,c){for(const s of[-1,1])a.line('torso',c,[s*.075,.64,.1],[0,.47,.172],.007);a.s('torso',c,0,.455,.176,.018,.024,.01)},
  cap(a,c){a.d('head',c,0,.085,-.005,.19,.17,.2).b('head',shade(c,.7),0,.1,.205,.2,.022,.12,.12).s('head',shade(c,1.3),0,.255,0,.022)},
  flat(a,c){a.d('head',c,0,.11,.005,.2,.11,.22,.16).b('head',shade(c,.8),0,.115,.19,.19,.025,.09,.18)},
  ushanka(a,c,f=0x6a5a48){a.d('head',c,0,.1,-.01,.205,.2,.215).t('head',f,0,.11,-.01,.178,.188,.3,Math.PI/2).b('head',f,0,.165,.175,.2,.1,.05,-.25).s('head',c,0,.305,-.01,.03);for(const s of[-1,1])a.s('head',f,s*.19,-.005,-.02,.048,.15,.1,0,0,-s*.12)},
@@ -190,7 +191,7 @@ const NPCS={
 
 const CAST={
  trader:S_('trader','oldm',{skin:SK.old,hair:HR.gray,top:0x5a4a30,pants:0x33302a,extra:0x3a2a18},[['ushanka',0x3a2c1c,0x8a7458],['beard',HR.gray,.17],['mustache',HR.gray],['wrinkles'],['coat',0x4a3c26,.36,1.3],['bandolier'],['gloves',0x2a1c10],['boots',0x1e160e]],{w:1.14}),
- girl:S_('girl','cf',{skin:SK.pale,hair:HR.black,top:0x2a2030,pants:0x1a141e,legs:0x2a1c24,shoe:0x140c10},[['longhair',HR.black],['lips',0x9a2438],['skirt',0x221a28,.66,1.9],['bowtie',0xb01828],['buttons',0x6a2a3a],['shoes',0x140c10]],{w:.95,sleeve:'short'}),
+ girl:S_('girl','cf',{skin:SK.pale,hair:HR.black,top:0x2a2030,pants:0x1a141e,legs:0x2a1c24,shoe:0x140c10},[['longhair',HR.black],['lips',0x9a2438],['skirt',0x221a28,.66,1.9],['bowtie',0xb01828],['belt',0xff00ff],['pendant',0xff00ff],['buttons',0xb01828],['shoes',0x140c10]],{w:.95,sleeve:'short'}),
  man:S_('man','sm',{skin:SK.fair,hair:HR.brown,top:0x3a4250,top2:0xc8c4b8,pants:0x2a303a,extra:0x6a1a20},[['stubble'],['satchel',0x4a3018],['shoes',0x18120e]],{w:1.04}),
  memgirl:S_('memgirl','cf',{skin:SK.fair,hair:HR.chest,top:0xd8a028,pants:0x3a3050,legs:0xd8cabc,shoe:0x8a2028},[['pigtails',HR.chest,0xd82838],['skirt',0xd8a028,.34,2],['collar',0xf4ecdc],['shoes',0x8a2028]],{hs:1.24,sleeve:'short'}),
  memboy:S_('memboy','cm',{skin:SK.fair,hair:HR.blond,top:0x3a78b0,pants:0x33405a,legs:SK.fair},[['buttons',0xf0e8d8],['belt',0x5a3a18],['shoes',0x3a2418]],{hs:1.24,sleeve:'short'}),
@@ -584,7 +585,18 @@ function cineHero(){const e=HUMANS.find(q=>q.who==='hero');if(!e)return;const m=
  m.legs.forEach((l,i)=>{copy(hero.legs[i],l);copy(hero.legs[i].userData.k,k[i]);copy(hero.legs[i].userData.f,k[i],-.43)});
  for(const q of m.eyes)q.visible=false}
 cineHero();
-const start=Cine.start;Cine.start=function(){cineHero();return start.apply(this,arguments)};
+// девушка — в своей одежде, но вся чёрная, как герой, и лицо тоже; лента и глаза заражения остаются цветными
+// материал с тем же холодным блеском по краям, что у героя
+const GIRL_MAT=material(ATLAS,{alphaTest:.45});GIRL_MAT.onBeforeCompile=s=>{s.uniforms.pplRim=pplRim;s.fragmentShader='uniform vec3 pplRim;\n'+s.fragmentShader.replace('#include <fog_fragment>',
+ 'float pv=1.-saturate(dot(normalize(vViewPosition),normal));\ngl_FragColor.rgb+=diffuseColor.rgb*.25+pplRim*(pow(pv,2.2)*1.15+.035);\n#include <fog_fragment>')};GIRL_MAT.customProgramCacheKey=()=>'pplg';
+function blackGirl(){const m=HUMANS.find(q=>q.who==='girl')?.m;if(!m)return;
+ m.g.traverse(o=>{const c=o.isMesh&&o.geometry.attributes.color;if(!c||o.userData.blk||o.material.isMeshBasicMaterial||m.eyes.includes(o))return;o.userData.blk=1;
+  const g=o.geometry.clone(),a=g.attributes.color;for(let i=0;i<a.count;i++){const r=a.getX(i),gr=a.getY(i),bl=a.getZ(i);
+   if(r>.4&&bl>.4&&gr<r*.6&&bl>r*.7)a.setXYZ(i,.2,.23,.3); // отделка: тёмная сталь
+   else if(r>gr*2.2&&r>.2)a.setXYZ(i,.34,.02,.05); // бант, пуговицы, губы: тёмно-красные
+   else{const l=.075+(r*.3+gr*.55+bl*.15)*.07;a.setXYZ(i,l,l,l*1.2)}}a.needsUpdate=true;o.geometry=g;o.material=GIRL_MAT})}
+blackGirl();
+const start=Cine.start;Cine.start=function(){cineHero();blackGirl();return start.apply(this,arguments)};
 // перед кадром воспоминания переодеваем «взрослого» в нужного человека
 const actorOf=who=>HUMANS.find(e=>e.who===who)?.m;
 function memLook(s){const bio=window.DOMAIN?.BIO||(typeof DOMAIN!=='undefined'?DOMAIN.BIO:null);let k=bio&&s.t&&Object.keys(bio).find(k=>bio[k][0]===s.t);
