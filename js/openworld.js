@@ -668,10 +668,11 @@ function drawBig(){const cv=$('owbig'),q=mapImg.width/((BOUNDS.x+PAD)*2),W_=Math
  // view — какой кусок карты (в метрах) сейчас на холсте
  const s=zoom?2.6:1,fw=(BOUNDS.x+PAD)*2,fh=BOUNDS.z1-BOUNDS.z0+PAD*2,vw=fw/s,vh=fh/s,c=view||{x:wx(pos.x,pos.z),z:wz(pos.x,pos.z)},mid=MZ()+fh/2,cx=zoom?clamp(c.x,MX()+vw/2,-MX()-vw/2):0,cz=zoom?clamp(c.z,MZ()+vh/2,MZ()+fh-vh/2):mid;view={x:cx,z:cz,x0:cx-vw/2,z0:cz-vh/2,w:vw,h:vh};
  const P=(a,b)=>[(wx(a,b)-view.x0)*MS*s,(wz(a,b)-view.z0)*MS*s];x.drawImage(mapImg,(view.x0-MX())*q,(view.z0-MZ())*q,vw*q,vh*q,0,0,W_,H_);
+ overlay(x,P,zoom?2:1.6);
+ // названия районов — поверх значков, чтобы читались
  x.textAlign='center';x.textBaseline='middle';x.lineWidth=4;x.strokeStyle='#000c';
  for(const d of D){const open=unlocked(d),words=d.n.split(' '),wd=(d.x1-d.x0)*MS*s-4,fs=zoom?22:17,lines=words.length>1?[words.slice(0,-1).join(' '),words.at(-1)]:words;if(!open)lines.push('(закрыто)');
   lines.forEach((t,j)=>{x.font=`800 ${fs}px Rubik,sans-serif`;const m=x.measureText(t).width;if(m>wd)x.font=`800 ${fs*wd/m|0}px Rubik,sans-serif`;const[a,b]=P(d.cx,d.z0+5);x.strokeText(t,a,b+j*fs);x.fillStyle=open?'#fff':'#a89890';x.fillText(t,a,b+j*fs)})}
- overlay(x,P,zoom?2:1.6);
  if(zoom){x.font='800 17px Rubik,sans-serif';x.lineWidth=3;x.strokeStyle='#000c';for(const id in NPC)if(npcOpen(id)){const[a,b]=P(...npcPos(id));x.strokeText(NPC[id].n,a,b+24);x.fillStyle='#ffe9c0';x.fillText(NPC[id].n,a,b+24)}}
  const g=goalTarget();if(g){const[a,b]=P(...g.p),[u,v]=P(pos.x,pos.z),col=g.main?'#ff4a5a':'#ffd21f';x.strokeStyle=col;x.setLineDash([9,8]);x.lineWidth=3;x.beginPath();x.moveTo(u,v);x.lineTo(a,b);x.stroke();x.setLineDash([]);diamond(x,a,b,17,col)}
  const[a,b]=P(pos.x,pos.z);arrow(x,a,b,S.yaw,19)}

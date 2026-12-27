@@ -143,7 +143,7 @@ function nature(W,home){const{B,y}=W;
  // дальняя просека: брошенные машины на дороге за краем карты
  for(const[z0,d]of[[L.z0-5,-1],[L.z1+5,1]])for(let i=0;i<3;i++){const z=z0+d*i*6.5;if(W.house&&Math.abs(z-W.house)<14)continue;wreck(B,road(z)+(i%2?1.7:-1.5),z,Math.atan(Math.cos(z*.055)*.33)+rr(-.4,.4),r()<.3)}
  // указатели на обочине (за пределами дорожки, доски выше головы)
- for(const[z,i]of home?[[60,13],[8,14],[-52,3],[-84,13]]:[[40,2],[-2,4],[-40,3]]){let s=r()<.5?-1:1,x=road(z)+s*3.1;if(!free(x,z,.6))x=road(z)-s*3.1;B.add('cyl',0x120e0a,x,1.2,z,.06,2.4,.06);B.sign(i,x,2.35,z+.08,1.9,rr(-.25,.25),false,rr(-.12,.12));B.add('box',0x120e0a,x,2.35,z,1.9,.5,.06)}
+ for(const[z,i]of home?[[60,13],[8,14],[-52,3],[-84,13]]:[[40,2],[-2,4],[-40,3]]){let s=r()<.5?-1:1,x=road(z)+s*3.1;if(!free(x,z,.6))x=road(z)-s*3.1;const a=rr(-.25,.25),q=rr(-.12,.12);B.add('cyl',0x120e0a,x,1.2,z,.06,2.4,.06);B.group(x,2.35,z,a,()=>B.add('box',0x120e0a,0,0,.03,1.96,.54,.06,0,0,q));B.sign(i,x+Math.sin(a)*.07,2.35,z+Math.cos(a)*.07,1.9,a,false,q)}
  // глаза в чаще и гнилушки
  for(let i=0;i<26;i++){const s=i%2?1:-1;W.eyes.push([s*(L.x+rr(2.5,9)),rr(.5,1.9),rr(L.z0,L.z1),r()*20])}
  scatter(W,26,(x,z)=>lampAt(W,x,rr(.08,.2),z,.34,home?0xffc070:0x60ffc8,2),.2);
@@ -163,7 +163,7 @@ function facades(W,burn){const{B}=W,list=SOL.filter(o=>o.hx===5&&Math.abs(o.x)==
   if(r()<.4){for(let i=0;i<3;i++)B.add('box',0x2a1e12,f-s*.12,.9+i*.6+rr(-.1,.1),zc,.06,.18,w+.3,rr(-.14,.14))}
   const si=pick([0,1,8,1,0,3,15]);if(r()<.75){const neon=r()<.45;B.add('box',0x0a0b0d,f-s*.08,3,zc,.1,.66,2.5);B.sign(si,f-s*.16,3,zc,2.4,ry,neon)}
   // козырёк с рваным краем
-  if(r()<.4){B.add('box',pick([0x40100e,0x10283a,0x2a2c14]),f-s*.34,2.82,zc,.7,.05,w,0,0,s*.3);for(let i=0;i<6;i++)B.add('box',0x200a0a,f-s*.66,2.55-r()*.08,zc-w/2+i*w/6+.2,.02,rr(.12,.3),.3)}
+  if(r()<.4){B.add('box',pick([0x40100e,0x10283a,0x2a2c14]),f-s*.34,2.5,zc,.7,.05,w,0,0,s*.3);for(let i=0;i<6;i++)B.add('box',0x200a0a,f-s*.66,2.23-r()*.08,zc-w/2+i*w/6+.2,.02,rr(.12,.3),.3)}
   // балконы, кондиционеры, окна
   for(let y=4.6;y<10;y+=2.5)for(let z=z0+1.2;z<z1-1;z+=2){const t=r();
    B.add('box',0x1e2126,f-s*.07,y-.72,z,.16,.08,1.16);
@@ -174,7 +174,7 @@ function facades(W,burn){const{B}=W,list=SOL.filter(o=>o.hx===5&&Math.abs(o.x)==
    else if(t<.5){B.add('box',0x090808,f-s*.075,y+.55,z,.02,.9,1.4,0,0,0,true);if(burn&&r()<.8){fire(W,f-s*.25,y-.4,z,rr(.45,.8),r()<.5);B.add('box',0xff7a18,f-s*.09,y,z,.02,1.1,.8,0,0,0,true)}else if(!burn&&r()<.35){lampAt(W,f-s*.2,y,z,2,0xffc870,3)}}}
   if(r()<.5)B.wall(0,f-s*.06,rr(1,2.2),rr(z0+1,z1-1),rr(1.2,2.4),rr(1.2,2.4),ry,pick(BLOOD),r()*6);
   for(let i=0;i<2;i++)if(r()<.55)B.wall(3,f-s*.065,rr(.9,1.8),rr(z0+1,z1-1),.5,.55,ry,pick(BLOOD),rr(-.5,.5));
-  if(r()<.45)B.sign(pick([4,5,6,14]),f-s*(.1+r()*.02),rr(1.1,2.1),rr(z0+1.6,z1-1.6),rr(2.2,3.2),ry,false,rr(-.1,.1));
+  if(r()<.45)B.sign(pick([4,5,6,14]),f-s*(.17+r()*.02),rr(1.1,2.1),rr(z0+1.6,z1-1.6),rr(2.2,3.2),ry,false,rr(-.1,.1));
   if(r()<.4)sparkWire(W,f-s*.6,rr(5.5,7),rr(z0+1,z1-1),rr(1.2,2.2));
   // мусор у стены
   if(r()<.6)bag(B,f-s*.55,0,rr(z0+1,z1-1));else{const z=rr(z0+1,z1-1);B.add('box',0x16241c,f-s*.4,.3,z,.7,.55,1.1,rr(-.03,.03),0,0);B.add('box',0x0c1410,f-s*.75,.12,z+.9,.75,.05,1,0,.4);bag(B,f-s*1,0,z-1)}
@@ -312,8 +312,8 @@ function archive(W){W.y=.035;const{B,y}=W;ground_(W,{dirt:.9,litter:2.6,blood:46
  for(const s of[-1,1]){const f=s*15.44,ry=-s*HP;for(let z=39;z>-52;z-=6){B.add('box',0x1a2a2e,f,2,z,.04,1.3,2.6,0,0,0,true);B.add('box',0x8a9a9c,f-s*.04,2,z,.05,1.3,.06);for(const h of[1.32,2.68])B.add('box',0x8a9a9c,f-s*.06,h,z,.1,.08,2.75);
     for(let i=0;i<3;i++)if(r()<.7)B.wall(3,f-s*.07,rr(1.5,2.4),z+rr(-1.1,1.1),.45,.5,ry,pick(BLOOD),rr(-.6,.6));
     if(r()<.5)B.wall(0,f-s*.08,rr(.8,2.8),z+rr(-2.6,2.6),rr(1.2,2.6),rr(1.2,2.6),ry,pick(BLOOD),r()*6);
-    if(r()<.55)B.sign(pick([4,6,12,4,14,2]),f-s*.1,rr(3.4,4.4),z+rr(-1,1),rr(2.4,3.6),ry,false,rr(-.12,.12))}}
- B.sign(12,0,4.6,-52.65,4.5);B.sign(6,-5,2.4,-53.15,4);B.sign(3,5,2.4,-53.15,3.6);B.sign(10,0,4.6,42.65,2.6,Math.PI,true);
+    if(r()<.55){const i=pick([12,2,12,2,12,2]),h=rr(3.4,4.4),u=z+rr(-1,1),q=rr(2.4,3.2);B.sign(i,s*14.66,h,u,q,ry,false,0);B.add('box',0x14181a,s*14.7,h,u,.05,q/4+.06,q+.06)}}}
+ B.sign(12,-10.5,4.6,-53.15,4.5);B.sign(6,-5,4.6,-53.15,4);B.sign(3,5,4.6,-53.15,3.6);B.sign(10,0,4.6,42.65,2.6,Math.PI,true);
  // потолок: трубы, светильники, кабели
  for(const x of[-11,-3,6,12])B.add('cyl',0x2a3c40,x,5.5,-5,.11,96,.11,HP);
  for(let z=40;z>-52;z-=6){const x=r()<.5?-7:7,dead=r()<.2;B.add('box',0x8a9a9c,x,5.66,z,1.7,.08,.34);B.add('box',dead?0x3a4a4c:0xf0ffff,x,5.6,z,1.5,.05,.2,0,0,0,true);if(!dead)lampAt(W,x,5.45,z,2.4,0x90d8d0,r()<.4?3:5);else sparkWire(W,x+.8,5.6,z,rr(.9,1.8));B.wire(rr(-14,0),5.7,z,rr(0,14),5.7,z-rr(0,4),rr(.3,.9),12)}

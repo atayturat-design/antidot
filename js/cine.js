@@ -33,7 +33,7 @@ class Actor{constructor(girl){this.m=makeHuman(girl);this.j=[...POSE.idle];this.
   m.arms[0].rotation.set(j[0]+s*.4*w+br+n,0,j[1]);m.arms[0].userData.e.rotation.x=j[2]-w*.2;m.arms[1].rotation.set(j[3]-s*.4*w+br-n,0,j[4]);m.arms[1].userData.e.rotation.x=j[5]-w*.2;
   m.legs[0].rotation.x=j[6]-s*.55*w;m.legs[0].userData.k.rotation.x=j[7]+Math.max(0,c)*.8*w;m.legs[1].rotation.x=j[8]+s*.55*w;m.legs[1].userData.k.rotation.x=j[9]+Math.max(0,-c)*.8*w;
   m.b.position.y=j[10]+Math.abs(c)*.05*w;m.b.position.x=Math.sin(t*.8+this.ph)*.018*(1-w);m.t.rotation.y=s*.14*w+Math.sin(t*.55)*.05;m.t.rotation.z=Math.sin(t*.8+this.ph)*.02;m.b.rotation.x=j[14];m.t.rotation.x=j[11]+br*.6+n*.5;m.head.rotation.set(j[12]+br+n+Math.sin(t*.9)*.03,Math.sin(t*.47)*.08-m.t.rotation.y*.6,j[13]+n+Math.sin(t*.6)*.025);m.sh.visible=j[10]<.3;
-  const tl=m.g.userData.tail;if(tl)tl.rotation.x=(j[14]?-.3:-m.head.rotation.x-m.t.rotation.x)+.1+Math.sin(t*1.6)*.03+this.v*.08;this.bl-=dt;const e=this.shut?.08:this.bl<.12?.15:1;if(this.bl<0)this.bl=rnd(4.5,1.8);for(const q of m.eyes)q.scale.y=.034*e;
+  const tl=m.g.userData.tail;if(tl)tl.rotation.x=(j[14]?-.3:-m.head.rotation.x-m.t.rotation.x)+.1+Math.sin(t*1.6)*.03+this.v*.08;this.bl-=dt;const e=this.shut?.08:this.bl<.12?.15:1;if(this.bl<0)this.bl=rnd(4.5,1.8);for(const q of m.eyes)q.scale.y=(q.userData.ey||.034)*e;
   for(let i=0;i<m.strips.length;i++)m.strips[i].rotation.x=.2+Math.sin(t*2.6+i)*.16+this.v*.12}
  eyes(h){this.m.eye.color.setHex(h);return this}
  hide(){this.g.visible=false}}

@@ -559,7 +559,7 @@ function dressHuman(m,spec,keepBasic){const e=m.arms.map(a=>a.userData.e),k=m.le
  build({torso:m.t,head:m.head,uarm:m.arms,farm:e,hand:e,thigh:m.legs,shin:k,foot:k},spec,ACTOR);
  if(stoop){const t=m.t.children.find(c=>c.userData.pp===spec.id&&c.material===MAT);if(t){const g=t.geometry.clone(),p=g.attributes.position.array;for(let i=0;i<p.length;i+=3){const u=Math.max(0,p[i+1]-.1);p[i+2]+=u*u*stoop*.42}g.computeBoundingSphere();t.geometry=g}}
  // свои белые «огоньки» глаз видны, только когда их перекрашивают по сюжету (заражение)
- m.eyes.forEach((q,i)=>{q.position.set((i?1:-1)*F.eye[0],F.eye[1],F.eye[2]+.006);q.scale.setScalar(.55);q.userData.eyeHide=1;q.visible=false});
+ m.eyes.forEach((q,i)=>{q.position.set((i?1:-1)*F.eye[0],F.eye[1],F.eye[2]+.006);q.scale.set(.0143,.0187,.011);q.userData.ey=.0187;q.userData.eyeHide=1;q.visible=false});
  m.g.userData.pp=spec.id}
 const eyeTick=m=>{const show=m.eye.color.getHex()!==0xffffff;for(const q of m.eyes)q.visible=show};
 // ---------- подключение: актёры катсцен, торговец, ребёнок ----------
