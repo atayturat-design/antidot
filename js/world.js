@@ -10,12 +10,14 @@ sun.position.set(-30,40,-60);scene.add(hemi,sun);
 
 // контровой свет: край фигуры подсвечен цветом тумана
 const rim={value:new THREE.Color(1,1,1)};
-// блики на всех фигурах и предметах: мягкий широкий и узкий «влажный», от каждого источника света
-{const C=THREE.ShaderChunk,at='reflectedLight.directDiffuse += irradiance * BRDF_Diffuse_Lambert( material.diffuseColor );';
- if(C.lights_toon_pars_fragment?.includes(at))C.lights_toon_pars_fragment=C.lights_toon_pars_fragment.replace(at,at+`
- {float nh=saturate(dot(geometry.normal,normalize(directLight.direction+geometry.viewDir))),nl=saturate(dot(geometry.normal,directLight.direction));
-  float lum=dot(material.diffuseColor,vec3(.333));
-  reflectedLight.directSpecular+=directLight.color*nl*(pow(nh,46.)*(.085+lum*.34)+pow(nh,9.)*(.016+lum*.07));}`)}
+// свет фигур и предметов: погасшие и далёкие лампы пропускаются целиком (раньше считались на каждом пикселе),
+// от горящих — мягкий широкий блик и узкий «влажный» (степени считаются умножением, это дешевле pow)
+{const C=THREE.ShaderChunk,k='lights_toon_pars_fragment',at='reflectedLight.directDiffuse += irradiance * BRDF_Diffuse_Lambert( material.diffuseColor );',top='vec3 irradiance = getGradientIrradiance( geometry.normal, directLight.direction ) * directLight.color;';
+ if(C[k]?.includes(at)&&C[k].includes(top))C[k]=C[k].replace(top,'if(!directLight.visible)return;\n'+top).replace(at,at+`
+ {float nl=dot(geometry.normal,directLight.direction);if(nl>0.){
+  float nh=saturate(dot(geometry.normal,normalize(directLight.direction+geometry.viewDir))),lum=dot(material.diffuseColor,vec3(.333));
+  float h2=nh*nh,h4=h2*h2,h8=h4*h4,h16=h8*h8,h32=h16*h16;
+  reflectedLight.directSpecular+=directLight.color*saturate(nl)*(h32*h8*h4*h2*(.085+lum*.34)+h8*nh*(.016+lum*.07));}}`)}
 const ramp=(()=>{const c=document.createElement('canvas');c.width=64;c.height=1;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,64,0);
  // мягкий переход света в тень вместо четырёх ступеней
  for(const[p,k]of[[0,'#5c5c5c'],[.24,'#6e6e6e'],[.44,'#949494'],[.58,'#c4c4c4'],[.74,'#e8e8e8'],[1,'#ffffff']])g.addColorStop(p,k);x.fillStyle=g;x.fillRect(0,0,64,1);
