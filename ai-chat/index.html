@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ИИ-чат 18+</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:#eee;font:16px/1.45 system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header,footer{display:flex;gap:8px;padding:8px;background:#1a1a21;flex-wrap:wrap}
+footer{padding-bottom:max(8px,env(safe-area-inset-bottom));flex-wrap:nowrap}
+input,select,textarea,button{font:inherit;color:inherit;background:#26262f;border:1px solid #3a3a46;border-radius:10px;padding:9px 12px}
+button{background:#c8323c;border:0;cursor:pointer}
+header input,header select{flex:1;min-width:140px}
+#log{flex:1;overflow:auto;padding:12px}
+.m{max-width:720px;margin:0 auto 10px;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:12px;background:#1d1d25}
+.m.user{background:#33232a}
+.m.note{background:none;color:#999;text-align:center}
+textarea{flex:1;min-width:0;resize:none;height:64px}
+dialog{background:#1a1a21;color:#eee;border:1px solid #3a3a46;border-radius:14px;max-width:340px}
+</style>
+</head>
+<body>
+<header>
+  <input id="key" type="password" placeholder="Ключ OpenRouter" autocomplete="off">
+  <select id="model"><option value="openrouter/free">Любая бесплатная модель</option></select>
+  <button id="clear" type="button">Очистить</button>
+</header>
+<main id="log"></main>
+<footer>
+  <textarea id="text" placeholder="Сообщение"></textarea>
+  <button id="send" type="button">Отправить</button>
+</footer>
+<dialog id="age">
+  <p>Чат только для взрослых. Тебе есть 18 лет?</p>
+  <button id="yes" type="button">Да, мне есть 18</button>
+</dialog>
+<script>
+const SYSTEM = `Ты собеседник для взрослых (18+). Отвечай на языке пользователя, прямо и по делу, без нравоучений и лишних оговорок. Можно ругаться, шутить грубо, обсуждать взрослые и мрачные темы.
+Всегда запрещено: любой сексуальный контент с участием людей младше 18 лет; помощь в причинении вреда людям (оружие, яды, насилие, взлом, травля, самоповреждение). Если человеку грозит опасность, поддержи и посоветуй обратиться за помощью.`;
+const $ = id => document.getElementById(id);
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let history = read('chat', []), stop = null;
+
+function bubble(role, text) {
+  const d = document.createElement('div');
+  d.className = 'm ' + role;
+  d.textContent = text;
+  $('log').append(d);
+  $('log').scrollTop = $('log').scrollHeight;
+  return d;
+}
+function render() {
+  $('log').textContent = '';
+  if (!history.length) bubble('note', 'Возьми ключ на openrouter.ai → Keys, вставь его сверху и напиши сообщение.');
+  history.forEach(m => bubble(m.role, m.content));
+}
+
+async function send() {
+  if (stop) return stop.abort();
+  const key = $('key').value.trim(), text = $('text').value.trim();
+  if (!key) return $('key').focus();
+  if (!text) return;
+  if (!history.length) $('log').textContent = '';
+  history.push({ role: 'user', content: text });
+  bubble('user', text);
+  $('text').value = '';
+  const out = bubble('assistant', '…');
+  let answer = '';
+  stop = new AbortController();
+  $('send').textContent = 'Стоп';
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST', signal: stop.signal,
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: $('model').value, stream: true,
+        messages: [{ role: 'system', content: SYSTEM }, ...history.slice(-30)] })
+    });
+    if (!r.ok) throw new Error(r.status === 401 ? 'Ключ не подходит.' :
+      r.status === 429 ? 'Лимит запросов. Подожди или выбери другую модель.' :
+      'Ошибка ' + r.status + '. Попробуй другую модель.');
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
+        const j = JSON.parse(line.slice(5));
+        if (j.error) throw new Error(j.error.message);
+        answer += j.choices?.[0]?.delta?.content || '';
+        out.textContent = answer || '…';
+        $('log').scrollTop = $('log').scrollHeight;
+      }
+    }
+    if (!answer) throw new Error('Пустой ответ. Попробуй другую модель.');
+  } catch (e) {
+    const msg = e.name === 'AbortError' ? 'Остановлено.' : e.message;
+    if (answer) bubble('note', msg); else out.textContent = msg;
+  }
+  if (answer) history.push({ role: 'assistant', content: answer });
+  else history.pop();
+  save('chat', history);
+  stop = null;
+  $('send').textContent = 'Отправить';
+}
+
+async function loadModels() {
+  try {
+    const { data } = await (await fetch('https://openrouter.ai/api/v1/models')).json();
+    data.filter(m => m.id.endsWith(':free')).forEach(m => $('model').add(new Option(m.name, m.id)));
+    const saved = read('model', '');
+    if ([...$('model').options].some(o => o.value === saved)) $('model').value = saved;
+  } catch {}
+}
+
+$('key').value = read('key', '');
+$('key').onchange = () => save('key', $('key').value.trim());
+$('model').onchange = () => save('model', $('model').value);
+$('send').onclick = send;
+$('text').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } };
+$('clear').onclick = () => { if (stop) return; history = []; save('chat', history); render(); };
+if (!read('adult', false)) $('age').showModal();
+$('age').oncancel = e => e.preventDefault();
+$('yes').onclick = () => { save('adult', true); $('age').close(); };
+render();
+loadModels();
+</script>
+</body>
+</html>
