@@ -27,8 +27,10 @@ dialog{background:#1a1a21;color:#eee;border:1px solid #3a3a46;border-radius:14px
 </head>
 <body>
 <header>
-  <input id="key" type="password" placeholder="Ключ OpenRouter" autocomplete="off">
-  <select id="model"><option value="openrouter/free">Любая бесплатная модель</option></select>
+  <select id="provider" aria-label="Сервис"></select>
+  <input id="key" type="password" placeholder="Ключ API" autocomplete="off">
+  <input id="base" type="url" placeholder="Адрес API: https://…/v1" hidden>
+  <select id="model" aria-label="Модель"></select>
   <button id="clear" type="button">Очистить</button>
 </header>
 <main id="log"></main>
@@ -43,6 +45,15 @@ dialog{background:#1a1a21;color:#eee;border:1px solid #3a3a46;border-radius:14px
 <script>
 const SYSTEM = `Ты собеседник для взрослых (18+). Отвечай на языке пользователя, прямо и по делу, без нравоучений и лишних оговорок. Можно ругаться, шутить грубо, обсуждать взрослые и мрачные темы.
 Всегда запрещено: любой сексуальный контент с участием людей младше 18 лет; помощь в причинении вреда людям (оружие, яды, насилие, взлом, травля, самоповреждение). Если человеку грозит опасность, поддержи и посоветуй обратиться за помощью.`;
+const PROVIDERS = {
+  openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1', prefix: 'sk-or-' },
+  groq: { name: 'Groq', url: 'https://api.groq.com/openai/v1', prefix: 'gsk_' },
+  gemini: { name: 'Google Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai', prefix: 'AIza' },
+  openai: { name: 'OpenAI', url: 'https://api.openai.com/v1', prefix: 'sk-proj-' },
+  mistral: { name: 'Mistral', url: 'https://api.mistral.ai/v1' },
+  deepseek: { name: 'DeepSeek', url: 'https://api.deepseek.com/v1' },
+  custom: { name: 'Другой (свой адрес)', url: '' }
+};
 const $ = id => document.getElementById(id);
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -58,14 +69,17 @@ function bubble(role, text) {
 }
 function render() {
   $('log').textContent = '';
-  if (!history.length) bubble('note', 'Возьми ключ на openrouter.ai → Keys, вставь его сверху и напиши сообщение.');
+  if (!history.length) bubble('note', 'Выбери сервис, вставь сверху его ключ и напиши сообщение.');
   history.forEach(m => bubble(m.role, m.content));
 }
 
 async function send() {
   if (stop) return stop.abort();
   const key = $('key').value.trim(), text = $('text').value.trim();
+  const base = baseUrl(), model = $('model').value;
   if (!key) return $('key').focus();
+  if (!base) return $('base').focus();
+  if (!model) return bubble('note', 'Нет списка моделей. Проверь ключ и сервис.');
   if (!text) return;
   if (!history.length) $('log').textContent = '';
   history.push({ role: 'user', content: text });
@@ -76,10 +90,10 @@ async function send() {
   stop = new AbortController();
   $('send').textContent = 'Стоп';
   try {
-    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const r = await fetch(base + '/chat/completions', {
       method: 'POST', signal: stop.signal,
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: $('model').value, stream: true,
+      body: JSON.stringify({ model, stream: true,
         messages: [{ role: 'system', content: SYSTEM }, ...history.slice(-30)] })
     });
     if (!r.ok) throw new Error(r.status === 401 ? 'Ключ не подходит.' :
@@ -114,18 +128,54 @@ async function send() {
   $('send').textContent = 'Отправить';
 }
 
-async function loadModels() {
-  try {
-    const { data } = await (await fetch('https://openrouter.ai/api/v1/models')).json();
-    data.filter(m => m.id.endsWith(':free')).forEach(m => $('model').add(new Option(m.name, m.id)));
-    const saved = read('model', '');
-    if ([...$('model').options].some(o => o.value === saved)) $('model').value = saved;
-  } catch {}
+function baseUrl() {
+  const id = $('provider').value;
+  if (id !== 'custom') return PROVIDERS[id].url;
+  const url = $('base').value.trim().replace(/\/+$/, '');
+  return url.startsWith('https://') ? url : '';
 }
 
-$('key').value = read('key', '');
-$('key').onchange = () => save('key', $('key').value.trim());
-$('model').onchange = () => save('model', $('model').value);
+let loading = 0;
+async function loadModels() {
+  const turn = ++loading, id = $('provider').value, key = $('key').value.trim(), base = baseUrl();
+  $('model').textContent = '';
+  if (id === 'openrouter') $('model').add(new Option('Любая бесплатная модель', 'openrouter/free'));
+  if (!base || (id !== 'openrouter' && !key)) return;
+  try {
+    const r = await fetch(base + '/models', id === 'openrouter' ? {} : { headers: { Authorization: 'Bearer ' + key } });
+    if (!r.ok) throw new Error();
+    let { data } = await r.json();
+    if (turn !== loading) return;
+    if (id === 'openrouter') data = data.filter(m => m.id.endsWith(':free'));
+    data.forEach(m => { const v = m.id.replace(/^models\//, ''); $('model').add(new Option(m.name || v, v)); });
+    const saved = read('model:' + id, '');
+    if ([...$('model').options].some(o => o.value === saved)) $('model').value = saved;
+  } catch {
+    if (turn === loading && id !== 'openrouter') bubble('note', 'Не получилось получить список моделей. Проверь ключ и сервис.');
+  }
+}
+
+// У каждого сервиса свой ключ, чтобы он не уходил в чужой сервис.
+function useProvider(id) {
+  $('provider').value = id;
+  $('key').value = read('key:' + id, id === 'openrouter' ? read('key', '') : '');
+  $('base').hidden = id !== 'custom';
+  save('provider', id);
+  loadModels();
+}
+
+for (const [id, p] of Object.entries(PROVIDERS)) $('provider').add(new Option(p.name, id));
+$('base').value = read('base', '');
+$('base').onchange = () => { save('base', $('base').value.trim()); $('key').value = ''; save('key:custom', ''); loadModels(); };
+$('provider').onchange = () => useProvider($('provider').value);
+$('key').onchange = () => {
+  const key = $('key').value.trim();
+  const found = Object.keys(PROVIDERS).find(id => PROVIDERS[id].prefix && key.startsWith(PROVIDERS[id].prefix));
+  if (found && $('provider').value !== 'custom') { save('key:' + found, key); return useProvider(found); }
+  save('key:' + $('provider').value, key);
+  loadModels();
+};
+$('model').onchange = () => save('model:' + $('provider').value, $('model').value);
 $('send').onclick = send;
 $('text').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } };
 $('clear').onclick = () => { if (stop) return; history = []; save('chat', history); render(); };
@@ -133,7 +183,7 @@ if (!read('adult', false)) $('age').showModal();
 $('age').oncancel = e => e.preventDefault();
 $('yes').onclick = () => { save('adult', true); $('age').close(); };
 render();
-loadModels();
+useProvider(read('provider', 'openrouter'));
 </script>
 </body>
 </html>
