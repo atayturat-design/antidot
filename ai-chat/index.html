@@ -93,7 +93,7 @@ async function send() {
   try {
     const r = await fetch(base + '/chat/completions', {
       method: 'POST', signal: stop.signal,
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      headers: { ...auth($('provider').value, key), 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, stream: true,
         messages: [{ role: 'system', content: SYSTEM }, ...history.slice(-30)] })
     });
@@ -129,6 +129,9 @@ async function send() {
   $('send').textContent = 'Отправить';
 }
 
+// TeamoRouter разрешает браузеру любые заголовки через «*», а Safari не считает Authorization «любым».
+const auth = (id, key) => id === 'teamo' ? { 'x-api-key': key } : { Authorization: 'Bearer ' + key };
+
 function baseUrl() {
   const id = $('provider').value;
   if (id !== 'custom') return PROVIDERS[id].url;
@@ -143,7 +146,7 @@ async function loadModels() {
   if (id === 'openrouter') $('model').add(new Option('Любая бесплатная модель', 'openrouter/free'));
   if (!base || (id !== 'openrouter' && !key)) return;
   try {
-    const r = await fetch(base + '/models', id === 'openrouter' ? {} : { headers: { Authorization: 'Bearer ' + key } });
+    const r = await fetch(base + '/models', id === 'openrouter' ? {} : { headers: auth(id, key) });
     if (!r.ok) throw new Error(r.status === 401 ? 'Ключ не подходит к этому сервису (ошибка 401).' : 'Ошибка ' + r.status + '.');
     let { data } = await r.json();
     if (turn !== loading) return;
