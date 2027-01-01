@@ -16,6 +16,11 @@ const fresh = () => ({
 });
 let S = fresh();
 try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved) S = Object.assign(S, saved); } catch (e) { /* без сохранения тоже можно играть */ }
+// слова уровней изменились: незаконченный уровень начинается заново
+if (S.words !== 2) {
+  if (S.cur && S.cur.done && S.level < TOTAL) S.level++;
+  S.cur = S.day = null; S.words = 2;
+}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* память недоступна */ } };
 
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
@@ -531,7 +536,7 @@ const ACH = [
   ['b25', 'Искатель', '25 бонусных слов', s => s.stat.bonus, 25, 100],
   ['b300', 'Копатель кладов', '300 бонусных слов', s => s.stat.bonus, 300, 700],
   ['c20', 'Своим умом', '20 уровней без подсказок', s => s.stat.clean, 20, 250],
-  ['len9', 'Девять букв', 'Найти слово из 9 букв', s => s.stat.best, 9, 100],
+  ['len8', 'Восемь букв', 'Найти слово из 8 букв', s => s.stat.best, 8, 100],
   ['s7', 'Неделя подряд', 'Заходить 7 дней подряд', s => s.streak, 7, 200],
   ['jp', 'Счастливчик', 'Выбить джекпот', s => s.stat.jackpot, 1, 100]
 ];

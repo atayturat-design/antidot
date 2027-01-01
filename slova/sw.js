@@ -1,5 +1,5 @@
 // Игра работает без интернета. Сначала сеть (чтобы приходили обновления), без сети — из памяти.
-const C='slovocvet-2';
+const C='slovocvet-3';
 const F=['./','index.html','style.css','words.js','gen.js','music.js','game.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',
 'fonts/rubik-cyrillic-500-normal.woff2','fonts/rubik-cyrillic-800-normal.woff2','fonts/rubik-latin-500-normal.woff2','fonts/rubik-latin-800-normal.woff2'];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));

@@ -2,6 +2,7 @@
 'use strict';
 const COMMON = COMMON_STR.split(' ');
 const RARE = RARE_STR.split(' ');
+const BASES = BASES_STR.split(' ');
 const DICT = new Set(COMMON.concat(RARE));
 
 const Gen = (() => {
@@ -27,11 +28,11 @@ const Gen = (() => {
     return true;
   }
 
-  function subwords(base) {
-    const bm = mask(base), out = [];
+  function subwords(base, all) {
+    const bm = mask(all), out = [];
     for (let i = 0; i < COMMON.length; i++) {
       const w = COMMON[i];
-      if (w !== base && w.length >= 3 && w.length <= base.length && !(MASKS[i] & ~bm) && fits(w, base))
+      if (w !== base && w.length >= 3 && w.length <= all.length && !(MASKS[i] & ~bm) && fits(w, all))
         out.push({ w, rank: i });
     }
     return out;
@@ -104,15 +105,17 @@ const Gen = (() => {
     return { cells, box, placed, crossings };
   }
 
-  function build(base, seed) {
+  function build(entry, seed) {
     const rand = rng(seed);
-    const subs = subwords(base);
-    const target = base.length === 7 ? 10 : base.length === 8 ? 12 : 14;
+    const [base, extra = ''] = entry.split('+');
+    const all = base + extra;
+    const subs = subwords(base, all);
+    const target = all.length === 6 ? 8 : all.length === 7 ? 10 : 11;
     let best = null;
     for (let t = 0; t < 8; t++) {
-      // длинные и не самые простые слова — вперёд: уровни сразу сложные
+      // длинные слова — вперёд, чтобы было интересно
       const order = subs
-        .map(s => ({ w: s.w, k: Math.min(s.w.length, 6) * 1.1 + Math.min(s.rank / 3000, 1.6) + rand() * 4 }))
+        .map(s => ({ w: s.w, k: Math.min(s.w.length, 6) * 1.1 + Math.min(s.rank / 6000, 0.8) + rand() * 4 }))
         .sort((a, b) => b.k - a.k)
         .map(s => s.w);
       const r = attempt(base, order, target, rand);
@@ -121,22 +124,22 @@ const Gen = (() => {
     }
     const { box } = best;
     const words = best.placed.map(p => ({ w: p.w, x: p.x - box.x1, y: p.y - box.y1, dir: p.dir }));
-    const letters = [...base];
+    const letters = [...all];
     do {
       for (let i = letters.length - 1; i > 0; i--) {
         const j = Math.floor(rand() * (i + 1));
         [letters[i], letters[j]] = [letters[j], letters[i]];
       }
-    } while (letters.join('') === base);
+    } while (letters.join('') === all);
     return { base, letters, words, w: box.x2 - box.x1 + 1, h: box.y2 - box.y1 + 1 };
   }
 
-  function level(n) { return build(COMMON[BASES[n - 1]], n * 7919 + 13); }
+  function level(n) { return build(BASES[n - 1], n * 7919 + 13); }
 
   // Загадка дня: одна на всех в одну дату
   function daily(dayNumber) {
-    const i = 10 * (1 + (dayNumber * 37) % 500) - 1; // только 9-буквенные «боссы»
-    return build(COMMON[BASES[i]], dayNumber * 104729 + 5);
+    const i = 10 * (1 + (dayNumber * 37) % 500) - 1; // только 8-буквенные «боссы»
+    return build(BASES[i], dayNumber * 104729 + 5);
   }
 
   return { level, daily, fits, rng };
