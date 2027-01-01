@@ -703,5 +703,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { da
 if ('serviceWorker' in navigator && (location.hostname.endsWith('github.io') || location.hostname === 'localhost'))
   navigator.serviceWorker.register('sw.js').catch(() => {});
 
+// кнопка «Назад» и сворачивание в приложении для Android
+window.appBack = () => {
+  if (!$('#modal').hidden) { if (!locked) closeModal(); return true; }
+  if ($('#home').hidden) { if (!document.body.classList.contains('finishing')) showHome(); return true; }
+  return false;
+};
+window.appPause = paused => { if (paused) Music.set(false); else Music.set(S.music); };
+
 function start() { Music.set(S.music); loadLevel(); showHome(); dailyBonus(); }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
