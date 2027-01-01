@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Словоцвет</title>
+<meta name="claude:search" content="Словоцвет — русская игра в слова: соединяй буквы в круге и разгадывай кроссворд. 5000 уровней, самоцветы, колесо фортуны, подсказки и загадка дня. Word puzzle, кроссворд из букв.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1440">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Словоцвет">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="sky" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+
+<div id="app">
+  <header>
+    <button class="round" id="bMenu" aria-label="Меню"></button>
+    <div id="title"><b id="lvName">Уровень 1</b><small id="chName"></small></div>
+    <button id="gemBox" aria-label="Самоцветы"><i class="gem"></i><b id="gems">0</b></button>
+  </header>
+
+  <main id="boardWrap"><div id="board"></div></main>
+
+  <div id="preview"><span></span></div>
+
+  <section id="controls">
+    <div class="side">
+      <button class="tool" id="bHint" aria-label="Подсказка"><span class="ico"></span><em></em></button>
+      <button class="tool" id="bHammer" aria-label="Открыть выбранную клетку"><span class="ico"></span><em></em></button>
+      <button class="tool" id="bBolt" aria-label="Молния: открыть 5 букв"><span class="ico"></span><em></em></button>
+    </div>
+    <div id="wheel">
+      <svg id="trail" viewBox="0 0 100 100"><polyline fill="none"/></svg>
+      <button id="bShuffle" aria-label="Перемешать"></button>
+    </div>
+    <div class="side">
+      <button class="tool" id="bFortune" aria-label="Колесо фортуны"><span class="ico"></span><em></em></button>
+      <button class="tool" id="bBonus" aria-label="Бонусные слова"><span class="ico"></span><em></em></button>
+      <button class="tool" id="bDaily" aria-label="Загадка дня"><span class="ico"></span><em></em></button>
+    </div>
+  </section>
+</div>
+
+<div id="toast"></div>
+<div id="fx"></div>
+<div id="modal" hidden><div class="card"><button class="x" aria-label="Закрыть">×</button><div id="mbody"></div></div></div>
+
+<script src="words.js"></script>
+<script src="gen.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
