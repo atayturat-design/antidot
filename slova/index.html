@@ -19,7 +19,7 @@
 
 <div id="app">
   <header>
-    <button class="round" id="bMenu" aria-label="Меню"></button>
+    <button class="round" id="bMenu" aria-label="Главное меню"></button>
     <div id="title"><b id="lvName">Уровень 1</b><small id="chName"></small></div>
     <button id="gemBox" aria-label="Самоцветы"><i class="gem"></i><b id="gems">0</b></button>
   </header>
@@ -46,12 +46,29 @@
   </section>
 </div>
 
+<section id="home" hidden>
+  <button class="pill" id="hGems" aria-label="Самоцветы"><i class="gem"></i><b id="homeGems">0</b></button>
+  <div id="logo" aria-label="Словоцвет"></div>
+  <p class="tag">Собирай слова и самоцветы</p>
+  <button class="btn" id="hPlay"><b>Играть</b><small></small></button>
+  <button class="btn ghost" id="hDaily"><b>Загадка дня</b></button>
+  <nav>
+    <button id="hWheel"><span class="ico"></span>Колесо<em></em></button>
+    <button id="hMap"><span class="ico"></span>Карта</button>
+    <button id="hShop"><span class="ico"></span>Лавка</button>
+    <button id="hAch"><span class="ico"></span>Награды</button>
+    <button id="hHelp"><span class="ico"></span>Как играть</button>
+    <button id="hSet"><span class="ico"></span>Настройки</button>
+  </nav>
+</section>
+
 <div id="toast"></div>
 <div id="fx"></div>
 <div id="modal" hidden><div class="card"><button class="x" aria-label="Закрыть">×</button><div id="mbody"></div></div></div>
 
 <script src="words.js"></script>
 <script src="gen.js"></script>
+<script src="music.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

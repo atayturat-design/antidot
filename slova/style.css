@@ -94,5 +94,39 @@ svg.i{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap
 #spin text{font-family:R,sans-serif;font-weight:800;font-size:11px;fill:#fff}
 #spinBox::after{content:'';position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:13px solid transparent;border-top:26px solid #ffd86b;filter:drop-shadow(0 2px 3px #000)}
 
+/* полёт букв */
+.cell.on.land{animation:land .42s both}
+@keyframes land{0%{transform:scale(1.35);filter:brightness(1.9);box-shadow:0 0 0 0 rgba(255,255,255,.9)}45%{transform:scale(.86,.9)}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+.flyer{position:absolute;display:grid;place-items:center;border-radius:18%;background:linear-gradient(160deg,var(--accent),var(--accent2));font-weight:800;text-transform:uppercase;line-height:1;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+#fx i.spark{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #ffd86b;transition:none}
+.praise{position:absolute;left:0;right:0;text-align:center;font-weight:800;font-size:40px;color:#ffd86b;text-shadow:0 3px 0 var(--accent2),0 6px 18px rgba(0,0,0,.6);animation:praise 1.2s both}
+@keyframes praise{0%{opacity:0;transform:translateY(20px) scale(.5)}20%{opacity:1;transform:translateY(-10px) scale(1.15)}35%,70%{opacity:1;transform:translateY(-14px) scale(1)}100%{opacity:0;transform:translateY(-70px)}}
+.finishing #app{pointer-events:none}
+
+/* главное меню */
+.home #app{visibility:hidden}
+#home{position:fixed;inset:0;z-index:15;overflow:auto;display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 16px)}
+#home>*{flex:none;width:min(100%,360px)}
+#home .pill{align-self:center;width:auto;display:flex;align-items:center;gap:7px;height:40px;padding:0 18px;border-radius:20px;background:var(--glass);border:1px solid var(--line);font-weight:800}
+#logo{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:7px;align-items:center}
+#logo div{display:flex;gap:6px}
+#logo span{width:min(14vw,58px);height:min(14vw,58px);display:grid;place-items:center;border-radius:14px;background:#fff;color:var(--ink);font-weight:800;font-size:min(8.500vw,35px);box-shadow:0 5px 0 rgba(0,0,0,.3);
+  animation:drop .6s calc(var(--i)*.07s) both cubic-bezier(.3,1.5,.5,1),bob 3s calc(1.2s + var(--i)*.18s) infinite ease-in-out}
+#logo div+div span{background:linear-gradient(160deg,var(--accent),var(--accent2));color:#fff}
+@keyframes drop{from{opacity:0;translate:0 -140px;rotate:-40deg}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.tag{text-align:center;margin:14px 0 auto;padding-bottom:14px;opacity:.9;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#home .btn{flex-direction:column;gap:2px;box-shadow:0 5px 14px rgba(0,0,0,.3)}
+#hPlay{font-size:25px;padding:14px;animation:beat 2.2s infinite}
+#hPlay small{font-size:12px;font-weight:500;opacity:.9}
+#home .btn.ghost{background:var(--glass);border:1px solid var(--line)}
+@keyframes beat{50%{transform:scale(1.035)}}
+#home nav{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+#home nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 2px;border-radius:16px;background:var(--glass);border:1px solid var(--line);font-size:12px}
+#home nav em{position:absolute;top:5px;right:7px;min-width:20px;height:20px;border-radius:10px;background:var(--accent2);font-style:normal;font-weight:800;font-size:11px;display:grid;place-items:center}
+#home nav em:empty{display:none}
+@media (max-height:660px){#logo span{width:44px;height:44px;font-size:27px}#hPlay{padding:9px;font-size:21px}#home .btn{padding:9px;margin-top:7px}#home nav button{padding:7px 2px}.tag{margin-top:8px;padding-bottom:6px}}
+
 @media (max-height:620px){.tool{width:44px;height:44px}.side{gap:6px}#preview{height:32px}}
-@media (prefers-reduced-motion:reduce){.cell.on,.card{animation:none}.tool.ready,.picking .cell{animation:none}}
+@media (prefers-reduced-motion:reduce){.cell.on,.cell.on.land,.card,#logo span,#hPlay{animation:none}.tool.ready,.picking .cell{animation:none}}

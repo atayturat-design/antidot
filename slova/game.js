@@ -10,7 +10,7 @@ const PRICE = { hint: 25, hammer: 50, bolt: 100, spin: 100 };
 const KEY = 'slovocvet.v1';
 const fresh = () => ({
   level: 1, max: 1, gems: 150, inv: { hint: 0, hammer: 1, bolt: 1 }, spins: 1,
-  cur: null, day: null, stars: {}, theme: 0, themes: [0], sound: true, vibro: true,
+  cur: null, day: null, stars: {}, theme: 0, themes: [0], sound: true, music: true, vibro: true,
   lastDay: 0, streak: 0, spinDay: 0, dailyDone: 0, ach: {},
   stat: { words: 0, bonus: 0, clean: 0, hints: 0, jackpot: 0, done: 0, best: 0 }
 });
@@ -23,7 +23,12 @@ const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.g
 /* ---------- значки ---------- */
 const svg = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const ICON = {
-  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  home: svg('<path d="M3 11l9-7 9 7M6 10v10h12V10M10 20v-6h4v6"/>'),
+  map: svg('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>'),
+  shop: svg('<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/>'),
+  cup: svg('<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/>'),
+  help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .9-1 1.700M12 17v.1"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
   hint: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.300 1 2.1h5c0-.8.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>'),
   hammer: svg('<path d="M14 4l6 6-3 3-6-6zM12.500 10.500L4 19l1.500 1.500L14 12"/>'),
   bolt: svg('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
@@ -64,12 +69,10 @@ function paintSky() {
 }
 
 /* ---------- звук ---------- */
-let actx;
 function tone(freq, dur = 0.12, delay = 0, type = 'sine', vol = 0.12) {
   if (!S.sound) return;
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
+    const actx = Music.context();
     const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
     o.type = type; o.frequency.value = freq;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
@@ -170,17 +173,78 @@ function buildBoard() {
   }
 }
 
-function showCell(k, delay = 0) {
-  const d = cellEls.get(k);
+const FLIGHT = 520, STEP = 80;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const centre = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+
+function sparkle(at, n = 7) {
+  if (calm.matches) return;
+  for (let i = 0; i < n; i++) {
+    const s = el('i', 'spark'), a = Math.random() * 6.28, d = 18 + Math.random() * 26;
+    s.style.left = at.x - 4 + 'px'; s.style.top = at.y - 4 + 'px';
+    $('#fx').append(s);
+    s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(0)`, opacity: 0 }],
+      { duration: 450 + Math.random() * 250, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => s.remove(), 750);
+  }
+}
+
+// плитка с буквой летит по дуге из точки from в клетку
+function fly(from, cell, ch, delay) {
+  const to = cell.getBoundingClientRect(), size = to.width;
+  const t = el('b', 'flyer', ch);
+  t.style.cssText = `left:${from.x - size / 2}px;top:${from.y - size / 2}px;width:${size}px;height:${size}px;font-size:${size * 0.6}px`;
+  $('#fx').append(t);
+  const dx = to.left - (from.x - size / 2), dy = to.top - (from.y - size / 2);
+  t.animate([
+    { transform: 'translate(0,0) scale(1.4) rotate(0deg)', opacity: 0 },
+    { transform: 'translate(0,-14px) scale(1.7) rotate(-6deg)', opacity: 1, offset: 0.15 },
+    { transform: `translate(${dx * 0.6}px,${dy * 0.6 - 46}px) scale(1.5) rotate(10deg)`, offset: 0.6 },
+    { transform: `translate(${dx}px,${dy}px) scale(1) rotate(0deg)`, opacity: 1 }
+  ], { duration: FLIGHT, delay, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' });
+  setTimeout(() => t.remove(), delay + FLIGHT + 30);
+}
+
+const bump = (d, delay = 0) => d.animate([{ transform: 'none' }, { transform: 'translateY(-7px) scale(1.15)' }, { transform: 'none' }], { duration: 340, delay, easing: 'ease-out' });
+
+// открыть клетку; если есть from — буква прилетает оттуда
+function showCell(k, delay = 0, from = null) {
+  const d = cellEls.get(k), ch = L.cells.get(k).ch;
+  const flying = from && !calm.matches;
+  if (flying) fly(from, d, ch, delay);
+  const land = delay + (flying ? FLIGHT : 0);
+  const gem = L.gemCells.has(k) && !P.gems.includes(k);
+  if (gem) { P.gems.push(k); S.gems += 5; save(); }
   setTimeout(() => {
-    d.textContent = L.cells.get(k).ch;
+    d.textContent = ch;
     d.style.animation = '';
     d.classList.add('on'); d.classList.remove('gemmed');
-  }, delay);
-  if (L.gemCells.has(k) && !P.gems.includes(k)) {
-    P.gems.push(k);
-    setTimeout(() => { addGems(5, d); toast('Самоцвет с поля: +5'); }, delay + 200);
-  }
+    if (flying) { d.classList.add('land'); sparkle(centre(d), 5); }
+    if (gem) { hud(); flyGems(d, 3); sparkle(centre(d), 12); chord([1319, 1760]); toast('Самоцвет с поля: +5'); }
+  }, land);
+}
+
+// слово угадано: буквы по очереди встают на места
+function insertWord(t, from) {
+  t.keys.forEach((k, i) => {
+    const delay = i * STEP, was = cellEls.get(k).classList.contains('on') || P.open.includes(k);
+    if (!was && !isOpen(k)) showCell(k, delay, from[i]);
+    else {
+      if (from[i] && !calm.matches) fly(from[i], cellEls.get(k), t.w[i], delay);
+      setTimeout(() => bump(cellEls.get(k)), delay + FLIGHT);
+    }
+    tone([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568][i] || 1568, 0.16, (delay + FLIGHT) / 1000, 'triangle', 0.09);
+  });
+  const end = (t.keys.length - 1) * STEP + FLIGHT;
+  const cells = t.keys.map(k => cellEls.get(k));
+  setTimeout(() => cells.forEach((d, i) => bump(d, i * 45)), end + 120);
+  if (t.w.length >= 5) setTimeout(() => praise(['Хорошо!', 'Отлично!', 'Супер!', 'Блестяще!', 'Гениально!'][Math.min(t.w.length, 9) - 5]), end);
+}
+
+function praise(text) {
+  const p = el('b', 'praise', text), at = centre($('#boardWrap'));
+  p.style.top = at.y + 'px';
+  $('#fx').append(p); setTimeout(() => p.remove(), 1200);
 }
 
 /* ---------- круг букв ---------- */
@@ -242,9 +306,9 @@ wheel.addEventListener('pointermove', ev => {
 function release(cancel) {
   if (!dragging) return;
   dragging = false;
-  const w = word(); picked = []; drawTrail();
+  const w = word(), from = picked.map(i => centre(letters[i].e)); picked = []; drawTrail();
   if (cancel || w.length < 2) { preview.textContent = ''; return; }
-  submit(w);
+  submit(w, from);
 }
 wheel.addEventListener('pointerup', () => release(false));
 wheel.addEventListener('pointercancel', () => release(true));
@@ -257,13 +321,13 @@ function flash(cls, text) {
   previewTimer = setTimeout(() => { if (!dragging) preview.textContent = ''; }, 800);
 }
 
-function submit(w) {
+function submit(w, from = []) {
   const t = L.words.find(x => x.w === w);
   if (t && !P.found.includes(w)) {
-    t.keys.forEach((k, i) => { if (!isOpen(k)) showCell(k, i * 60); });
+    insertWord(t, from);
     P.found.push(w); S.stat.words++; combo++;
     S.stat.best = Math.max(S.stat.best, w.length);
-    flash('ok'); chord([523, 659, 784]); buzz(25);
+    flash('ok'); buzz(25);
     if (combo % 3 === 0) { addGems(combo, $('#preview')); toast(`Серия ${combo} подряд! +${combo}`); }
     save(); checkDone();
   } else if (P.found.includes(w) || P.bonus.includes(w)) {
@@ -272,6 +336,8 @@ function submit(w) {
     P.bonus.push(w); S.stat.bonus++;
     const prize = Math.max(2, w.length - 2);
     flash('bonus'); chord([880, 1175]); addGems(prize, $('#preview'));
+    from.forEach((f, i) => fly(f, $('#bBonus'), w[i], i * 50));
+    setTimeout(() => { sparkle(centre($('#bBonus')), 10); bump($('#bBonus')); }, from.length * 50 + FLIGHT);
     toast(`Бонусное слово! +${prize}`);
     hud(); checkAch(); save();
   } else {
@@ -330,6 +396,8 @@ function badge(id, n, price) {
 }
 function hud() {
   $('#gems').textContent = S.gems;
+  $('#homeGems').textContent = S.gems;
+  $('#hWheel em').textContent = S.spins || '';
   if (!P) return;
   badge('#bHint', P.free + S.inv.hint, PRICE.hint);
   badge('#bHammer', S.inv.hammer, PRICE.hammer);
@@ -368,7 +436,13 @@ function checkDone() {
     S.max = Math.max(S.max, Math.min(TOTAL, S.level + 1));
   }
   save(); hud();
+  document.body.classList.add('finishing');
   setTimeout(() => {
+    for (const [k, d] of cellEls) { const c = L.cells.get(k); bump(d, (c.x + c.y) * 45); }
+    chord([523, 659, 784, 1047, 1319], 0.1);
+  }, 1500);
+  setTimeout(() => {
+    document.body.classList.remove('finishing');
     chord([523, 659, 784, 1047], 0.12); buzz([40, 60, 80]);
     const last = !daily && S.level === TOTAL;
     const m = modal(`<h2>${['Неплохо!', 'Отлично!', 'Великолепно!'][stars - 1]}</h2>
@@ -380,7 +454,7 @@ function checkDone() {
       <button class="btn" id="next">${daily ? 'Вернуться к уровням' : last ? 'К карте уровней' : 'Дальше'}</button>
       ${extraSpin ? '<button class="btn ghost" id="spinNow">Крутить колесо</button>' : ''}`, { locked: true });
     const go = () => {
-      closeModal();
+      closeModal(); hideHome();
       if (daily) { daily = false; loadLevel(); }
       else if (last) { loadLevel(); showMap(); }
       else { S.level++; loadLevel(); }
@@ -390,7 +464,7 @@ function checkDone() {
     if (sp) sp.onclick = () => { go(); showFortune(); };
     flyGems(m.querySelector('#next'), 12);
     checkAch();
-  }, 900);
+  }, 2700);
 }
 
 /* ---------- колесо фортуны ---------- */
@@ -512,24 +586,49 @@ function showMap(page) {
     <div class="grid">${cells}</div>`);
   m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => showMap(+b.dataset.p));
   m.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
-    S.level = +b.dataset.n; S.cur = null; daily = false; closeModal(); loadLevel();
+    S.level = +b.dataset.n; S.cur = null; daily = false; closeModal(); loadLevel(); hideHome();
   });
 }
 
-function showMenu() {
-  const m = modal(`<h2>Словоцвет</h2>
-    <button class="btn" id="mMap">Карта уровней</button>
-    <button class="btn ghost" id="mShop">Лавка и оформление</button>
-    <button class="btn ghost" id="mAch">Награды и статистика</button>
-    <button class="btn ghost" id="mHelp">Как играть</button>
-    <button class="btn ghost" id="mSound">Звук: ${S.sound ? 'вкл' : 'выкл'}</button>
-    <button class="btn ghost" id="mVibro">Вибрация: ${S.vibro ? 'вкл' : 'выкл'}</button>`);
-  m.querySelector('#mMap').onclick = () => showMap();
-  m.querySelector('#mShop').onclick = showShop;
-  m.querySelector('#mAch').onclick = showAch;
-  m.querySelector('#mHelp').onclick = showHelp;
-  m.querySelector('#mSound').onclick = () => { S.sound = !S.sound; save(); showMenu(); };
-  m.querySelector('#mVibro').onclick = () => { S.vibro = !S.vibro; save(); showMenu(); };
+function showSettings() {
+  const onOff = v => v ? 'вкл' : 'выкл';
+  const m = modal(`<h2>Настройки</h2>
+    <button class="btn ghost" data-k="music">Музыка: ${onOff(S.music)}</button>
+    <button class="btn ghost" data-k="sound">Звуки: ${onOff(S.sound)}</button>
+    <button class="btn ghost" data-k="vibro">Вибрация: ${onOff(S.vibro)}</button>
+    <p>Если не слышно на айфоне, выключите беззвучный режим.</p>`);
+  m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; S[k] = !S[k]; save();
+    if (k === 'music') Music.set(S.music);
+    showSettings();
+  });
+}
+
+/* ---------- главное меню ---------- */
+function buildLogo() {
+  let i = 0;
+  $('#logo').innerHTML = ['СЛОВО', 'ЦВЕТ'].map(w => `<div>${[...w].map(c => `<span style="--i:${i++}">${c}</span>`).join('')}</div>`).join('');
+}
+function showHome() {
+  picking = false;
+  $('#hPlay small').textContent = `Уровень ${S.level} из ${TOTAL}`;
+  const solved = S.dailyDone === today();
+  $('#hDaily b').textContent = solved ? 'Загадка дня разгадана' : 'Загадка дня';
+  $('#hDaily').disabled = solved;
+  buildLogo();
+  document.body.classList.add('home');
+  $('#home').hidden = false;
+  hud();
+}
+function hideHome() {
+  document.body.classList.remove('home');
+  $('#home').hidden = true;
+  // время на уровень считаем с того момента, как его увидели
+  if (P && !P.found.length && !P.open.length) P.t = Date.now();
+}
+function play(isDaily) {
+  if (daily !== isDaily) { daily = isDaily; loadLevel(); }
+  hideHome();
 }
 
 function showHelp() {
@@ -560,13 +659,24 @@ function dailyBonus() {
   const m = modal(`<h2>Подарок за вход</h2><p>Дней подряд: <b>${S.streak}</b></p>
     <div class="list"><div class="row"><span>Сегодня</span><i class="gem"></i><b>+${prize}</b></div></div>
     <p>Заходите каждый день: подарок растёт до 140, и даётся вращение колеса.</p>
-    <button class="btn" id="ok">Играть</button>`);
+    <button class="btn" id="ok">Забрать</button>`);
   m.querySelector('#ok').onclick = closeModal;
   checkAch();
 }
 
 /* ---------- запуск ---------- */
-$('#bMenu').innerHTML = ICON.menu;
+$('#bMenu').innerHTML = ICON.home;
+for (const [id, icon] of [['#hWheel', 'wheel'], ['#hMap', 'map'], ['#hShop', 'shop'], ['#hAch', 'cup'], ['#hHelp', 'help'], ['#hSet', 'gear']])
+  $(id + ' .ico').innerHTML = ICON[icon];
+$('#hPlay').onclick = () => play(false);
+$('#hDaily').onclick = () => play(true);
+$('#hWheel').onclick = showFortune;
+$('#hMap').onclick = () => showMap();
+$('#hShop').onclick = showShop;
+$('#hGems').onclick = showShop;
+$('#hAch').onclick = showAch;
+$('#hHelp').onclick = showHelp;
+$('#hSet').onclick = showSettings;
 $('#bHint .ico').innerHTML = ICON.hint;
 $('#bHammer .ico').innerHTML = ICON.hammer;
 $('#bBolt .ico').innerHTML = ICON.bolt;
@@ -574,7 +684,7 @@ $('#bFortune .ico').innerHTML = ICON.wheel;
 $('#bBonus .ico').innerHTML = ICON.bonus;
 $('#bDaily .ico').innerHTML = ICON.daily;
 $('#bShuffle').innerHTML = ICON.shuffle;
-$('#bMenu').onclick = showMenu;
+$('#bMenu').onclick = showHome;
 $('#gemBox').onclick = showShop;
 $('#bFortune').onclick = showFortune;
 $('#bBonus').onclick = showBonus;
@@ -588,5 +698,5 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { da
 if ('serviceWorker' in navigator && (location.hostname.endsWith('github.io') || location.hostname === 'localhost'))
   navigator.serviceWorker.register('sw.js').catch(() => {});
 
-function start() { loadLevel(); dailyBonus(); }
+function start() { Music.set(S.music); loadLevel(); showHome(); dailyBonus(); }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
