@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Завязка</title>
+<meta name="claude:search" content="Сайт ролевых историй с ИИ-персонажами на русском. Каталог карточек с иллюстрациями, поиск и жанры, чат с героем, режим «Уговори за 10 реплик», создание своего персонажа или мира. Тёмный театральный вид с коралловым акцентом. Похоже на character chat, РП-чат, ролку с ботами.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1c0f1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Завязка">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Yeseva+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="home">
+  <header>
+    <a class="logo" href="#all">Завязка</a>
+    <nav><a href="#all">Каталог</a><a href="#chats">Мои истории</a></nav>
+    <button id="openSet" class="ghost" type="button" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button>
+    <button id="openNew" type="button">Создать</button>
+  </header>
+  <section id="hero"></section>
+  <main>
+    <div class="bar">
+      <h2 id="listTitle">Каталог</h2>
+      <input id="find" type="search" placeholder="Имя, жанр или сюжет" aria-label="Поиск">
+    </div>
+    <div id="tabs" class="scroll"></div>
+    <div id="grid"></div>
+  </main>
+  <footer><b class="logo">Завязка</b><p>Персонажи и истории вымышлены, за героев отвечает ИИ, он может ошибаться. Переписка хранится только в этом браузере.</p></footer>
+</div>
+
+<div id="chat" hidden>
+  <aside id="side"></aside>
+  <section class="talk">
+    <header>
+      <a class="ghost btn" href="#all">Назад</a>
+      <img id="ava" alt=""><div class="ttl"><b id="who"></b><span id="sub"></span></div>
+      <button id="again" class="ghost" type="button">Заново</button>
+    </header>
+    <div id="goal" hidden></div>
+    <div id="log" aria-live="polite"></div>
+    <div id="starts"></div>
+    <form id="form">
+      <textarea id="text" rows="1" placeholder="Твоя реплика. *Действия* пиши в звёздочках" aria-label="Твоя реплика"></textarea>
+      <button id="send">Сказать</button>
+    </form>
+  </section>
+</div>
+
+<dialog id="newDlg"><form id="newForm" method="dialog">
+  <h2>Новая история</h2>
+  <label>Что создаём<select id="nKind"><option value="c">Персонаж</option><option value="w">Мир с рассказчиком</option></select></label>
+  <label>Название или имя<input id="nName" maxlength="40" required></label>
+  <label>Завязка: что происходит<textarea id="nLine" rows="3" maxlength="400" required placeholder="Ты приезжаешь в город, где все тебя уже знают"></textarea></label>
+  <label>Характер, тайны, правила мира<textarea id="nWho" rows="3" maxlength="1500" required></textarea></label>
+  <label>Первая реплика<textarea id="nFirst" rows="3" maxlength="1000" required placeholder="*Он закрывает дверь.* Ты опоздал."></textarea></label>
+  <label>Картинка, если есть<input id="nPic" type="file" accept="image/*"></label>
+  <p class="row"><button id="nSave">Создать и начать</button><button class="ghost" type="button" data-close>Отмена</button></p>
+</form></dialog>
+
+<dialog id="setDlg"><form id="setForm" method="dialog">
+  <h2>Настройки</h2>
+  <label>Как к тебе обращаться<input id="sName" maxlength="30" placeholder="Можно оставить пустым"></label>
+  <div id="keyBox">
+    <p>Чтобы герои отвечали, нужен ключ ИИ. Бесплатный можно взять на <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai</a>. Он хранится только в этом браузере.</p>
+    <label>Ключ OpenRouter<input id="sKey" type="password" autocomplete="off"></label>
+    <label>Модель<select id="sModel"><option value="openrouter/free">Любая бесплатная</option></select></label>
+  </div>
+  <p class="row"><button id="sSave">Сохранить</button><button class="ghost" type="button" data-close>Отмена</button></p>
+</form></dialog>
+
+<dialog id="askDlg"><h2 id="askText"></h2><p class="row"><button id="askYes" type="button">Да</button><button class="ghost" type="button" data-close>Нет</button></p></dialog>
+
+<script src="chars.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
